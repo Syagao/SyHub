@@ -2,39 +2,19 @@
 
 # Zero-DevToolbox
 
-> 一套简洁、通用、低耦合，可跨项目复用的 AI 辅助开发 Skill。
+> 一套与具体项目无关、可直接复用的 AI 开发 Skill。
 
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-Zero-DevToolbox 目前在 `.agents/skills/` 下提供 9 个按需调用的工作流 Skill。与围绕某个具体项目架构或业务规则编写的 Skill 不同，这些 Skill 保存的是通用工作流，执行时再读取目标仓库的真实内容。将整套 Skill 或所需的单个 Skill 目录复制到新项目后，即可直接使用，无需重写核心指令。
+这里包含 12 个通用开发工作流，不包含任何项目专属的业务规则、目录结构或技术栈假设。每个 Skill 都会在运行时读取当前项目的代码、配置、测试和文档，因此可以用于不同语言、框架和仓库。
 
-这些 Skill 用于解决开发中的常见问题，包括代码冗余、调用流程难以追踪、文档不一致、Git 交付流程重复，以及 Codex 跨会话后项目上下文丢失。仓库还包含 Cursor 规则、通用 ignore 模板和 EditorConfig 配置。
-
-## 为什么适合跨项目复用
-
-- **低耦合：** 工作流不写死某个应用的模块、框架、数据模型或业务逻辑，而是从目标项目的代码、配置、测试、`AGENTS.md` 和文档中获取所需信息。
-- **可直接迁移：** 每个 Skill 职责单一并拥有独立目录。可以复制完整的 `.agents/skills/`，也可以只选择当前项目需要的工作流。
-- **简洁且聚焦：** Skill 围绕明确目标执行，避免无关修改，并为常见开发任务内置安全边界和验证要求。
-- **保持上下文连续：** `$init-project-knowledge` 会创建轻量、结构化、可版本管理的项目知识库，`$update-project-knowledge` 只记录经过确认且长期有效的变化，两者共同减少跨会话时重要项目上下文的丢失。
-- **区别于项目专用 Skill：** 项目专用 Skill 通常固化某个仓库的架构或内部流程；Zero-DevToolbox 提供的是能够适应安装目标仓库的通用工作流。
-
-## 内置 Skill
-
-所有 Skill 都需要使用 `$skill-name` 显式调用。每个 Skill 附带的 `agents/openai.yaml` 均已禁用隐式调用。
-
-| Skill | 用途 |
-|---|---|
-| `$add-code-comments` | 为指定代码范围补充简洁注释且不改变行为；适用于支持 `//` 注释的语言。 |
-| `$commit` | 检查 Git 改动、生成符合仓库风格的提交信息，然后暂存、提交并推送选定改动。 |
-| `$generate-latex-document` | 使用内置模板将笔记或代码库分析整理为独立的 `.tex` 文档；不会在本地编译 PDF。 |
-| `$init-project-knowledge` | 分析项目并初始化或完善由 `AGENTS.md` 引导的结构化知识库。 |
-| `$optimize-target-code` | 分析并优化指定函数、类、文件或小范围功能，同时保持行为并验证修改。 |
-| `$readme` | 根据项目真实代码、配置、脚本和文档创建、检查或同步中英文 README。 |
-| `$reduce-code-redundancy` | 审计重复实现、未使用代码、冗余文件和可复用工具；仅清理证据充分的内容。 |
-| `$trace-code-flow` | 以只读方式追踪指定功能的调用链、数据流、状态变化、单位和坐标系。 |
-| `$update-project-knowledge` | 仅在已完成工作产生经过确认且长期有效的信息时更新现有项目知识库。 |
+- **通用：** 不绑定某个项目、框架或业务。
+- **独立：** 每个 Skill 都可以单独复制和使用。
+- **安全：** 默认限制修改范围，并要求基于真实项目内容进行验证。
 
 ## 快速开始
+
+### 1. 安装
 
 克隆仓库：
 
@@ -42,63 +22,54 @@ Zero-DevToolbox 目前在 `.agents/skills/` 下提供 9 个按需调用的工作
 git clone https://github.com/DreamCasterZero/Zero-DevToolbox.git
 ```
 
-如果 AI 编码工具从 `.agents/skills/` 发现项目级 Skill，请将完整集合或选定的 Skill 目录复制到目标项目的 `.agents/skills/` 目录。
-
-macOS/Linux：
-
-```bash
-mkdir -p /path/to/your-project/.agents
-cp -R Zero-DevToolbox/.agents/skills /path/to/your-project/.agents/
-```
-
-PowerShell：
-
-```powershell
-New-Item -ItemType Directory -Force C:\path\to\your-project\.agents
-Copy-Item -Recurse Zero-DevToolbox\.agents\skills C:\path\to\your-project\.agents\
-```
-
-随后在 AI 编码会话中显式调用所需工作流：
+将全部 Skill，或你需要的单个 Skill 目录，复制到目标项目的 `.agents/skills/`：
 
 ```text
-$trace-code-flow 追踪结账请求从 API 端点到数据库写入的流程。
-$optimize-target-code 优化 src/parser.ts 中的解析器并运行相关测试。
-$readme 检查当前项目并更新中英文 README。
+你的项目/
+└─ .agents/
+   └─ skills/
+      ├─ readme/
+      ├─ trace-code-flow/
+      └─ ...
 ```
 
-每个 `SKILL.md` 都定义了工作流的范围、安全规则、验证方式和完成报告。需要目标文件或功能的工作流会要求用户明确范围，不会直接扫描整个项目。
+### 2. 调用
 
-## 配套配置
-
-### Cursor 规则
-
-`.cursor/rules/karpathy-guidelines.mdc` 是一条始终应用的 Cursor 规则，强调明确假设、采用简单方案、保持改动聚焦，以及定义可验证的成功标准。将 `.cursor/` 复制到项目中即可使用。
-
-### Ignore 模板
-
-`ignore/` 包含 `.gitignore`、`.claudeignore` 和 `.cursorignore` 模板，覆盖常见密钥、依赖、生成内容、日志、数据库、媒体文件、编辑器元数据和缓存。
-
-复制前请检查具体规则：默认模板会忽略锁文件和图片等内容，而部分项目需要提交这些文件。
-
-### EditorConfig
-
-`.editorconfig` 设置 UTF-8、LF、文件末尾换行、行尾空格处理方式，以及 Python、Web/配置文件、Markdown、Makefile 和 Shell 脚本的缩进。
-
-## 仓库结构
+在 AI 编码会话中输入 `$skill-name`，再说明任务、范围和验证要求：
 
 ```text
-.agents/skills/                 9 个需要显式调用的工作流 Skill
-  generate-latex-document/     包含一个模板和两份工作流参考
-.cursor/rules/                 始终应用的 Cursor 编码规则
-ignore/                        Git、Claude Code 和 Cursor ignore 模板
-.editorconfig                  通用编辑器格式配置
-LICENSE                        MIT 许可证
-README.md                      英文项目说明
-README_zh.md                   中文项目说明
+$optimize-target-code 优化 src/parser.ts 中的 parse 方法，并运行相关测试。
 ```
 
-本仓库包含配置以及 Markdown/LaTeX 资源，不是可执行应用，因此没有依赖安装、构建或自动测试命令。
+明确写出 Skill 名称可以确保使用对应工作流。
 
-## 许可证
+## Skill 用法
 
-本项目采用 [MIT License](LICENSE)。Copyright (c) 2026 DreamCasterZero。
+| Skill | 什么时候用 | 调用示例 |
+|---|---|---|
+| `$add-code-comments` | 为指定代码补充少量必要的 `//` 注释，不改变行为 | `$add-code-comments 为 src/geometry.cs 中的坐标转换逻辑补充中文注释。` |
+| `$commit` | 检查当前 Git 改动，生成提交信息并提交、推送 | `$commit 检查当前改动，提交并推送；不要包含 docs/draft.md。` |
+| `$generate-codex-handoff` | 把当前进度整理成可粘贴到新 Codex 对话的交接提示词 | `$generate-codex-handoff 总结当前任务，并生成新对话交接提示词。` |
+| `$generate-latex-document` | 将笔记或代码库分析整理成可上传 Overleaf 的 `.tex` 文档 | `$generate-latex-document 将 notes.md 整理成技术文档。` |
+| `$init-project-knowledge` | 首次为项目建立 `AGENTS.md` 和结构化知识库 | `$init-project-knowledge 分析当前项目并初始化项目知识库。` |
+| `$optimize-target-code` | 优化指定函数、类或文件，同时保持原有行为 | `$optimize-target-code 优化 src/parser.ts，并运行相关测试。` |
+| `$readme` | 根据项目真实内容创建、检查或更新 README | `$readme 检查当前项目并更新中英文 README。` |
+| `$reduce-code-redundancy` | 审计或清理重复实现、无用代码和冗余文件 | `$reduce-code-redundancy mode=audit 检查 src/services。` |
+| `$refactor-code` | 在不新增功能的前提下整理结构、命名和职责 | `$refactor-code 重构 src/order/service.ts，保持外部行为不变。` |
+| `$research-open-source` | 编码前调研成熟开源实现、许可证和适配成本 | `$research-open-source 调研 TypeScript 的增量解析实现，先不要修改代码。` |
+| `$trace-code-flow` | 只读追踪功能的调用链、数据流、状态和单位 | `$trace-code-flow 追踪登录请求从路由入口到令牌生成的流程。` |
+| `$update-project-knowledge` | 在任务结束后，把已确认的长期信息同步到现有知识库 | `$update-project-knowledge 检查本次改动并按需更新项目知识库。` |
+
+每个目录中的 `SKILL.md` 定义了该 Skill 的适用范围和执行规则。
+
+## 其他通用配置
+
+- `.cursor/rules/`：可复用的 Cursor 编码规则。
+- `ignore/`：`.gitignore`、`.claudeignore` 和 `.cursorignore` 模板，复制前请按项目需要检查规则。
+- `.editorconfig`：通用的编码、换行和缩进设置。
+
+本仓库是 Skill 与配置集合，不是可执行应用，因此没有依赖安装、构建或测试命令。
+
+## License
+
+[MIT License](LICENSE) © 2026 DreamCasterZero

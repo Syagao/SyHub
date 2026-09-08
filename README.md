@@ -2,103 +2,74 @@ English | [简体中文](README_zh.md)
 
 # Zero-DevToolbox
 
-> A compact collection of reusable, low-coupling skills for AI-assisted development across projects.
+> Project-agnostic AI development skills that you can reuse in any repository.
 
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-Zero-DevToolbox currently provides nine opt-in workflow skills under `.agents/skills/`. Unlike skills written around one application's architecture or business rules, these skills contain project-agnostic workflows that inspect the target repository at runtime. Copy the collection, or only the skill directories you need, into a new project and use them without rewriting their core instructions.
+Zero-DevToolbox contains 12 general development workflows—not business rules, directory layouts, or technology assumptions from a specific project. Each skill inspects the active project's code, configuration, tests, and documentation at runtime, so the same workflow can be used across languages, frameworks, and repositories.
 
-The skills address recurring development problems such as redundant code, difficult code-flow analysis, inconsistent documentation, repetitive Git delivery, and project context being lost between Codex sessions. The repository also includes a Cursor rule, shared ignore templates, and EditorConfig settings.
-
-## Why these skills are reusable
-
-- **Low coupling:** the workflows do not hard-code a specific application's modules, framework, data model, or business logic. They derive relevant details from the target project's code, configuration, tests, `AGENTS.md`, and documentation.
-- **Portable by design:** each skill has a focused responsibility and lives in its own directory. Copy the complete `.agents/skills/` collection or select only the workflows a project needs.
-- **Focused and concise:** skills operate on an explicit target, avoid unrelated changes, and include safety and verification rules for common development tasks.
-- **Context continuity:** `$init-project-knowledge` creates a lightweight, structured, version-controlled project knowledge base, while `$update-project-knowledge` records only confirmed, durable changes. Together they reduce the loss of important project context across sessions.
-- **Different from project-specific skills:** project-specific skills encode one repository's architecture or internal process. Zero-DevToolbox supplies general workflows that adapt to the repository where they are installed.
-
-## Included skills
-
-Invoke each skill explicitly with its `$skill-name`. All bundled `agents/openai.yaml` files disable implicit invocation.
-
-| Skill | Purpose |
-|---|---|
-| `$add-code-comments` | Add concise comments to a specified code scope without changing behavior; intended for languages that support `//` comments. |
-| `$commit` | Inspect Git changes, prepare a repository-style commit message, then stage, commit, and push the selected changes. |
-| `$generate-latex-document` | Turn notes or codebase analysis into a standalone `.tex` document using the bundled template; it does not compile a PDF locally. |
-| `$init-project-knowledge` | Analyze a project and initialize or complete an `AGENTS.md`-guided, structured knowledge base. |
-| `$optimize-target-code` | Analyze and optimize a specified function, class, file, or small feature while preserving behavior and validating the change. |
-| `$readme` | Create, review, or synchronize English and Chinese READMEs from the project's actual code, configuration, scripts, and documentation. |
-| `$reduce-code-redundancy` | Audit duplicate implementations, unused code, redundant files, and reusable utilities; cleanup requires verified evidence. |
-| `$trace-code-flow` | Read-only tracing of a specified feature's call chain, data flow, state changes, units, and coordinate systems. |
-| `$update-project-knowledge` | Update an existing knowledge base only when completed work produced confirmed, durable information. |
+- **General:** not tied to a particular project, framework, or domain.
+- **Independent:** copy and use the complete collection or a single skill.
+- **Safe:** each workflow limits its scope and verifies results against the real project.
 
 ## Quick start
 
-Clone the repository:
+### 1. Install
+
+Clone this repository:
 
 ```bash
 git clone https://github.com/DreamCasterZero/Zero-DevToolbox.git
 ```
 
-For a tool that discovers project-local skills from `.agents/skills/`, copy the full collection or selected skill directories into the target project's `.agents/skills/` directory.
-
-macOS/Linux:
-
-```bash
-mkdir -p /path/to/your-project/.agents
-cp -R Zero-DevToolbox/.agents/skills /path/to/your-project/.agents/
-```
-
-PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force C:\path\to\your-project\.agents
-Copy-Item -Recurse Zero-DevToolbox\.agents\skills C:\path\to\your-project\.agents\
-```
-
-Then invoke the required workflow explicitly:
+Copy all skills, or only the skill directories you need, into the target project's `.agents/skills/` directory:
 
 ```text
-$trace-code-flow trace the checkout request from its API endpoint to the database write.
-$optimize-target-code optimize the parser in src/parser.ts and run its focused tests.
-$readme check this project and update its English and Chinese READMEs.
+your-project/
+└─ .agents/
+   └─ skills/
+      ├─ readme/
+      ├─ trace-code-flow/
+      └─ ...
 ```
 
-Each `SKILL.md` defines the workflow's scope, safety rules, validation, and completion report. Workflows that need a target file or feature ask for that scope instead of scanning the entire project.
+### 2. Invoke a skill
 
-## Supporting configuration
-
-### Cursor rule
-
-`.cursor/rules/karpathy-guidelines.mdc` is an always-applied Cursor rule that emphasizes surfaced assumptions, simple solutions, focused changes, and verifiable success criteria. Copy `.cursor/` into a project to use it there.
-
-### Ignore templates
-
-`ignore/` contains `.gitignore`, `.claudeignore`, and `.cursorignore` templates covering common secrets, dependencies, generated output, logs, databases, media, editor metadata, and caches.
-
-Review the patterns before copying a template: the defaults intentionally exclude items such as lock files and images, which some projects should commit.
-
-### EditorConfig
-
-`.editorconfig` sets UTF-8 and LF defaults, final newlines, trailing-whitespace behavior, and indentation for Python, web/config files, Markdown, Makefiles, and shell scripts.
-
-## Repository layout
+In your AI coding session, enter `$skill-name` followed by the task, scope, and validation requirement:
 
 ```text
-.agents/skills/                 Nine explicitly invoked workflow skills
-  generate-latex-document/     Includes a template and two workflow references
-.cursor/rules/                 Always-applied Cursor coding guideline
-ignore/                        Git, Claude Code, and Cursor ignore templates
-.editorconfig                  Shared editor formatting
-LICENSE                        MIT license
-README.md                      English project overview
-README_zh.md                   Chinese project overview
+$optimize-target-code optimize the parse method in src/parser.ts and run its focused tests.
 ```
 
-This repository contains configuration and Markdown/LaTeX resources rather than an executable application, so it has no package installation, build, or automated test command.
+Naming the skill explicitly ensures that the matching workflow is used.
+
+## Skill usage
+
+| Skill | Use it when | Example |
+|---|---|---|
+| `$add-code-comments` | Add a few necessary `//` comments without changing behavior | `$add-code-comments add Chinese comments to the coordinate transforms in src/geometry.cs.` |
+| `$commit` | Review Git changes, prepare a commit message, commit, and push | `$commit review the changes, then commit and push everything except docs/draft.md.` |
+| `$generate-codex-handoff` | Turn the current progress into a prompt for a new Codex conversation | `$generate-codex-handoff summarize this task and create a handoff prompt.` |
+| `$generate-latex-document` | Convert notes or codebase analysis into an Overleaf-ready `.tex` document | `$generate-latex-document turn notes.md into a technical document.` |
+| `$init-project-knowledge` | Create an `AGENTS.md`-guided project knowledge base for the first time | `$init-project-knowledge analyze this project and initialize its knowledge base.` |
+| `$optimize-target-code` | Improve a specific function, class, or file while preserving behavior | `$optimize-target-code optimize src/parser.ts and run the focused tests.` |
+| `$readme` | Create, review, or update a README from the project's real contents | `$readme inspect this project and update its English and Chinese READMEs.` |
+| `$reduce-code-redundancy` | Audit or remove duplicate implementations, unused code, and redundant files | `$reduce-code-redundancy mode=audit inspect src/services.` |
+| `$refactor-code` | Improve structure, naming, and responsibilities without adding features | `$refactor-code refactor src/order/service.ts without changing external behavior.` |
+| `$research-open-source` | Research mature open-source implementations, licenses, and adaptation costs before coding | `$research-open-source research incremental parsing in TypeScript; do not modify code yet.` |
+| `$trace-code-flow` | Trace a feature's call chain, data flow, state, and units without modifying files | `$trace-code-flow trace a login request from the route to token generation.` |
+| `$update-project-knowledge` | Record confirmed, durable information in an existing knowledge base after a task | `$update-project-knowledge review this task and update the project knowledge base if needed.` |
+
+Each skill's `SKILL.md` defines its scope and workflow.
+
+## Other reusable configuration
+
+- `.cursor/rules/`: reusable Cursor coding guidance.
+- `ignore/`: `.gitignore`, `.claudeignore`, and `.cursorignore` templates; review them before copying.
+- `.editorconfig`: shared encoding, line-ending, and indentation defaults.
+
+This repository is a collection of skills and configuration, not an executable application, so it has no dependency installation, build, or test command.
 
 ## License
 
-Licensed under the [MIT License](LICENSE). Copyright (c) 2026 DreamCasterZero.
+[MIT License](LICENSE) © 2026 DreamCasterZero
