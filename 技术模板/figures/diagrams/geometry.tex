@@ -1,0 +1,13 @@
+% !TEX root = ../../main.tex
+\coordinate (C) at (0,0);
+\coordinate (A) at (30:5.3);
+\coordinate (B) at (150:5.3);
+\coordinate (M) at ($(A)!.5!(B)$);
+\draw[report main] (A) arc[start angle=30,end angle=150,radius=5.3];
+\draw[report line] (B) -- (A) node[pos=.72,above] {\(d/2\)};
+\draw[report line] (A) -- node[midway,sloped,below] {\(R\)} (C) -- (B);
+\draw[report projection] (C) -- (M) -- (0,5.3) node[midway,right] {\(h\)};
+\pic[draw=ReportAuxiliary,angle radius=3mm] {right angle=A--M--C};
+\ReportAngle[angle radius=13mm]{A}{C}{M}{\(\alpha\)}
+\foreach \p/\pos in {A/right,B/left,C/below,M/above left}
+  \node[report point,label=\pos:\(\p\)] at (\p) {};

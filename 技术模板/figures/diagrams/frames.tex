@@ -1,0 +1,16 @@
+% !TEX root = ../../main.tex
+\coordinate (W) at (0,0);
+\coordinate (B) at (6.7,1.85);
+\ReportFrame{W}{4.4}
+\begin{scope}[shift={(B)},rotate=30]
+  \draw[report line,fill=ReportTint,draw=ReportPrimary,rounded corners=3pt]
+    (-1.1,-.68) rectangle (1.1,.68);
+  \foreach \y in {-.68,.68}
+    \draw[report line,line width=3pt] (-.48,\y) -- (.48,\y);
+\end{scope}
+\ReportFrame[30]{B}{3.55}
+\ReportVector[shorten >=1mm]{W}{B}{\(\mathbf{t}_{WB}\)}
+\draw[report projection] (B) -- ++(3.5,0) coordinate (H);
+\ReportAngle[angle radius=17mm]{H}{B}{B-x}{\(\psi\)}
+\node[report point,label=below left:\(W\)] at (W) {};
+\node[report point,label=below:\(B\)] at (B) {};

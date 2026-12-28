@@ -1,0 +1,12 @@
+% !TEX root = ../../main.tex
+\node[report module] (tasks) at (0,0) {任务调度};
+\node[report module,report focus] (plan) at (-3.2,-2.9) {速度规划};
+\node[report module] (sample) at (3.2,-2.9) {轨迹采样};
+\node[report module] (config) at (-3.2,-5.8) {参数服务};
+\node[report module] (drive) at (3.2,-5.8) {底盘驱动};
+\node[report boundary,fit=(plan)(sample)] (sys) {};
+\node[report event] at (sys.north) {运动控制模块};
+\draw[report arrow] (tasks) -| (plan);
+\draw[report arrow] (plan) -- (sample);
+\draw[report arrow] (plan) -- (config);
+\draw[report arrow] (sample) -- (drive);

@@ -1,0 +1,92 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/body}[2026/12/28 Technical report body]
+\RequirePackage{needspace}
+\RequirePackage{enumitem}
+\RequirePackage{siunitx}
+\RequirePackage{tabularx}
+\RequirePackage{amsmath}
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\RequirePackage{xurl}
+
+% 长度留到切换正文字体后再计算，避免 em 取到前置页的字号。
+\providecommand{\ReportBody}{}
+\ExplSyntaxOn
+\keys_define:nn { report/body }
+  {
+    chapter-mode .choice:,
+    chapter-mode / continuous .code:n = { \cs_set_eq:NN \reportchapterbreak \report@continuous },
+    chapter-mode / newpage .code:n = { \cs_set_eq:NN \reportchapterbreak \clearpage },
+    chapter-lines .tl_set:N = \report@chapterlines,
+    section-lines .tl_set:N = \report@sectionlines,
+    chapter-tracking .tl_set:N = \report@tracking,
+    line-spread .tl_set:N = \report@spread,
+    indent .tl_set:N = \report@indent,
+    paragraph-skip .tl_set:N = \report@parskip,
+    list-skip .tl_set:N = \report@listskip,
+    item-skip .tl_set:N = \report@itemskip,
+    display-skip .tl_set:N = \report@displayskip,
+    per-mode .choices:nn = { symbol,reciprocal } { \sisetup{per-mode=#1} }
+  }
+\ExplSyntaxOff
+
+% 在 CTeX 创建标题锚点前分页，连续的章、节标题之间不重复插入分页点。
+\newcommand{\report@chaptergap}{.87\baselineskip}
+\newcommand{\report@continuous}{%
+  \par\Needspace{\report@chapterlines\baselineskip}%
+  \addpenalty{-300}\addvspace{\report@chaptergap}}
+\newcommand{\reportsectionbreak}{%
+  \Needspace{\report@sectionlines\baselineskip}\addpenalty{\@secpenalty}}
+\ExplSyntaxOn
+\keys_set:nn { report/body }
+  {
+    chapter-mode=continuous, chapter-lines=12, section-lines=5,
+    chapter-tracking=.04em, line-spread=1.23, indent=2, paragraph-skip=.25em,
+    list-skip=.30em, item-skip=.15em, display-skip=.60em, per-mode=symbol
+  }
+\keys_set:nV { report/body } \ReportBody
+\keys_set:nV { report/body } \report@bodyoptions
+\ExplSyntaxOff
+
+\newcommand{\ReportBodyStyle}{%
+  \ReportBodyFont\linespread{\report@spread}\selectfont
+  \xeCJKsetup{CJKecglue={\hskip .22em plus .08em minus .06em\relax}}%
+  \def\UrlBigBreaks{\do\/\do\\\do\_\do\-\do\.}%
+  \def\UrlBigBreakPenalty{50}\def\UrlBreakPenalty{800}%
+  \sisetup{allow-quantity-breaks=false}%
+  \setlength{\parindent}{\report@indent\ccwd}%
+  \setlength{\parskip}{\report@parskip}%
+  \setlist{topsep=\report@listskip,itemsep=\report@itemskip,
+    parsep=0pt,partopsep=0pt,beginpenalty=10000}%
+  \setlist[itemize,enumerate]{leftmargin=2\ccwd,labelsep=.5\ccwd}%
+  \setlist[description]{font=\normalfont\CoverKai}%
+  \setlength{\abovedisplayskip}{\report@displayskip plus 2pt minus 1pt}%
+  \setlength{\belowdisplayskip}{\abovedisplayskip}%
+  \setlength{\abovedisplayshortskip}{0pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{\belowdisplayskip}%
+  \setlength{\jot}{3pt}}
+
+% URL、路径和行内标识符允许断行，短标识符优先整体排印。
+\DeclareUrlCommand{\ReportInline}{\def\UrlFont{\ReportMono}}
+
+% 整个引用可点击，星号形式的 ref 避免嵌套链接。
+\NewDocumentCommand{\FigRef}{m}{\hyperref[#1]{图~\ref*{#1}}}
+\NewDocumentCommand{\TabRef}{m}{\hyperref[#1]{表~\ref*{#1}}}
+\NewDocumentCommand{\EqRef}{m}{\hyperref[#1]{式~\textup{(\ref*{#1})}}}
+
+% 段首标识只改变标签，不给整段加边框，也不限制跨页。
+\newcommand{\report@label}[2]{%
+  \par\noindent{\CoverKai\color{#1}#2。}\nobreak\ignorespaces}
+\newenvironment{ReportDefinition}{\report@label{ReportAccent}{定义}}{\par}
+\newenvironment{ReportNote}{\report@label{ReportMuted}{说明}}{\par}
+\newenvironment{ReportCaution}{\report@label{ReportCautionColor}{注意}}{\par}
+\newenvironment{ReportConclusion}{\report@label{ReportAccent}{结论}}{\par}
+
+% 局部变量说明，短表随首行一起排版，不占用表号或进入表目录。
+\newenvironment{ReportVariables}{%
+  \par\nobreak\ReportSmall\renewcommand{\arraystretch}{1.09}%
+  \noindent{\CoverKai 式中，}%
+  \tabularx{\dimexpr\linewidth-4em\relax}[t]{@{}>{$}l<{$}@{\enspace
+    \textcolor{ReportBaseline}{\textemdash}\enspace}X@{}}%
+}{\endtabularx\par\addvspace{2pt}}
+\newcommand{\ReportVar}[3]{#1 & #2\if\relax\detokenize{#3}\relax\else
+  ，单位为 \unit{#3}\fi\\}

@@ -10,9 +10,11 @@
 \usepackage{styles/layout}
 \usepackage{styles/technical}
 \usepackage{styles/images}
+\usepackage{styles/diagrams}
 \usepackage{styles/cover}
 \usepackage{styles/contents}
 \usepackage{styles/references}
+\usepackage{styles/management}
 
 \begin{document}
 \ifReportStandaloneCover
@@ -34,6 +36,9 @@
 \input{chapters/08-summary}
 \ifReportImageExamples
   \input{chapters/09-images}
+\fi
+\ifReportDiagramExamples
+  \input{chapters/10-diagrams}
 \fi
 
 % 示例附录由 metadata.tex 控制。正式写作时可将条件块替换为自己的附录。

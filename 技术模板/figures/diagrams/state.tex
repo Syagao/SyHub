@@ -1,0 +1,14 @@
+% !TEX root = ../../main.tex
+\node[report initial] (start) at (-2.2,0) {};
+\node[report state] (idle) at (0,0) {待命};
+\node[report state,report focus] (run) at (4.4,0) {执行};
+\node[report state] (done) at (8.8,0) {到达};
+\node[report final] (end) at (11,0) {};
+\node[report state] (stop) at (4.4,-2.4) {暂停};
+\draw[report arrow] (start) -- (idle);
+\draw[report arrow] (idle) -- node[report event,above] {收到任务} (run);
+\draw[report arrow] (run) -- node[report event,above] {抵达终点} (done);
+\draw[report arrow] (done) -- (end);
+\draw[report arrow] ([xshift=-4mm]run.south) -- node[report event,left] {请求暂停} ([xshift=-4mm]stop.north);
+\draw[report arrow] ([xshift=4mm]stop.north) -- node[report event,right] {继续执行} ([xshift=4mm]run.south);
+\draw[report feedback] (stop) -| node[report event,pos=.28,above] {取消任务} (idle);

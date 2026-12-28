@@ -1,0 +1,8 @@
+% !TEX root = ../../main.tex
+\begin{axis}[report bars,height=65mm,xticklabels={规划,采样,通信},
+  ylabel={单次平均耗时（ms）},ymax=10,legend columns=2]
+  \addplot+ coordinates {(1,7.4) (2,3.2) (3,4.8)};
+  \addlegendentry{基准版本}
+  \addplot+ coordinates {(1,5.2) (2,1.8) (3,4.6)};
+  \addlegendentry{优化版本}
+\end{axis}

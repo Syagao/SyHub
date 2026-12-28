@@ -1,0 +1,16 @@
+% !TEX root = ../../main.tex
+\coordinate (O) at (0,0);
+\coordinate (P) at (8,4);
+\coordinate (X) at (P |- O);
+\coordinate (Y) at (O |- P);
+\draw[report axis,->] (O) -- (10,0) node[right] {\(x\)};
+\draw[report axis,->] (O) -- (0,5.1) node[above] {\(y\)};
+\draw[report projection] (X) -- (P) -- (Y);
+\ReportVector[ReportAuxiliary]{O}{X}{}
+\ReportVector[ReportAuxiliary]{O}{Y}{}
+\ReportVector[shorten >=1mm]{O}{P}{\(\mathbf v\)}
+\ReportAngle[angle radius=18mm]{X}{O}{P}{\(\theta\)}
+\node[report point] at (P) {};
+\node[below left] at (O) {\(O\)};
+\node[below] at ($(O)!.5!(X)$) {\(v_x=v\cos\theta\)};
+\node[left] at ($(O)!.5!(Y)$) {\(v_y=v\sin\theta\)};

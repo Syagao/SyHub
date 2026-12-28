@@ -1,2 +1,4 @@
 # XeLaTeX 中间文件、预览副本和临时排版测试
 .build/
+# 文档生成和检查工具的 Python 字节码
+__pycache__/

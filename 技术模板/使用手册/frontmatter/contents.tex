@@ -1,0 +1,33 @@
+% !TEX root = ../main.tex
+\ContentsGeometry
+\pagenumbering{roman}
+\begingroup
+  \ReportContentsStyle
+  \ReportRevisionPages
+  \ifReportTOC
+    \ReportRecordOutline{front}{contents.0}
+    \pdfbookmark[0]{目录}{contents}
+    \tableofcontents
+    \clearpage
+  \fi
+  \ifReportFigures
+    \ReportCaptionList{lof}{\listfigurename}{\figurename}{\listoffigures}
+  \fi
+  \ifReportTables
+    \ReportCaptionList{lot}{\listtablename}{\tablename}{\listoftables}
+  \fi
+  \ifReportListings
+    \ReportCaptionList{lol}{\lstlistlistingname}{\lstlistingname}{\lstlistoflistings}
+  \fi
+  \ifReportAlgorithms
+    \ReportCaptionList{loa}{算法目录}{算法}{\ReportListOfAlgorithms}
+  \fi
+  \ifReportSymbols
+    \ReportSymbolList
+  \fi
+  \ifReportAcronyms
+    \ReportAcronymList
+  \fi
+\endgroup
+\restoregeometry
+\pagenumbering{arabic}

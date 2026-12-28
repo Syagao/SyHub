@@ -1,0 +1,13 @@
+% !TEX root = ../../main.tex
+\node[report io] (in) at (0,0) {读入 \(L, a, v_{\max}\)};
+\node[report decision] (check) at (0,-1.75) {\(L \ge v_{\max}^2/a\)？};
+\node[report process] (limit) at (-3.65,-3.3) {取 \(v_p = v_{\max}\)};
+\node[report process] (peak) at (3.65,-3.3) {取 \(v_p = \sqrt{aL}\)};
+\node[report process] (plan) at (0,-4.7) {计算各段时长};
+\node[report terminal] (done) at (0,-6.1) {输出速度曲线};
+\draw[report arrow] (in) -- (check);
+\draw[report arrow] (check.west) -| node[report event,pos=.25,above] {是} (limit);
+\draw[report arrow] (check.east) -| node[report event,pos=.25,above] {否} (peak);
+\draw[report arrow] (limit) |- (plan);
+\draw[report arrow] (peak) |- (plan);
+\draw[report arrow] (plan) -- (done);

@@ -1,0 +1,174 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/management}[2026/12/28 Document history and release metadata]
+\providecommand{\ReportManagement}{}
+\providecommand{\ReportRevisionFile}{frontmatter/revisions.tex}
+\ExplSyntaxOn
+\bool_new:N \l__rm_revisions_bool
+\bool_new:N \l__rm_sync_bool
+\tl_new:N \l__rm_watermark_tl
+\tl_new:N \l__rm_mark_tl
+\keys_define:nn { report/management }
+  {
+    revisions .bool_set:N = \l__rm_revisions_bool,
+    sync-revision .bool_set:N = \l__rm_sync_bool,
+    watermark .choices:nn = {off,auto,draft,internal}
+      { \tl_set:Nn \l__rm_watermark_tl {#1} },
+    watermark .initial:n = off
+  }
+\keys_set:nV { report/management } \ReportManagement
+\clist_map_inline:nn {docclassification,docsoftware,doccommit,docstatus}
+  {
+    \cs_if_exist:cF {#1} { \cs_set_eq:cN {#1} \empty }
+    \tl_trim_spaces:c {#1}
+    \exp_args:Nv \tl_if_blank:nT {#1} { \cs_set_eq:cN {#1} \empty }
+  }
+\tl_if_empty:NF \docstatus
+  {
+    \exp_args:NnV \clist_if_in:nnF {示例稿,草稿,评审稿,正式发布,已废弃} \docstatus
+      { \PackageError{styles/management}{Unknown~docstatus:~\docstatus}
+          {Use~a~status~listed~in~metadata.tex~or~leave~it~empty.} }
+  }
+
+% 预读一次，封面、PDF 属性、首页和修订表共用最终值。版本号不作字典排序。
+\tl_new:N \l__rm_rows_tl
+\tl_new:N \l__rm_version_tl
+\tl_new:N \l__rm_date_tl
+\NewDocumentCommand \ReportRevision {m m m m}
+  {
+    \tl_if_blank:nT {#1} { \PackageError{styles/management}{Empty~revision~version}{} }
+    \tl_if_blank:nT {#2} { \PackageError{styles/management}{Empty~revision~date}{} }
+    \tl_set:Nn \l__rm_version_tl {#1}
+    \tl_set:Nn \l__rm_date_tl {#2}
+    \tl_put_right:Nn \l__rm_rows_tl
+      { #1 & #2 & #3 & #4 \tabularnewline }
+    \ifdefined\ReportReleaseCheck
+      \tl_if_blank:nT {#3} {\typeout{REPORT-FAIL:~revision-author}}
+      \tl_if_blank:nT {#4} {\typeout{REPORT-FAIL:~revision-description}}
+    \fi
+  }
+\bool_if:nT { \l__rm_revisions_bool || \l__rm_sync_bool }
+  { \ExplSyntaxOff \input{\ReportRevisionFile} \ExplSyntaxOn }
+\bool_if:NT \l__rm_sync_bool
+  {
+    \tl_if_empty:NTF \l__rm_rows_tl
+      { \PackageWarning{styles/management}{No~revision~to~sync;~using~manual~metadata} }
+      {
+        \cs_set_eq:NN \docversion \l__rm_version_tl
+        \cs_set_eq:NN \docdate \l__rm_date_tl
+      }
+  }
+\cs_new_protected:Npn \ReportRevisionPages
+  {
+    \bool_if:NT \l__rm_revisions_bool
+      { \tl_if_empty:NF \l__rm_rows_tl { \report@revisiontable } }
+  }
+\cs_new_protected:Npn \ReportRevisionRows { \tl_use:N \l__rm_rows_tl }
+
+% 关键词保留字段含义，略过空项。PDF 创建时间仍由编译器给出。
+\seq_new:N \l__rm_keywords_seq
+\cs_new_protected:Npn \__rm_keyword:nN #1#2
+  { \tl_if_blank:VF #2 { \seq_put_right:Nn \l__rm_keywords_seq {#1：#2} } }
+\__rm_keyword:nN {编号}\docnumber
+\__rm_keyword:nN {类型}\doctype
+\__rm_keyword:nN {项目}\projectname
+\__rm_keyword:nN {版本}\docversion
+\__rm_keyword:nN {状态}\docstatus
+\__rm_keyword:nN {更新日期}\docdate
+\__rm_keyword:nN {密级}\docclassification
+\__rm_keyword:nN {适用版本}\docsoftware
+\__rm_keyword:nN {Git}\doccommit
+\tl_set:Ne \l_tmpa_tl { \seq_use:Nn \l__rm_keywords_seq {；} }
+\hypersetup{pdfkeywords={\l_tmpa_tl}}
+
+% 长提交号可在行内断开，PDF 元数据仍保存原值。
+\cs_set_eq:NN \ReportCommit \empty
+\tl_if_empty:NF \doccommit
+  {
+    \cs_set_protected:Npn \ReportCommit
+      { \group_begin: \ttfamily \tl_map_inline:Nn \doccommit {##1\allowbreak} \group_end: }
+  }
+\seq_new:N \l__rm_compact_seq
+\str_if_eq:VnF \docstatus {示例稿}
+  {
+    \tl_if_blank:VF \docstatus
+      {
+        \tl_if_blank:VF \docversion { \seq_put_right:Nn \l__rm_compact_seq {\docversion} }
+        \seq_put_right:Nn \l__rm_compact_seq {\docstatus}
+      }
+  }
+\tl_if_blank:VF \docclassification { \seq_put_right:Nn \l__rm_compact_seq {\docclassification} }
+\tl_if_blank:VF \docsoftware { \seq_put_right:Nn \l__rm_compact_seq {适用版本~\docsoftware} }
+\tl_if_blank:VF \doccommit { \seq_put_right:Nn \l__rm_compact_seq {Git~\ReportCommit} }
+\cs_new_protected:Npn \ReportCompactMetadata
+  {
+    \seq_if_empty:NF \l__rm_compact_seq
+      { \vskip 4pt \seq_use:Nn \l__rm_compact_seq { \enspace\textperiodcentered\enspace } \par }
+  }
+
+\str_case:Vn \l__rm_watermark_tl
+  {
+    {draft}{\tl_set:Nn \l__rm_mark_tl {草稿}}
+    {internal}{\tl_set:Nn \l__rm_mark_tl {内部资料}}
+    {auto}{
+      \str_if_eq:VnT \docstatus {草稿} { \tl_set:Nn \l__rm_mark_tl {草稿} }
+      \str_if_eq:VnT \docclassification {内部资料}
+        {
+          \tl_if_empty:NF \l__rm_mark_tl { \tl_put_right:Nn \l__rm_mark_tl {\,·\,} }
+          \tl_put_right:Nn \l__rm_mark_tl {内部资料}
+        }
+    }
+  }
+\tl_if_empty:NF \l__rm_mark_tl
+  {
+    \cs_set_eq:NN \ReportMarkText \l__rm_mark_tl
+    \AddToHook{shipout/foreground}{\report@watermark}
+  }
+
+% 只在独立发布检查中启用。由 TeX 判断实际生效的字段，避免脚本解析 TeX 源码。
+\ifdefined\ReportReleaseCheck
+  \typeout{REPORT-CHECK:~active}
+  \clist_map_inline:nn {doctitle,docauthor,docversion,docdate}
+    { \exp_args:Nv \tl_if_blank:nT {#1} { \typeout{REPORT-FAIL:~#1} } }
+  \str_if_eq:VnF \docstatus {正式发布} { \typeout{REPORT-FAIL:~status} }
+  \str_if_eq:VnT \l__rm_watermark_tl {draft} { \typeout{REPORT-FAIL:~draft-watermark} }
+  \str_if_eq:VnT \l__rm_watermark_tl {internal}
+    { \str_if_eq:VnF \docclassification {内部资料} {\typeout{REPORT-FAIL:~internal-label}} }
+  \tl_if_empty:NF \doccommit
+    { \exp_args:NnV \regex_match:nnF {\A[0-9a-fA-F]{7,64}\Z} \doccommit {\typeout{REPORT-FAIL:~git-id}} }
+  \tl_if_empty:NT \l__rm_rows_tl
+    { \bool_if:NT \l__rm_sync_bool { \typeout{REPORT-FAIL:~empty-sync} } }
+  \tl_if_empty:NF \l__rm_rows_tl
+    {
+      \str_if_eq:VVF \docversion \l__rm_version_tl { \typeout{REPORT-FAIL:~version-mismatch} }
+      \str_if_eq:VVF \docdate \l__rm_date_tl { \typeout{REPORT-FAIL:~date-mismatch} }
+    }
+  \bool_if:NT \l__ri_draft_bool { \typeout{REPORT-FAIL:~draft-image} }
+\fi
+\ExplSyntaxOff
+
+\newcommand{\report@watermark}{%
+  \put(.5\paperwidth,-.5\paperheight){%
+    \makebox(0,0){\begin{tikzpicture}
+      \node[rotate=32,text=black,text opacity=.09,inner sep=0pt]
+        {\CoverKai\fontsize{54bp}{64bp}\selectfont\ReportMarkText};
+    \end{tikzpicture}}}}
+
+\newcommand{\report@revisiontable}{%
+  \begingroup
+    \def\report@listtitle{修订记录}%
+    \ReportRecordOutline{front}{revisions.0}%
+    \pdfbookmark[0]{修订记录}{revisions}%
+    \chapter*{修订记录}%
+    \CoverLatin\CoverFang\fontsize{10.5bp}{15bp}\selectfont
+    \setlength{\LTpre}{0pt}\setlength{\tabcolsep}{4pt}%
+    \renewcommand{\arraystretch}{1.32}%
+    \begin{longtable}{@{}>{\raggedright}p{.12\linewidth}>{\raggedright}p{.25\linewidth}%
+        >{\raggedright}p{.16\linewidth}>{\raggedright}p{\dimexpr.47\linewidth-6\tabcolsep\relax}@{}}
+      \toprule
+      \CoverKai 版本 & \CoverKai 更新日期 & \CoverKai 修订人 & \CoverKai 修订内容\tabularnewline
+      \midrule\endhead
+      \bottomrule\endfoot
+      \ReportRevisionRows
+    \end{longtable}
+    \clearpage
+  \endgroup}

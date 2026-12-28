@@ -1,0 +1,386 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/images}[2026/12/28 Adaptive report image layouts]
+\RequirePackage{graphicx}
+\RequirePackage{subcaption}
+\RequirePackage{placeins}
+\providecommand{\ReportImageSettings}{}
+\RequirePackage{styles/image-tools}
+
+\ExplSyntaxOn
+\int_new:N \l__ri_cols_int
+\tl_new:N \l__ri_place_tl
+\tl_new:N \l__ri_fit_tl
+\fp_new:N \l__ri_min_fp
+\bool_new:N \l__ri_strict_bool
+\keys_define:nn { report/images }
+  {
+    placement .choices:nn = {near,auto,here,page,landscape}
+      { \tl_set_eq:NN \l__ri_place_tl \l_keys_choice_tl },
+    orientation .choice:,
+    orientation / portrait .meta:n = {placement=page},
+    orientation / landscape .meta:n = {placement=landscape},
+    fit .choices:nn = {contain,height,cover}
+      { \tl_set_eq:NN \l__ri_fit_tl \l_keys_choice_tl },
+    auto-shrink .bool_set:N = \l__ri_shrink_bool,
+    allow-upscale .bool_set:N = \l__ri_up_bool,
+    min-scale .fp_set:N = \l__ri_min_fp,
+    missing .choice:,
+    missing / placeholder .code:n = { \bool_set_false:N \l__ri_strict_bool },
+    missing / error .code:n = { \bool_set_true:N \l__ri_strict_bool },
+    max-width .tl_set:N = \l__ri_width_tl,
+    max-height .tl_set:N = \l__ri_height_tl,
+    width .meta:n = {max-width={#1}},
+    height .meta:n = {max-height={#1}},
+    pair-height .tl_set:N = \l__ri_pair_tl,
+    grid-height .tl_set:N = \l__ri_grid_tl,
+    column-gap .tl_set:N = \l__ri_gap_tl,
+    row-gap .tl_set:N = \l__ri_rowgap_tl,
+    columns .int_set:N = \l__ri_cols_int,
+    chapter-barrier .bool_set:N = \l__ri_barrier_bool,
+    image-examples .legacy_if_set:n = ReportImageExamples
+  }
+\keys_set:nn { report/images } {
+  placement=near,chapter-barrier=true,max-width=.90\linewidth,
+  max-height=.45\textheight,pair-height=.30\textheight,grid-height=.25\textheight,
+  column-gap=.03\linewidth,row-gap=9pt,columns=2,image-examples=false,
+  fit=contain,auto-shrink=true,min-scale=.90,allow-upscale=false,missing=placeholder
+}
+\keys_set:nV { report/images } \ReportImageSettings
+% 在 CTeX 处理开章分页之前清空待排队列，兼容连续开章。
+\bool_if:NT \l__ri_barrier_bool
+  { \AddToHook{cmd/chapter/before}{\FloatBarrier} }
+
+\dim_new:N \l__ri_available_dim
+\box_new:N \l__ri_block_box
+\dim_new:N \l__ri_cell_dim
+\dim_new:N \l__ri_limit_dim
+\dim_new:N \l__ri_row_dim
+\seq_new:N \l__ri_items_seq
+\int_new:N \l__ri_rows_int
+\int_new:N \l__ri_count_int
+\dim_new:N \l__ri_gap_dim
+\dim_new:N \l__ri_height_dim
+\dim_new:N \l__ri_page_dim
+\dim_new:N \l__ri_crop_x_dim
+\dim_new:N \l__ri_crop_y_dim
+\fp_new:N \l__ri_cover_fp
+\fp_new:N \l__ri_scale_fp
+\bool_new:N \l__ri_single_bool
+\tl_new:N \l__ri_path_tl
+\prop_new:N \l__ri_missing_prop
+\msg_new:nnn {report/images}{invalid}{#1}
+\cs_new_protected:Npn \__ri_error:n #1
+  { \msg_error:nnn {report/images}{invalid}{#1} }
+
+% 在外层版心求值。多行组图预留总图题、每行的子图题和行距。
+\cs_new_protected:Npn \__ri_size:
+  {
+    \int_set:Nn \l__ri_count_int {\seq_count:N \l__ri_items_seq}
+    \int_compare:nNnF {\l__ri_cols_int} > {0}
+      { \__ri_error:n {columns~must~be~positive.} \int_set:Nn \l__ri_cols_int {1} }
+    \int_set:Nn \l__ri_rows_int
+      { \int_div_truncate:nn {\l__ri_count_int+\l__ri_cols_int-1}{\l__ri_cols_int} }
+    \dim_set:Nn \l__ri_gap_dim {\l__ri_gap_tl}
+    \dim_compare:nNnT {\dim_min:nn {\l__ri_gap_dim}{\l__ri_rowgap_tl}} < {0pt}
+      { \__ri_error:n {Image~gaps~must~be~nonnegative.} }
+    \dim_set:Nn \l__ri_cell_dim
+      { \dim_min:nn {\l__ri_width_tl}
+          {(\linewidth+\l__ri_gap_dim)/\l__ri_cols_int-\l__ri_gap_dim-1sp} }
+    \dim_set:Nn \l__ri_page_dim {\textheight}
+    \str_if_eq:VnT \l__ri_place_tl {landscape}
+      { \dim_set:Nn \l__ri_page_dim {\textheight-48pt} }
+    \dim_set:Nn \l__ri_limit_dim { \dim_min:nn {\l__ri_height_tl}{.90\l__ri_page_dim} }
+    \int_compare:nNnT {\l__ri_rows_int} > {1}
+      {
+        \dim_set:Nn \l__ri_limit_dim
+          { \dim_min:nn {\l__ri_limit_dim}
+              {(\l__ri_page_dim-30pt+\l__ri_rowgap_tl)/\l__ri_rows_int
+               -\l__ri_rowgap_tl-21pt} }
+      }
+    \dim_compare:nNnF { \dim_min:nn {\l__ri_cell_dim}{\l__ri_limit_dim} } > {0pt}
+      { \__ri_error:n {Grid~too~large.~Check~sizes,~gaps~or~split~the~group.} }
+    \fp_compare:nF {0 < \l__ri_min_fp <= 1}
+      { \__ri_error:n {min-scale~must~be~in~(0,1].} }
+  }
+
+% 只读一次原图。图盒按序号复用，尺寸、路径和缺图记录局限在本组。
+\cs_new:Npn \__ri_name:n #1 { l__ri_pic_#1_box }
+\cs_new_protected:Npn \__ri_missing:n #1
+  {
+    \bool_if:NTF \l__ri_strict_bool
+      { \__ri_error:n {Missing~image:~#1} }
+      { \PackageWarning{styles/images}{Missing~image:~\detokenize{#1}} }
+    \group_begin:
+      \setlength{\fboxsep}{3pt}
+      \fcolorbox{ReportHeadRule}{ReportTint}
+        {\parbox{\dim_eval:n{\l__ri_cell_dim-2\fboxsep-2\fboxrule}}
+          {\centering\small\color{ReportAccent}\strut 图片缺失\par
+           \color{ReportBaseline}\CoverFang\ReportMono\footnotesize
+           \str_map_inline:nn {#1}{##1\allowbreak}\strut}}
+    \group_end:
+  }
+\cs_new_protected:Npn \__ri_load:Nnnnnn #1#2#3#4#5#6
+  {
+    \box_if_exist:NF #1 { \box_new:N #1 }
+    \__ri_resolve:n {#3}
+    \tl_if_empty:NTF \l__ri_path_tl
+      {
+        \prop_put:Nnn \l__ri_missing_prop {#2}{1}
+        \hbox_set:Nn #1 { \__ri_missing:n {#3} }
+      }
+      {
+        \hbox_set:Nn #1
+          {
+            \keys_set:nn {report/picture}{#6}
+            \__ri_read_picture:
+          }
+        \bool_if:NF \l__ri_up_bool
+          {
+            \fp_set:Nn \l__ri_cover_fp { min(\l__ri_cover_fp,
+              \box_wd:N #1 / \l__ri_cell_dim, \box_ht:N #1 / \l__ri_limit_dim) }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__ri_load:Nnnnnn {c}
+\cs_new_protected:Npn \__ri_prepare:
+  {
+    \fp_set:Nn \l__ri_cover_fp {1}
+    \prop_clear:N \l__ri_missing_prop
+    \seq_map_indexed_inline:Nn \l__ri_items_seq
+      { \__ri_load:cnnnnn {\__ri_name:n {##1}}{##1} ##2 }
+  }
+
+% cover 先确定全组共同的裁剪框，再从图心裁边。仅改变 PDF 中的显示区域。
+\cs_new_protected:Npn \__ri_cover:N #1
+  {
+    \dim_set:Nn \l_tmpa_dim {\fp_to_dim:n {\l__ri_cover_fp * \l__ri_cell_dim}}
+    \dim_set:Nn \l_tmpb_dim {\fp_to_dim:n {\l__ri_cover_fp * \l__ri_limit_dim}}
+    \fp_set:Nn \l__ri_scale_fp {max(\l_tmpa_dim/\box_wd:N #1,\l_tmpb_dim/\box_ht:N #1)}
+    \box_scale:Nnn #1 {\l__ri_scale_fp}{\l__ri_scale_fp}
+    \dim_set:Nn \l__ri_crop_x_dim {(\box_wd:N #1-\l_tmpa_dim)/2}
+    \dim_set:Nn \l__ri_crop_y_dim {(\box_ht:N #1-\l_tmpb_dim)/2}
+    \box_set_trim:Nnnnn #1 {\l__ri_crop_x_dim}{\l__ri_crop_y_dim}
+                           {\l__ri_crop_x_dim}{\l__ri_crop_y_dim}
+    \box_set_clipped:N #1
+  }
+\cs_new_protected:Npn \__ri_fit:Nn #1#2
+  {
+    \prop_if_in:NnTF \l__ri_missing_prop {#2}
+      {
+        \dim_compare:nNnT {\box_ht:N #1+\box_dp:N #1} > {\l__ri_limit_dim}
+          { \box_resize_to_ht_plus_dp:Nn #1 {\l__ri_limit_dim} }
+      }
+      {
+        \str_if_eq:VnTF \l__ri_fit_tl {cover}
+          { \__ri_cover:N #1 }
+          {
+            \fp_set:Nn \l__ri_scale_fp
+              {min(\l__ri_cell_dim/\box_wd:N #1,\l__ri_limit_dim/\box_ht:N #1)}
+            \bool_if:NF \l__ri_up_bool
+              { \fp_set:Nn \l__ri_scale_fp {min(1,\l__ri_scale_fp)} }
+            \box_scale:Nnn #1 {\l__ri_scale_fp}{\l__ri_scale_fp}
+          }
+      }
+    \str_if_eq:VnTF \l__ri_fit_tl {height}
+      { \prop_if_in:NnF \l__ri_missing_prop {#2}
+          { \dim_set:Nn \l__ri_row_dim { \dim_min:nn {\l__ri_row_dim}{\box_ht:N #1} } } }
+      { \dim_set:Nn \l__ri_row_dim
+          { \dim_max:nn {\l__ri_row_dim}{\box_ht:N #1 + \box_dp:N #1} } }
+  }
+\cs_generate_variant:Nn \__ri_fit:Nn {c}
+\cs_new_protected:Npn \__ri_cell:nnn #1#2#3
+  {
+    \begin{subfigure}[t]{\l__ri_cell_dim}
+      \centering\vspace{0pt}
+      \noindent\vbox_to_ht:nn {\l__ri_row_dim}
+        {\vfil\hbox_to_wd:nn {\linewidth}
+          {\hfil\box_use:c {\__ri_name:n {#1}}\hfil}\vfil}
+      \caption{#2}\label{#3}
+    \end{subfigure}
+  }
+\cs_new_protected:Npn \__ri_item:nnnnn #1#2#3#4#5
+  {
+    \group_begin:
+      \keys_set:nn {report/picture}{#5}
+      \prop_if_in:NnF \l__ri_missing_prop {#1}
+        { \__ri_decorate:cn {\__ri_name:n {#1}}{#2} }
+      \bool_if:NTF \l__ri_single_bool
+        { \box_use:c {\__ri_name:n {#1}} }
+        { \__ri_cell:nnn {#1}{#3}{#4} }
+    \group_end:
+  }
+\cs_new_protected:Npn \__ri_row:nn #1#2
+  {
+    \dim_zero:N \l__ri_row_dim
+    \str_if_eq:VnT \l__ri_fit_tl {height}
+      { \dim_set_eq:NN \l__ri_row_dim \l__ri_limit_dim }
+    \int_step_inline:nnn {#1}{#2}
+      { \__ri_fit:cn {\__ri_name:n {##1}}{##1} }
+    \noindent\hbox_to_wd:nn {\linewidth}
+      {
+        \hfil
+        \int_step_inline:nnn {#1}{#2}
+          {
+            \int_compare:nNnT {##1} > {#1} { \hspace{\l__ri_gap_dim} }
+            \str_if_eq:VnT \l__ri_fit_tl {height}
+              { \dim_compare:nNnT
+                  {\box_ht:c {\__ri_name:n {##1}}+\box_dp:c {\__ri_name:n {##1}}}
+                  > {\l__ri_row_dim}
+                  { \box_resize_to_ht_plus_dp:cn {\__ri_name:n {##1}}{\l__ri_row_dim} } }
+            \use:e { \__ri_item:nnnnn {##1} \seq_item:Nn \l__ri_items_seq {##1} }
+          }
+        \hfil
+      }\par
+  }
+\cs_new_protected:Npn \__ri_rows:
+  {
+    \int_step_inline:nnnn {1}{\l__ri_cols_int}{\l__ri_count_int}
+      {
+        \int_compare:nNnT {##1} > {1} {\vspace{\l__ri_rowgap_tl}}
+        \__ri_row:nn {##1}{\int_min:nn {\l__ri_count_int}{##1+\l__ri_cols_int-1}}
+      }
+  }
+
+% 只在页末空间可知时尝试缩小。按完整图文块计算，图题、编号和锚点只生成一次。
+\cs_new_protected:Npn \__ri_room:
+  {
+    \dim_zero:N \l__ri_available_dim
+    \bool_if:NT \l__ri_shrink_bool
+      {
+        \dim_compare:nNnT {\pagegoal} < {\maxdimen}
+          {
+            \dim_set:Nn \l__ri_available_dim
+              {\pagegoal-\pagetotal-\pagedepth-\parskip-\intextsep-2pt}
+            \str_if_eq:VnT \l__ri_place_tl {near}
+              { \dim_sub:Nn \l__ri_available_dim {\intextsep} }
+          }
+      }
+  }
+\cs_new_protected:Npn \__ri_shrink:
+  {
+    \dim_set:Nn \l__ri_height_dim
+      {\box_ht:N \l__ri_block_box+\box_dp:N \l__ri_block_box}
+    \dim_compare:nNnT {\l__ri_height_dim} > {\l__ri_page_dim}
+      { \__ri_error:n {Image~group~too~tall.~Reduce~height~or~split~the~group.} }
+    \dim_compare:nNnT {\l__ri_available_dim} > {0pt}
+      {
+        \fp_set:Nn \l__ri_scale_fp {\l__ri_available_dim / \l__ri_height_dim}
+        \fp_compare:nTF {\l__ri_min_fp <= \l__ri_scale_fp < 1}
+          {
+            \box_resize_to_ht_plus_dp:Nn \l__ri_block_box {\l__ri_available_dim}
+            \iow_log:e {ReportImage~page-fit~scale~=~\fp_eval:n {round(\l__ri_scale_fp,5)}}
+          }
+          { \iow_log:e {ReportImage~page-fit~unchanged,~ratio~=~\fp_eval:n {round(\l__ri_scale_fp,5)}} }
+      }
+  }
+\cs_new_protected:Npn \__ri_place:nn #1#2
+  { \__ri_frame:nnnn {#1}{#2}{\__ri_prepare:}{\__ri_rows:} }
+% 外部图片和原生图形共用排版、分页、题注与锚点。准备和绘制各执行一次。
+\cs_new_protected:Npn \__ri_frame:nnnn #1#2#3#4
+  {
+    \par
+    \dim_zero:N \l__ri_available_dim
+    \str_case:Vn \l__ri_place_tl
+      {
+        {near}{\__ri_room:\suppressfloats[t]\begin{figure}[htbp]}
+        {auto}{\begin{figure}[htbp]}
+        {here}{\FloatBarrier\addvspace{\intextsep}\__ri_room:}
+        {page}{\clearpage\vspace*{\fill}}
+        {landscape}{\begin{ReportLandscapePage}}
+      }
+    \__ri_size:
+    #3
+    \hbox_set:Nn \l__ri_block_box
+      {
+        \begin{minipage}{\linewidth}
+          \centering
+          \cs_if_exist:NF \@captype { \captionsetup{type=figure} }
+          \int_compare:nNnT {\l__ri_part_int} > {1} {\ContinuedFloat}
+          \cs_set:Npn \thesubfigure {(\int_to_alph:n {\value{subfigure}})}
+          #4
+          \int_compare:nNnTF {\l__ri_part_int} > {1}
+            { \caption[]{#1（续）} }
+            { \caption{#1}\label{#2} }
+          \tl_if_empty:NF \l__ri_note_tl {\ReportFigureNote{\l__ri_note_tl}}
+          \tl_if_empty:NF \l__ri_source_tl {\ReportSource{\l__ri_source_tl}}
+        \end{minipage}
+      }
+    \__ri_shrink:
+    \noindent\hbox_to_wd:nn {\linewidth}{\hfil\box_use_drop:N \l__ri_block_box\hfil}\par
+    \str_case:Vn \l__ri_place_tl
+      {
+        {near}{\end{figure}}
+        {auto}{\end{figure}}
+        {here}{\addvspace{\intextsep}}
+        {page}{\vspace*{\fill}\clearpage}
+        {landscape}{\end{ReportLandscapePage}}
+      }
+  }
+\box_new:N \l__ri_drawing_box
+\NewDocumentCommand \ReportDrawing { O{} m m +m }
+  {
+    \group_begin:
+      \keys_set:nn {report/images}{#1}
+      \int_set:Nn \l__ri_cols_int {1}
+      \int_zero:N \l__ri_part_int
+      \seq_clear:N \l__ri_items_seq
+      \__ri_frame:nnnn {#2}{#3}
+        {
+          \hbox_set:Nn \l__ri_drawing_box {#4}
+          \dim_compare:nNnT {\box_wd:N \l__ri_drawing_box} > {\l__ri_cell_dim}
+            { \box_resize_to_wd:Nn \l__ri_drawing_box {\l__ri_cell_dim} }
+          \dim_compare:nNnT
+            {\box_ht:N \l__ri_drawing_box + \box_dp:N \l__ri_drawing_box} > {\l__ri_limit_dim}
+            { \box_resize_to_ht_plus_dp:Nn \l__ri_drawing_box {\l__ri_limit_dim} }
+        }
+        { \noindent\box_use_drop:N \l__ri_drawing_box\par }
+    \group_end:
+  }
+\NewDocumentCommand \ReportImage { O{} m m m }
+  {
+    \group_begin:
+      \keys_set:nn {report/images}{#1}
+      \bool_set_true:N \l__ri_single_bool
+      \int_set:Nn \l__ri_cols_int {1}
+      \seq_clear:N \l__ri_items_seq
+      \seq_put_right:Nn \l__ri_items_seq {{#2}{}{}{}}
+      \__ri_place:nn {#3}{#4}
+    \group_end:
+  }
+\NewDocumentCommand \ReportPageImage {O{} m m m}
+  { \ReportImage[placement=page,width=\linewidth,height=.85\textheight,#1]{#2}{#3}{#4} }
+
+\NewDocumentCommand \ReportSubImage {m m m}
+  { \__ri_error:n {Use~ReportSubImage~inside~ReportImagePair~or~ReportImageGrid.} }
+\NewDocumentCommand \__ri_collect: {O{} m m m}
+  { \seq_put_right:Nn \l__ri_items_seq {{#2}{#3}{#4}{#1}} }
+\cs_new_protected:Npn \__ri_group:nnnnn #1#2#3#4#5
+  {
+    \seq_clear:N \l__ri_items_seq
+    \cs_set_eq:NN \ReportSubImage \__ri_collect:
+    \bool_set_false:N \l__ri_single_bool
+    \int_compare:nNnTF {#1} = {2}
+      { \tl_set_eq:NN \l__ri_height_tl \l__ri_pair_tl }
+      { \tl_set_eq:NN \l__ri_height_tl \l__ri_grid_tl }
+    \keys_set:nn {report/images}{#2}
+    #5
+    \int_compare:nNnT {#1} = {2}
+      {
+        \int_compare:nNnF {\seq_count:N \l__ri_items_seq} = {2}
+          { \__ri_error:n {ReportImagePair~expects~two~subimages.} }
+        \int_compare:nNnT {\l__ri_cols_int} > {2}
+          { \__ri_error:n {Use~one~or~two~columns~for~a~pair.} }
+      }
+    \seq_if_empty:NTF \l__ri_items_seq
+      { \__ri_error:n {Empty~image~grid.} }
+      { \int_compare:nNnTF {#1} = {1}
+          { \__ri_series:nn {#3}{#4} }
+          { \__ri_place:nn {#3}{#4} } }
+  }
+\NewDocumentEnvironment{ReportImagePair}{O{} m m +b}
+  { \__ri_group:nnnnn {2}{#1}{#2}{#3}{#4} }{}
+\NewDocumentEnvironment{ReportImageGrid}{O{} m m +b}
+  { \__ri_group:nnnnn {0}{#1}{#2}{#3}{#4} }{}
+\NewDocumentEnvironment{ReportImageSeries}{O{} m m +b}
+  { \__ri_group:nnnnn {1}{#1}{#2}{#3}{#4} }{}
+\ExplSyntaxOff

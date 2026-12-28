@@ -1,0 +1,31 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/guide}[2026/12/28 Usage guide examples]
+% 保留命令原文，避免复制 PDF 中的参数时 ASCII 短横线变成 U+2010。
+\XeTeXgenerateactualtext=1
+% 仅为这本手册提供行内命令、操作小标题与无编号对照表。
+\newcommand{\K}[1]{\leavevmode{\ReportMono\CoverFang\fontsize{10.5bp}{13bp}\selectfont
+  \color{ReportAuxiliary}#1}}
+% 功能名在 PDF 书签中单列，纸面目录只列章、节。
+\newcounter{guideitem}
+\newcommand{\Task}[1]{\par\addvspace{9pt}\stepcounter{guideitem}%
+  \pdfbookmark[\ifnum\value{section}>0 2\else 1\fi]{#1}{guide.\arabic{guideitem}}\noindent
+  {\CoverKai\color{ReportAccent}\fontsize{12.5bp}{16bp}\selectfont #1}\par\nobreak}
+\newcommand{\Go}[2]{\hyperref[#1]{#2（第~\pageref*{#1}~页）}}
+\lstdefinestyle{guide}{style=report,numbers=none,xleftmargin=.7em,literate={-}{{\char45}}1,
+  aboveskip=6pt,belowskip=5pt,basicstyle=\linespread{1.04}\ReportMono\CoverFang
+  \fontsize{10bp}{13bp}\selectfont}
+\newcommand{\GuideTable}[4]{%
+  \par\addvspace{6pt}\begingroup\ReportSmall
+  \renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{6pt}%
+  \noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{#1}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \leavevmode{\CoverKai\color{ReportAccent}#2} & \leavevmode{\CoverKai\color{ReportAccent}#3}\\
+    \midrule
+    #4
+    \bottomrule
+  \end{tabularx}\par\endgroup\addvspace{6pt}}
+\newcommand{\Preview}[3]{\par\addvspace{6pt}
+  {\CoverKai\color{ReportAccent}#2}\par\nobreak
+  \begingroup\setlength{\fboxsep}{3pt}\setlength{\fboxrule}{.4pt}
+  \noindent\fcolorbox{ReportGrid}{white}{\includegraphics[width=\dimexpr\linewidth-7pt\relax,
+      trim=53bp #3bp 53bp 51bp,clip]{figures/#1.pdf}}\par\endgroup}

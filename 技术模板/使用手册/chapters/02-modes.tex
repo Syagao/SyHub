@@ -1,0 +1,21 @@
+% !TEX root = ../main.tex
+\chapter{文档模式与首页}\label{ch:mode}
+\Task{正式报告、日常汇报、技术笔记}
+在 \K{metadata.tex} 替换已有定义。修改 \K{\textbackslash{}ReportMode} 切换版式，修改 \K{\textbackslash{}doctype} 更换文档类型文字。
+\begin{lstlisting}[style=guide]
+\newcommand{\ReportMode}{report}
+\newcommand{\doctype}{日常汇报}
+\end{lstlisting}
+\GuideTable{33mm}{模式值}{默认效果}{
+\K{technical} & 独立封面和主目录，章号为“第 1 章”。页眉显示短题名和章名。效果见本手册封面。\\
+\K{report} & 居中题名，可带副标题，无主目录。数字章号，第 2 页起显示短题名页眉。\\
+\K{note} & 左对齐题名，无副标题、主目录和页眉。数字章号。\\
+}
+\Preview{report}{日常汇报　\K{report}}{673}
+\Preview{note}{技术笔记　\K{note}}{702}
+\Task{首页摘要和主要结论}
+\begin{lstlisting}[style=guide]
+\newcommand{\docabstract}{比较两种采样周期。}
+\newcommand{\docconclusion}{匀速时，采样周期减半，理论间距减半。}
+\end{lstlisting}
+各项留空即隐藏。正式报告显示在正文首页，汇报和笔记显示在题名下方。单篇覆盖见\Go{app:switch}{常用配置}。

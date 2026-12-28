@@ -1,0 +1,12 @@
+% !TEX root = ../../main.tex
+\node[report entity] (input) at (0,0) {调度器};
+\node[report transform] (solve) at (4.9,0) {求解轨迹};
+\node[report store] (store) at (10,0) {轨迹缓存};
+\node[report entity] (clock) at (0,-2.9) {时钟};
+\node[report transform] (eval) at (4.9,-2.9) {插值采样};
+\node[report entity] (drive) at (10,-2.9) {底盘};
+\draw[report arrow] (input) -- node[report event,above] {目标距离} (solve);
+\draw[report arrow] (solve) -- node[report event,above] {分段参数} (store);
+\draw[report arrow] (clock) -- node[report event,above] {采样时刻} (eval);
+\draw[report arrow] (store.south) -- ++(0,-1.02) -| node[report event,pos=.25,above] {当前轨迹} (eval);
+\draw[report arrow] (eval) -- node[report event,above] {参考速度} (drive);

@@ -1,0 +1,10 @@
+% !TEX root = ../../main.tex
+\begin{axis}[report curves,height=65mm,xmin=0,xmax=5.2,ymin=0,ymax=2.6,
+  xtick={0,1,2,3,4,5},ytick={0,0.5,1,1.5,2},
+  xlabel={时间 \(t\)（s）},ylabel={速度 \(v\)（m/s）},
+  legend columns=2,legend style={at={(.5,.99)},anchor=north}]
+  \addplot+ coordinates {(0,0) (2,2) (3,2) (5,0)};
+  \addlegendentry{\(L=6\) m}
+  \addplot+ coordinates {(0,0) (1.4142,1.4142) (2.8284,0)};
+  \addlegendentry{\(L=2\) m}
+\end{axis}

@@ -1,0 +1,72 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/features}[2026/12/28 Mathematical notation and data]
+\RequirePackage{amsmath}
+\RequirePackage{multirow}
+\RequirePackage{pdflscape}
+\providecommand{\ReportFeatures}{}
+\ExplSyntaxOn
+\keys_define:nn { report/features }
+  {
+    math-font .choice:,
+    math-font / classic .code:n = { \def\ReportMathName{Computer~Modern} },
+    math-font / stix .code:n = { \def\ReportMathName{STIX~Two~Math} \def\report@stix{} },
+    math-font .initial:n = classic,
+    plots .legacy_if_set:n = ReportPlots,
+    plots .initial:n = false,
+    diagram-examples .legacy_if_set:n = ReportDiagramExamples,
+    diagram-examples .initial:n = false,
+    bibliography .legacy_if_set:n = ReportBibliography,
+    bibliography .initial:n = false,
+    examples .legacy_if_set:n = ReportExamples,
+    examples .initial:n = false
+  }
+\keys_set:nV { report/features } \ReportFeatures
+\ifReportDiagramExamples \ReportPlotstrue \fi
+\ExplSyntaxOff
+
+% 试排只切换数学字体，使用 TeX 发行版的字体文件。
+\ifdefined\report@stix
+  \RequirePackage{unicode-math}
+  \setmathfont{STIXTwoMath-Regular.otf}
+  \newcommand{\ReportVec}[1]{\symbfit{#1}}
+\else
+  \RequirePackage{amsfonts}
+  \newcommand{\ReportVec}[1]{\boldsymbol{#1}}
+\fi
+\newcommand{\ReportMat}[1]{\ReportVec{#1}}
+\newcommand{\ReportTranspose}{^{\mathrm{T}}}
+\newcommand{\ReportInverse}{^{-1}}
+\newcommand{\ReportNorm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ReportReal}{\mathbb{R}}
+\newcommand{\ReportExpectation}[1]{\mathbb{E}\!\left[#1\right]}
+\newcommand{\ReportNormal}[2]{\mathcal{N}\!\left(#1,#2\right)}
+\newcommand{\ReportDiff}{\mathop{}\!\mathrm{d}}
+
+% 横表和横图共用旋转后的页眉、版心和页码。
+\NewDocumentEnvironment{ReportLandscapePage}{}{%
+  \begin{landscape}
+  % lscape 仅旋转正文，故在旋转区内排相同的页眉和页码。
+  \thispagestyle{empty}\setlength{\headwidth}{\linewidth}%
+  \noindent\begin{minipage}[c][.985\textheight][s]{\linewidth}
+  \ifdim\headrulewidth>0pt
+    \noindent{\report@headleft}\hfill{\report@headright}\par
+    \vskip 3pt{\color{ReportHeadRule}\hrule height .35pt}%
+  \fi\vfill
+  \centering
+}{%
+  \par\vfill{\report@footnumber}\par
+  \end{minipage}\par
+  \end{landscape}}
+
+\NewDocumentEnvironment{ReportWideTable}{m m}{%
+  \begin{ReportLandscapePage}
+  \captionsetup{type=table}\caption{#1}\label{#2}\ReportTable
+}{\end{ReportLandscapePage}}
+
+\ifReportPlots
+  \RequirePackage{pgfplots}
+  \RequirePackage{pgfplotstable}
+  \pgfplotsset{compat=1.18}
+  \NewDocumentCommand{\ReportReadCSV}{m m}{%
+    \pgfplotstableread[col sep=comma]{#1}#2}
+\fi

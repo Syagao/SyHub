@@ -1,0 +1,45 @@
+% 用 XeLaTeX 编译两遍，生成目录、书签和引用。
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+
+\input{metadata}
+\usepackage{styles/modes}
+\usepackage{styles/theme}
+\usepackage{amsmath,booktabs,tabularx,longtable,listings,tikz}
+\usepackage{styles/features}
+\usepackage{styles/body}
+\usepackage{styles/layout}
+\usepackage{styles/technical}
+\usepackage{styles/images}
+\usepackage{styles/diagrams}
+\usepackage{styles/cover}
+\usepackage{styles/contents}
+\usepackage{styles/references}
+\usepackage{styles/management}
+\usepackage{styles/guide}
+
+\begin{document}
+\ifReportStandaloneCover
+  \pagenumbering{Roman}
+  \input{frontmatter/cover}
+\fi
+\input{frontmatter/contents}
+
+\ReportBodyStyle
+\ReportStart
+
+\input{chapters/01-main}
+\input{chapters/02-modes}
+\input{chapters/03-structure}
+\input{chapters/04-technical}
+\input{chapters/05-images}
+\input{chapters/06-drawing}
+\input{chapters/07-code}
+\input{chapters/08-release}
+\input{chapters/09-diagnosis}
+
+\appendix
+\input{chapters/appendix-switches}
+\input{chapters/appendix-shortcuts}
+
+\ReportPrintReferences
+\end{document}

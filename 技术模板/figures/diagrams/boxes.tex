@@ -1,0 +1,13 @@
+% !TEX root = ../../main.tex
+\begin{axis}[report boxes,height=65mm,xmin=.4,xmax=3.6,ymin=0,ymax=10,
+  xtick={1,2,3},xticklabels={规划,采样,通信},ylabel={单次耗时（ms）}]
+  \addplot[report box,boxplot prepared={draw position=1,
+    lower whisker=3,lower quartile=4.5,median=5,upper quartile=6,upper whisker=7.8}]
+    coordinates {(0,9.2)};
+  \addplot[report box,boxplot prepared={draw position=2,
+    lower whisker=.8,lower quartile=1.5,median=1.7,upper quartile=2,upper whisker=2.6}]
+    coordinates {};
+  \addplot[report box,boxplot prepared={draw position=3,
+    lower whisker=2.1,lower quartile=3.4,median=4.2,upper quartile=5.6,upper whisker=8.7}]
+    coordinates {};
+\end{axis}

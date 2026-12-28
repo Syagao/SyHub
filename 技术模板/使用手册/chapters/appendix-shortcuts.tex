@@ -1,0 +1,31 @@
+% !TEX root = ../main.tex
+\chapter{代码片段、写作技能与样稿}\label{app:shortcuts}
+\Task{VS Code 代码片段}
+在 \K{.tex} 文件中输入 \K{ml}，按 \K{Ctrl+Space} 选择，按 \K{Tab} 跳到下一字段。片段文件为 \K{.vscode/mylatex.code-snippets}。
+\GuideTable{84mm}{片段前缀}{插入内容}{
+\K{mlchap}、\K{mlsec}、\K{mlinput} & 章、节、载入章节。\\
+\K{mlfig}、\K{mlpair}、\K{mlgrid} & 单图、双图、网格。\\
+\K{mldiagram}、\K{mlflow}、\K{mlseq}、\K{mlcurves} & 图源、流程图、时序图、多曲线。\\
+\K{mltab}、\K{mllong} & 三线表、跨页表。\\
+\K{mleq}、\K{mlvar}、\K{mlqty}、\K{mlsymbol} & 公式、变量、数值与单位、符号条目。\\
+\K{mlcode}、\K{mlalg}、\K{mlnote}、\K{mlrev} & 代码、算法、段首提示、修订条目。\\
+\K{mlfigref}、\K{mltabref}、\K{mleqref} & 图、表、公式引用。\\
+\K{mlstep}、\K{mlline}、\K{mlcite} & 步骤、代码行、文献引用。\\
+}
+\K{mlnote} 可选 \K{ReportDefinition}、\K{ReportNote}、\K{ReportCaution}、\K{ReportConclusion}，依次显示定义、说明、注意和结论。
+
+\Task{调用写作技能}
+在“技术模板”目录调用 \K{\$write-mylatex-report}。未列出时，指定文件 \ReportInline{.agents/skills/write-mylatex-report/SKILL.md}。
+\begin{lstlisting}[style=guide]
+用 $write-mylatex-report 把联调日志写成日常汇报。
+分列实测数据和待验证项，编译检查后输出 PDF。
+\end{lstlisting}
+\Task{示例文件与隐藏开关}
+以下文件位于原模板的 \K{examples/} 目录。示例章开关仅适用于原模板入口。
+\GuideTable{54mm}{示例 PDF}{展示内容或开启方法}{
+单页汇报、日常汇报、轻量笔记 & 三种简洁首页样稿，直接打开对应的“示例.pdf”。\\
+插图排版示例 & \K{\textbackslash{}ReportImageSettings} 设 \K{image-examples=true}。\\
+技术绘图示例 & \K{\textbackslash{}ReportFeatures} 设 \K{diagram-examples=true}。\\
+专业功能示例 & \K{examples=true} 加载示例附录。绘图和文献分别开启。\\
+数学字体对比、文档管理示例 & 数学字体试排、修订页、密级和水印。\\
+}

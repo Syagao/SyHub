@@ -1,6 +1,54 @@
 # 中文研发技术报告
 
+[使用手册（PDF）](使用手册/main.pdf) · [手册源码](使用手册/main.tex) · [独立源码包](技术模板使用手册-源码.zip)
+
 三份样稿共用同一套直线运动速度规划算例。每章独立成文件，切换版式时无需改动章节、图表或引用。
+
+## 从空白文档开始
+
+用 VS Code 打开 `mylatex` 根目录，按 `Ctrl+Shift+P`，执行“任务: 运行任务”，选择 **LaTeX 新建文档**，选择模式并输入名称。打开生成的 `文档/<名称>/` 即可独立写作。当前示例目录不会被改动。
+
+也可以在 **项目根目录** 运行以下任意一条命令。需要 Python 3.9 或更高版本。
+
+```powershell
+python tools/new_document.py "路径规划算法" --mode technical
+python tools/new_document.py "联调周报" --mode report
+python tools/new_document.py "采样笔记" --mode note
+```
+
+若当前环境允许 PowerShell 脚本，也可用 `.\tools\new-document.ps1 -Name "路径规划算法" -Mode technical`。两种入口调用同一生成器。同名目录不会被覆盖。
+
+| 选项 | 说明 |
+| --- | --- |
+| `--title` | 文档题名，默认与目录名相同。含路径分隔符的题名用这个选项单独传入 |
+| `--author`、`--project`、`--number` | 默认作者为 Syagao，项目和编号留空。参数写普通文本，生成器负责转义 LaTeX 特殊字符 |
+| `--output` | 目标父目录，默认是仓库下的 `文档/`。相对路径从执行命令的位置计算 |
+
+新文档使用创建当天的固定日期，初始版本为 V0.1，状态为草稿。`chapters/01-main.tex` 是写作起点。随文档复制独立样式、前置页、检查和导出工具、VS Code 配置及[速查手册](速查手册.md)。图表资源、代码、参考文献与修订记录从空白开始。
+
+需要免安装生成器的起点时，可解压[空白技术文档](examples/空白技术文档.zip)、[最小日常汇报](examples/日常汇报.zip)或[最小技术笔记](examples/技术笔记.zip)。解压后请修改 `metadata.tex` 中的题名、作者和日期。压缩包是固定版本的源文件快照，日常新建建议优先使用生成器。
+
+### 写作辅助
+
+- [26 个 VS Code 片段](../.vscode/mylatex.code-snippets)仅对 LaTeX 文件生效。输入 `ml` 后按 `Ctrl+Space`，选择片段并按 `Tab` 跳转到下一字段。
+- 用 VS Code 打开 `技术模板/`，在该目录的 Codex 会话里调用 [`$write-mylatex-report`](.agents/skills/write-mylatex-report/SKILL.md)。例如“用 `$write-mylatex-report` 把本次联调记录写成日常汇报，按实测和待验证分别整理，输出 PDF”。从模板目录使用时，新稿默认放在本目录的 `文档/<名称>/`，保留原有示例。
+- 若从仓库根目录工作，可直接指定 `技术模板/.agents/skills/write-mylatex-report/SKILL.md`。只复制模板到其他电脑时，请一并保留 `.agents/` 和 `examples/`，没有上级生成器时可用随附的起始包新建文档。
+
+### 检查和交付
+
+下面的命令都从 **新文档自己的目录** 运行。
+
+```powershell
+python tools/check_release.py --draft --pdf
+python tools/check_release.py
+python tools/export_document.py --output "研发文档.zip"
+python tools/export_document.py --release --output "研发文档-正式稿.zip"
+```
+
+1. 草稿检查允许草稿状态，对示例残留给出文件名和行号提示。检查通过且使用 `--pdf` 才更新 `main.pdf`。普通编译仍由 LaTeX Workshop 负责。
+2. 正式检查增加[发布条件](#正式发布检查)。检查器结合 XeLaTeX 最终日志和实际读取的 TeX 文件检查缺图、缺失输入、未解析引用、排版越界、缺字、空起始章、示例题名及编号、TODO 等。示例匹配是启发式检查，代码片段中的同名文本也可能命中。PDF 的图表遮挡、错误的业务含义仍需人工核对。
+3. 导出器在独立临时目录用打包的源码重新编译，生成包含新 PDF 的 ZIP。默认按草稿检查，`--release` 需要通过正式检查。目标文件已存在时停止，避免覆盖旧交付。
+4. 导出包含主文件、元数据、文献库、速查手册、工具、代码片段和六个资源目录中符合[文件类型清单](tools/export_document.py)的文件。包括未引用的章节、图片、代码和数据。发送前请检查内容。默认排除示例 PDF 目录、Git 记录、工作区设置和编译缓存，仅按需带上 SVG 的转换副本。收件人可用 XeLaTeX 或随包的 Python 脚本编译。
 
 ## 切换文档模式
 
@@ -60,7 +108,7 @@ report = {title-size=21bp, margin=22mm, toc=true},
 
 ## 开始写作
 
-1. 在 [metadata.tex](metadata.tex) 填写题名和页眉短标题。封面信息依次为文档编号、文档类型、所属项目、作者、文档版本、文档状态和更新日期。副标题和各信息行留空时自动隐藏。更新日期为固定值，修订文档时手动更新。
+1. 在 [metadata.tex](metadata.tex) 填写题名和页眉短标题。封面默认显示文档编号、文档类型、所属项目、作者、文档版本、文档状态和更新日期。副标题和各信息行留空时自动隐藏。版本与日期可手填或从[修订记录](#修订记录与发布管理)同步。
 2. 打开 [main.tex](main.tex) 调整章节顺序。正文放在 [chapters/](chapters/)，一个文件对应一章。文件名前缀只用于排序，编号由 LaTeX 生成。
 3. 在 VS Code 中以项目根目录打开工作区，保存正文后查看预览。按 Ctrl+Alt+B 可手动编译，Ctrl+Alt+V 打开支持跳转的 PDF。
 
@@ -73,6 +121,60 @@ report = {title-size=21bp, margin=22mm, toc=true},
 ```
 
 长章名可写成 `\chapter[简短章名]{完整章名}`，短名用于目录和页眉。引用章节时用 `第~\ref{chap:example}~章`。精简示例时也要清理被删除章节的引用，特别是第 3 章的公式和第 6 章的测试引用。
+
+## 修订记录与发布管理
+
+默认沿用手填版本和日期。修订页、版本同步、密级、水印、适用软件和 Git 提交号均可独立选择。先看[文档管理样稿](examples/文档管理示例.pdf)的前三页。样稿中的修订说明、软件版本及提交号仅演示排版。
+
+### 启用修订记录
+
+在 [frontmatter/revisions.tex](frontmatter/revisions.tex) 从旧到新追加真实记录。每条依次写版本、日期、修订人和修订内容。日期格式建议与 `\docdate` 统一。
+
+```text
+\ReportRevision{V0.1}{2026 年 12 月 20 日}{Syagao}{给出两种速度曲线的计算方法。}
+\ReportRevision{V0.2}{2026 年 12 月 28 日}{Syagao}{补充临界行程的边界用例。}
+```
+
+在 [metadata.tex](metadata.tex) 中修改已有的 `\ReportManagement`，无需修改主文件。
+
+```text
+\newcommand{\ReportManagement}{
+  revisions = true,
+  sync-revision = true,
+  watermark = auto
+}
+```
+
+| 选项 | 生效规则 |
+| --- | --- |
+| `revisions` | `true` 且存在记录时，修订页排在独立封面之后、主目录之前。采用罗马页码，跨页重复表头，自动加入前置内容书签，不增加纸面目录条目。没有封面时从修订页开始 |
+| `sync-revision` | `true` 时以**最后一条**的版本和日期为准，不比较版本号大小，也不替换文档作者。可只同步而隐藏修订页。空记录时普通编译警告并回退到手填值，正式检查会报错。改回 `false` 即恢复 `\docversion` 和 `\docdate` |
+| `watermark` | `off` 关闭。`draft`、`internal` 分别强制显示“草稿”“内部资料”。`auto` 只匹配状态“草稿”和密级“内部资料”，两者同时满足时叠成一行。水印覆盖所有页面，与插图的 `draft` 开关独立 |
+
+### 状态、密级与软件版本
+
+| 字段 | 用法 |
+| --- | --- |
+| `\docstatus` | 单一状态入口，可填“示例稿”“草稿”“评审稿”“正式发布”“已废弃”，留空隐藏。示例稿保持原有简洁首页，其他非空状态在简洁首页显示版本与状态 |
+| `\docclassification` | 按团队约定填写文档密级，例如“内部资料”。可与“正式发布”同时使用。密级和水印是可见标记，PDF 访问权限需另行管理 |
+| `\docsoftware` | 记录文档适用的软件及版本，例如 `MotionControl 2.4`。与报告本身的版本分别维护 |
+| `\doccommit` | 在所述软件仓库执行 `git rev-parse --short=12 HEAD`，把实际提交号填入字段。支持手填完整提交号。编译时不调用 Git，复制模板或切换分支不会悄悄改变报告依据 |
+
+可选字段留空时不占用信息行。独立封面和简洁首页共用字段。PDF 标题、作者、主题取题名、作者和副标题，关键词保存非空的编号、类型、项目、版本、状态、更新日期、密级、软件版本及提交号。PDF 创建时间仍由编译器写入。对外发送前请检查 PDF 属性中的内部信息。
+
+### 正式发布检查
+
+从技术模板目录执行下列命令。需要 Python 3、XeLaTeX，启用文献时还需要 Biber。
+
+```powershell
+python tools/check_release.py
+```
+
+检查在 `.build/` 下独立临时目录编译，按需调用 Biber，最多运行四遍 XeLaTeX。不会覆盖预览和交付 PDF，也不会替你修改状态。日常保存仍使用原编译流程。
+
+- 发布检查要求状态为“正式发布”，题名、作者、版本和日期非空。启用修订记录时核对末条版本与日期，检查修订人和修订说明。未更换示例编号或保留可识别的示例内容时，正式检查不通过。
+- 检查草稿水印、内部资料水印与密级冲突、图片草稿、缺图、缺字、排版越界、未解析引用及未稳定的目录。填写 Git 提交号时只检查格式，不核验仓库内容。
+- 退出码 `0` 表示通过，`1` 表示存在待处理项，`2` 表示工具或编译失败。默认示例稿会因状态而未通过。通过后仍须正常生成交付 PDF，人工核对修订事实、图表、分页和分发范围。
 
 ## 正式技术文档的封面填写与换行
 
@@ -405,6 +507,30 @@ python tools/images.py check main.pdf --min-ppi 200
 
 在 `tikzpicture` 的选项里写 `report plot` 统一图中文字。坐标轴用 `report axis`，关键点和文字标注分别用 `report marker`、`report label`。坐标名称按“物理量、符号、单位”排列。`report main` 为玫瑰粉实线，`report compare` 为赭橙虚线，`report auxiliary` 为灰蓝点划线，`report baseline` 为深灰点线，`report grid` 为浅灰网格。用不同线型区分曲线，便于黑白打印。
 
+### 直接绘制技术图
+
+先看[六页绘图样稿](examples/技术绘图示例.pdf)。模板的 `metadata.tex` 中把 `\ReportFeatures` 里的 `diagram-examples` 改为 `true`，即可将[示例章](chapters/10-diagrams.tex)附在正文之后，并自动加载统计绘图功能。首次同时开启多种目录及附录时，若日志仍提示标签变化，再编译一遍。
+
+新建文档已加载 [styles/diagrams.sty](styles/diagrams.sty)，不附带示例章或数据。流程图、架构图等直接可用。需要 `axis` 或 CSV 时设置 `plots=true`。复用某幅图时，复制相应源文件及所需数据到新文档的相同相对路径。每个图文件只写绘制指令，章节负责图题、位置和标签。
+
+```text
+\begin{ReportDiagram}[placement=here,width=.85\linewidth]{运动任务的状态转换}{fig:task}
+  \input{figures/diagrams/state}
+\end{ReportDiagram}
+取消任务后返回待命，见\FigRef{fig:task}。
+```
+
+`ReportDiagram` 已包含 `tikzpicture` 和题注。位置与外部图片一致，支持 `near`、`auto`、`here`、`page`、`landscape`，可用 `note`、`source` 补充说明与来源。`width`、`height` 是等比缩小的上限。复杂图宜先缩短节点文字、拆分视图或使用横页，避免缩放后字号过小。图内布局由 TikZ 坐标和定位指令决定，需检查连线与标注。已有完整 `tikzpicture` 的单图可改用 `\ReportDrawing[选项]{图题}{标签}{\input{图文件}}`，文件中不要再放 `figure`、图题或标签。
+
+| 页 | 可复用的图源 | 关键样式或操作 |
+| --- | --- | --- |
+| 1 | [流程图](figures/diagrams/flow.tex)、[状态机](figures/diagrams/state.tex) | `report decision` 的左右锚点用于分支，`report initial` 与 `report final` 标出起止状态 |
+| 2 | [模块架构](figures/diagrams/architecture.tex)、[数据流](figures/diagrams/dataflow.tex) | 借鉴 arc42 分开呈现模块边界与运行关系。架构图按调用方向连线，数据流图在箭头旁写数据名 |
+| 3 | [时序](figures/diagrams/sequence.tex)、[坐标系](figures/diagrams/frames.tex) | 消息时刻向下增长，坐标系旋转角以度计 |
+| 4 | [向量与角度](figures/diagrams/vector.tex)、[圆弧几何](figures/diagrams/geometry.tex) | `report projection` 画辅助线，`\ReportAngle` 的三个点按起边、顶点、终边排列 |
+| 5 | [多曲线](figures/diagrams/curves.tex)、[区间带](figures/diagrams/interval.tex) | `\addplot+` 按线型与点型区分系列。`\ReportBand` 读取[上下界](data/interval.csv)，不估计统计参数 |
+| 6 | [分组柱状图](figures/diagrams/bars.tex)、[箱线图](figures/diagrams/boxes.tex) | 柱状图从零起算。箱线图示例显式给出须端、四分位数、中位数与离群点 |
+
 ### 引入外部源码
 
 内嵌 `lstlisting` 和外部文件共用配色、行号、自动换行及代码清单目录。`\ReportCode` 的文件路径相对主文件。编译只排印源码，示例文件为 [codes/planner.py](codes/planner.py)。
@@ -503,8 +629,10 @@ LaTeX Workshop 选择 `XeLaTeX → Biber → XeLaTeX × 2`。命令行从技术�
 | [styles/body.sty](styles/body.sty) | 正文配置、分页、列表、段首标签、单位、变量说明和交叉引用 |
 | [styles/contents.sty](styles/contents.sty) | 各类目录、符号表、缩略语表与续页样式 |
 | [styles/modes.sty](styles/modes.sty) | 模式选择、可选字段处理、汇报与笔记的首页题名、章标题和页眉 |
+| [styles/management.sty](styles/management.sty) · [tools/check_release.py](tools/check_release.py) | 修订记录、元数据同步、状态、水印和按需发布检查 |
 | [styles/layout.sty](styles/layout.sty) | 页边距、页眉页脚、标题层级、导航配置解析和章内编号 |
-| [styles/technical.sty](styles/technical.sty) | 题注、三线表、跨页表、子图、绘图线型、代码和伪代码 |
+| [styles/technical.sty](styles/technical.sty) | 题注、三线表、跨页表、子图、代码和伪代码 |
+| [styles/diagrams.sty](styles/diagrams.sty) | 原生技术图、节点与连接线、几何标注、科研绘图样式与区间带 |
 | [styles/images.sty](styles/images.sty) | 图片网格、等高与裁剪、页末缩放、整页图、缺图处理和跨章控制 |
 | [styles/image-tools.sty](styles/image-tools.sty) | 搜索路径、局部选区、标注、跨页组图、草稿及 SVG 缓存 |
 | [styles/features.sty](styles/features.sty) | 数学字体与符号、横向表格、PGFPlots 和 CSV 读入 |

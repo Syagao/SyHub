@@ -50,20 +50,6 @@
 \newcolumntype{F}[2]{S[table-format=#1.#2,round-mode=places,
   round-precision=#2,round-pad=true]}
 
-% 图线同时以线型区分，保留黑白打印可读性。
-\tikzset{
-  report plot/.style={font=\ReportBodyFont\fontsize{10.5bp}{13bp}\selectfont,
-    every node/.append style={inner sep=2.5pt}},
-  report axis/.style={ReportBaseline,line width=.55pt},
-  report marker/.style={fill=ReportPrimary,draw=white,line width=.45pt},
-  report label/.style={text=ReportBaseline,fill=white,inner sep=2pt},
-  report main/.style={ReportPrimary,line width=1.1pt},
-  report compare/.style={ReportCompare,line width=1.1pt,dashed},
-  report auxiliary/.style={ReportAuxiliary,line width=.95pt,dash dot},
-  report baseline/.style={ReportBaseline,line width=.75pt,densely dotted},
-  report grid/.style={ReportGrid,line width=.4pt}
-}
-
 % 表头只写一次，列之间用 &，末尾不写换行符。数据行照常用 \\ 结束。
 \NewDocumentEnvironment{ReportTabular}{O{\linewidth} m m m m o}{%
   \begin{table}[htbp]

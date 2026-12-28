@@ -127,7 +127,8 @@
     \hbox_set:Nn \l__ri_raw_box
       {
         \bool_if:NTF \l__ri_draft_bool
-          { \includegraphics[draft]{\l__ri_path_tl} }
+          { \ifdefined\ReportReleaseCheck\typeout{REPORT-FAIL: draft-image}\fi
+            \includegraphics[draft]{\l__ri_path_tl} }
           { \includegraphics{\l__ri_path_tl} }
       }
     \clist_if_empty:NF \l__ri_crop_clist

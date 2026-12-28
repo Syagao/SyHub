@@ -274,6 +274,9 @@
       }
   }
 \cs_new_protected:Npn \__ri_place:nn #1#2
+  { \__ri_frame:nnnn {#1}{#2}{\__ri_prepare:}{\__ri_rows:} }
+% 外部图片和原生图形共用排版、分页、题注与锚点。准备和绘制各执行一次。
+\cs_new_protected:Npn \__ri_frame:nnnn #1#2#3#4
   {
     \par
     \dim_zero:N \l__ri_available_dim
@@ -286,7 +289,7 @@
         {landscape}{\begin{ReportLandscapePage}}
       }
     \__ri_size:
-    \__ri_prepare:
+    #3
     \hbox_set:Nn \l__ri_block_box
       {
         \begin{minipage}{\linewidth}
@@ -294,7 +297,7 @@
           \cs_if_exist:NF \@captype { \captionsetup{type=figure} }
           \int_compare:nNnT {\l__ri_part_int} > {1} {\ContinuedFloat}
           \cs_set:Npn \thesubfigure {(\int_to_alph:n {\value{subfigure}})}
-          \__ri_rows:
+          #4
           \int_compare:nNnTF {\l__ri_part_int} > {1}
             { \caption[]{#1（续）} }
             { \caption{#1}\label{#2} }
@@ -312,6 +315,26 @@
         {page}{\vspace*{\fill}\clearpage}
         {landscape}{\end{ReportLandscapePage}}
       }
+  }
+\box_new:N \l__ri_drawing_box
+\NewDocumentCommand \ReportDrawing { O{} m m +m }
+  {
+    \group_begin:
+      \keys_set:nn {report/images}{#1}
+      \int_set:Nn \l__ri_cols_int {1}
+      \int_zero:N \l__ri_part_int
+      \seq_clear:N \l__ri_items_seq
+      \__ri_frame:nnnn {#2}{#3}
+        {
+          \hbox_set:Nn \l__ri_drawing_box {#4}
+          \dim_compare:nNnT {\box_wd:N \l__ri_drawing_box} > {\l__ri_cell_dim}
+            { \box_resize_to_wd:Nn \l__ri_drawing_box {\l__ri_cell_dim} }
+          \dim_compare:nNnT
+            {\box_ht:N \l__ri_drawing_box + \box_dp:N \l__ri_drawing_box} > {\l__ri_limit_dim}
+            { \box_resize_to_ht_plus_dp:Nn \l__ri_drawing_box {\l__ri_limit_dim} }
+        }
+        { \noindent\box_use_drop:N \l__ri_drawing_box\par }
+    \group_end:
   }
 \NewDocumentCommand \ReportImage { O{} m m m }
   {

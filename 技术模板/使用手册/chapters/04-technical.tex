@@ -1,0 +1,41 @@
+% !TEX root = ../main.tex
+\chapter{公式、单位与表格}\label{ch:tech}
+\section{公式编号与变量说明}\label{sec:math}
+\begin{lstlisting}[style=guide]
+\begin{equation}
+  d=\lvert v\rvert \Delta t \label{eq:spacing}
+\end{equation}
+\begin{ReportVariables}
+  \ReportVar{v}{线速度}{\metre\per\second}
+  \ReportVar{\Delta t}{采样周期}{\second}
+\end{ReportVariables}
+\end{lstlisting}
+\begin{equation}
+  d=\lvert v\rvert \Delta t \label{eq:spacing}
+\end{equation}
+\begin{ReportVariables}
+  \ReportVar{v}{线速度}{\metre\per\second}
+  \ReportVar{\Delta t}{采样周期}{\second}
+\end{ReportVariables}
+\GuideTable{85mm}{写法}{效果}{
+\K{\textbackslash{}EqRef\{eq:spacing\}}、\K{\textbackslash{}qty\{10\}\{\textbackslash{}milli\textbackslash{}second\}} & \EqRef{eq:spacing}、\qty{10}{\milli\second}\\
+\K{\textbackslash{}ReportVec\{x\}}、\K{\textbackslash{}ReportMat\{A\}\textbackslash{}ReportInverse} & \(\ReportVec{x}\)、\(\ReportMat{A}\ReportInverse\)\\
+\K{\textbackslash{}ReportNorm\{x\}\_2}、\K{\textbackslash{}ReportNormal\{0\}\{1\}} & \(\ReportNorm{x}_2\)、\(\ReportNormal{0}{1}\)\\
+}
+\section{三线表、小数对齐与跨页表}\label{sec:table}
+\begin{lstlisting}[style=guide]
+\begin{ReportTabular}{理论采样间距}{tab:sample}
+  {l F{2}{1} F{2}{2}}{工况 & {周期（ms）} & {间距（mm）}}
+  短周期 & 10 & 20 \\
+  长周期 & 20 & 40 \\
+\end{ReportTabular}
+\end{lstlisting}
+\begin{ReportTabular}{理论采样间距}{tab:sample}
+  {l F{2}{1} F{2}{2}}{工况 & {周期（ms）} & {间距（mm）}}
+  短周期 & 10 & 20 \\
+  长周期 & 20 & 40 \\
+\end{ReportTabular}
+\FloatBarrier
+\K{F\{2\}\{2\}} 预留两位整数，显示两位小数。表头末尾不加 \K{\textbackslash{}\textbackslash{}}。引用用 \K{\textbackslash{}TabRef\{tab:sample\}}，效果为\TabRef{tab:sample}。
+
+跨页表把环境名换成 \K{ReportLongTable}，自动重复表头。横向单页用 \K{ReportWideTable} 包住 \K{tabular}。多级表头用 \K{\textbackslash{}multirow}、\K{\textbackslash{}multicolumn}。

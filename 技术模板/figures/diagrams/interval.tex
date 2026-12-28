@@ -1,0 +1,12 @@
+% !TEX root = ../../main.tex
+\ReportReadCSV{data/interval.csv}{\ErrorSamples}
+\begin{axis}[report chart,height=65mm,xmin=0,xmax=6,ymin=-2,ymax=4,
+  xtick={0,1,...,6},ytick={-2,-1,...,4},
+  xlabel={时间 \(t\)（s）},ylabel={位置误差（mm）}]
+  \ReportBand{\ErrorSamples}{time}{lower}{upper}
+  \addplot[report baseline,forget plot] coordinates {(0,0) (6,0)};
+  \addplot[report main,mark=*,mark size=1.65pt] table[x=time,y=mean]{\ErrorSamples};
+  \addlegendentry{平均误差}
+  \addlegendimage{area legend,fill=ReportPrimary!16,draw=none}
+  \addlegendentry{逐点 95\% 置信区间}
+\end{axis}

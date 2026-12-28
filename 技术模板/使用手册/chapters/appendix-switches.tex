@@ -1,0 +1,29 @@
+% !TEX root = ../main.tex
+\chapter{配置速查与模式预设}\label{app:switch}
+\section{配置位置与默认值}
+在 \K{metadata.tex} 中修改。优先顺序为单篇覆盖、当前模式、通用设置。
+\GuideTable{58mm}{配置组}{常用键}{
+\K{\textbackslash{}ReportOverrides} & \K{cover=true} 独立封面，\K{toc=false} 关闭目录。\K{header} 选 \K{full}、\K{short}、\K{none}。清空 \K{\{\}} 恢复。\\
+\K{\textbackslash{}ReportModeOptions} & 只改汇报模式可写 \K{report=\{title-size=21bp,} \K{margin=22mm\}}。三种模式默认页边距均为 25 mm。\\
+\K{\textbackslash{}ReportBody} & \K{chapter-mode=continuous} 连排，\K{newpage} 从第二章起换页。\K{chapter-lines=12}、\K{section-lines=5} 预留标题下方行数。\\
+\K{\textbackslash{}ReportImageSettings} & \K{chapter-barrier=true} 防跨章。\K{draft=true} 只显示图框。\K{svg=true} 读取已转换的 SVG。\\
+\K{\textbackslash{}ReportFeatures} & \K{plots=true} 启用 CSV 绘图，\K{bibliography=true} 启用文献，\K{math-font=stix} 试用 STIX Two Math。\\
+}
+\section{三套可复制的配置}\label{sec:recipes}
+\Task{算法评审　独立封面、分章换页、图表目录}
+\begin{lstlisting}[style=guide]
+\newcommand{\ReportMode}{technical}
+\newcommand{\ReportOverrides}{chapter-mode=newpage}
+\newcommand{\ReportNavigation}{toc=true,list-figures=true,list-tables=true}
+\end{lstlisting}
+\Task{日常汇报　无封面和目录、自动隐藏单页页码}
+\begin{lstlisting}[style=guide]
+\newcommand{\ReportMode}{report}
+\newcommand{\ReportOverrides}{cover=false,toc=false,page-number=auto}
+\end{lstlisting}
+\Task{技术笔记　隐藏导读、单位用负指数}
+\begin{lstlisting}[style=guide]
+\newcommand{\ReportMode}{note}
+\newcommand{\ReportOverrides}{abstract=false,conclusion=false}
+\newcommand{\ReportBody}{per-mode=reciprocal}
+\end{lstlisting}

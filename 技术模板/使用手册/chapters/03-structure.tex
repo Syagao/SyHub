@@ -1,0 +1,72 @@
+% !TEX root = ../main.tex
+\chapter{封面、章节与导航}\label{ch:structure}
+\section{封面字段与章节文件}
+\Task{封面与页眉}
+在 \K{metadata.tex} 修改同名定义。可选字段填 \K{\{\}} 自动隐藏。
+\begin{lstlisting}[style=guide]
+\newcommand{\doctitle}{移动机器人采样周期与轨迹误差分析}
+\newcommand{\docshorttitle}{采样周期与轨迹误差}
+\newcommand{\doccovertitle}{移动机器人采样周期\\与轨迹误差分析}
+\newcommand{\docsubtitle}{匀速段的理论计算与验证方法}
+\end{lstlisting}
+\GuideTable{46mm}{字段}{用途}{
+\K{\textbackslash{}doctitle} & 完整题名，同时写入 PDF 标题属性。\\
+\K{\textbackslash{}docshorttitle} & 正文页眉的短题名。\\
+\K{\textbackslash{}doccovertitle} & 只改封面。用 \K{\textbackslash{}\textbackslash{}} 指定断行，留空则自动排版。\\
+\K{\textbackslash{}docnumber}、\K{\textbackslash{}doctype} & 文档编号、类型。\\
+\K{\textbackslash{}projectname}、\K{\textbackslash{}docauthor} & 所属项目、作者。多人署名用顿号分隔。\\
+\K{\textbackslash{}docversion}、\K{\textbackslash{}docstatus} & 文档版本、状态。同步规则见\Go{sec:rev}{修订记录}。\\
+\K{\textbackslash{}docdate} & 固定更新日期，如 2026 年 12 月 28 日。\\
+}
+\Task{每章一个文件}
+在 \K{chapters/02-test.tex} 写章节内容。章号由 \K{main.tex} 的载入顺序决定。
+\begin{lstlisting}[style=guide]
+% !TEX root = ../main.tex
+\chapter{验证方法}\label{chap:test}
+\section{采样条件}
+\subsection{统计口径}
+比较相邻时间戳的差值。
+\end{lstlisting}
+在 \K{main.tex} 中，将章节放在 \K{\textbackslash{}ReportStart} 和 \K{\textbackslash{}ReportPrintReferences} 之间。附录前只写一次 \K{\textbackslash{}appendix}，每个附录仍以 \K{\textbackslash{}chapter} 起头。
+\begin{lstlisting}[style=guide]
+\input{chapters/01-main}
+\input{chapters/02-test}
+\appendix
+\input{chapters/appendix-data}
+\end{lstlisting}
+引用章号写 \K{第~\textbackslash{}ref\{chap:test\}~章}。附录自动编号 A、B，分别另起一页。
+
+\clearpage
+\section{目录、PDF 书签和符号表}\label{sec:nav}
+\Task{纸面列到节，书签列到小节}
+在 \K{metadata.tex} 修改 \K{\textbackslash{}ReportNavigation}。以下配置同时打开插图和表格目录。
+\begin{lstlisting}[style=guide]
+\newcommand{\ReportNavigation}{
+  toc=auto,toc-depth=1,bookmarks-depth=2,bookmarks-open-level=0,
+  header-links=true,list-figures=true,list-tables=true
+}
+\end{lstlisting}
+\GuideTable{57mm}{选项}{效果}{
+\K{toc=auto} & 跟随模式。\K{true}、\K{false} 强制开关主目录。\\
+\K{toc-depth} & 0 章、1 节、2 小节。默认 2。\\
+\K{bookmarks-depth} & PDF 书签收录深度，默认 3，含小小节。\\
+\K{bookmarks-open-level} & 初始展开层级。0 仅顶层，1 展开下一层。\\
+\K{header-links=true} & 正式模式左侧返回目录，右侧返回章首。\\
+}
+多页目录自动显示续页标题。多个前置列表或多份附录会自动分组。修改选项后编译两遍，目录页码仍变化时再编译一次。
+
+\Task{辅助列表}
+将对应键设为 \K{true}。默认关闭，空列表不生成页面，可单独开启。
+\GuideTable{68mm}{键名}{条目来源}{
+\K{list-figures}、\K{list-tables} & 总图题、表题。子图和续表不重复收录。\\
+\K{list-listings}、\K{list-algorithms} & 带题名的代码、算法。\\
+\K{list-symbols}、\K{list-acronyms} & 在下列文件中逐行定义，按录入顺序显示。\\
+}
+\begin{lstlisting}[style=guide]
+% frontmatter/symbols.tex
+\ReportSymbol{v}{速度}{m/s}{speed_mps}
+\ReportSymbol{\Delta t}{采样周期}{s}{period_s}
+% frontmatter/acronyms.tex
+\ReportAcronym{MPC}{Model Predictive Control}{模型预测控制}
+\end{lstlisting}
+正文用 \K{\textbackslash{}ReportSym\{\textbackslash{}Delta t\}} 跳到符号表，点击表中符号返回首次标记处。普通公式不会自动加链接。

@@ -13,12 +13,15 @@
     math-font .initial:n = classic,
     plots .legacy_if_set:n = ReportPlots,
     plots .initial:n = false,
+    diagram-examples .legacy_if_set:n = ReportDiagramExamples,
+    diagram-examples .initial:n = false,
     bibliography .legacy_if_set:n = ReportBibliography,
     bibliography .initial:n = false,
     examples .legacy_if_set:n = ReportExamples,
     examples .initial:n = false
   }
 \keys_set:nV { report/features } \ReportFeatures
+\ifReportDiagramExamples \ReportPlotstrue \fi
 \ExplSyntaxOff
 
 % 试排只切换数学字体，使用 TeX 发行版的字体文件。
@@ -63,16 +66,7 @@
 \ifReportPlots
   \RequirePackage{pgfplots}
   \RequirePackage{pgfplotstable}
-  \pgfplotsset{compat=1.18,
-    report chart/.style={
-      width=.91\linewidth,height=58mm,axis lines=left,
-      axis line style={report axis},tick style={report axis},
-      grid=major,major grid style={report grid},
-      tick align=outside,scaled ticks=false,
-      tick label style={font=\ReportSmall},label style={font=\ReportSmall},
-      legend style={font=\ReportSmall,draw=none,fill=white},
-      legend cell align=left,legend pos=north east
-    }}
+  \pgfplotsset{compat=1.18}
   \NewDocumentCommand{\ReportReadCSV}{m m}{%
     \pgfplotstableread[col sep=comma]{#1}#2}
 \fi

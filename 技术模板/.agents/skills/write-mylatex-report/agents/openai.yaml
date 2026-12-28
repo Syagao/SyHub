@@ -1,0 +1,4 @@
+interface:
+  display_name: "中文研发技术文档"
+  short_description: "按 mylatex 多文件模板撰写技术报告、汇报与笔记，检查并交付 PDF"
+  default_prompt: "使用 $write-mylatex-report 将现有材料整理成可独立编译的中文研发文档，并核对引用和分页。"

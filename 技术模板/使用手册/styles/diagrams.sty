@@ -1,0 +1,109 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/diagrams}[2026/12/28 Technical diagrams and statistical charts]
+\RequirePackage{tikz}
+\RequirePackage{styles/images}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,angles,quotes}
+
+% 由 theme.sty 定义颜色。线型和点型在灰度打印时仍可区分。
+\newcommand{\ReportDiagramFont}{\ReportBodyFont\fontsize{10.5bp}{13bp}\selectfont}
+\newcommand{\ReportDiagramLabelFont}{\ReportBodyFont\fontsize{9.5bp}{12bp}\selectfont}
+\tikzset{
+  report plot/.style={font=\ReportDiagramFont,every node/.append style={inner sep=2.5pt}},
+  report axis/.style={ReportBaseline,line width=.55pt},
+  report marker/.style={fill=ReportPrimary,draw=white,line width=.45pt},
+  report label/.style={text=ReportBaseline,fill=white,inner sep=2pt},
+  report main/.style={ReportPrimary,line width=1.1pt},
+  report compare/.style={ReportCompare,line width=1.1pt,dashed},
+  report auxiliary/.style={ReportAuxiliary,line width=.95pt,dash dot},
+  report baseline/.style={ReportBaseline,line width=.75pt,densely dotted},
+  report grid/.style={ReportGrid,line width=.4pt},
+  report diagram/.style={report plot,node distance=8mm and 14mm,
+    line join=round,>={Stealth[length=2.15mm,width=1.6mm]}},
+  report node/.style={draw=ReportAuxiliary,line width=.65pt,fill=white,
+    text=ReportSubsection,align=center,minimum width=25mm,minimum height=8.5mm,
+    inner xsep=5pt,inner ysep=3pt,outer sep=auto},
+  report process/.style={report node,rounded corners=1.2pt},
+  report terminal/.style={report node,rounded corners=4mm,draw=ReportAccent,
+    fill=ReportTint,text=ReportAccent,minimum width=21mm},
+  report decision/.style={report node,diamond,aspect=2.6,inner sep=1pt,
+    minimum width=32mm,minimum height=13mm,draw=ReportPrimary,fill=ReportTint},
+  report io/.style={report node,trapezium,trapezium left angle=70,
+    trapezium right angle=110,trapezium stretches=true,minimum width=32mm},
+  report module/.style={report node,minimum height=11mm,minimum width=28mm,
+    fill=ReportAuxiliary!5,rounded corners=1pt},
+  report focus/.style={draw=ReportPrimary,text=ReportAccent,fill=ReportTint},
+  report boundary/.style={draw=ReportAuxiliary!70,dashed,rounded corners=3pt,inner sep=5mm},
+  report entity/.style={report node,minimum width=21mm},
+  report transform/.style={report node,ellipse,fill=ReportTint,draw=ReportPrimary},
+  report store/.style={report node,draw=none,path picture={
+    \draw[report axis] (path picture bounding box.north west) -- (path picture bounding box.north east)
+      (path picture bounding box.south west) -- (path picture bounding box.south east);}},
+  report state/.style={report node,rounded corners=3mm,minimum width=22mm},
+  report initial/.style={circle,fill=ReportBaseline,inner sep=0pt,minimum size=2.6mm},
+  report final/.style={report initial,draw=ReportBaseline,double=white,double distance=1.2pt},
+  report line/.style={draw=ReportBaseline,line width=.65pt},
+  report arrow/.style={report line,->},
+  report feedback/.style={report arrow,draw=ReportAuxiliary,dashed},
+  report event/.style={report label,font=\ReportDiagramLabelFont,inner sep=1.8pt},
+  report participant/.style={report module,minimum height=8mm},
+  report lifeline/.style={report line,draw=ReportAuxiliary!70,densely dashed},
+  report vector/.style={report main,->},
+  report projection/.style={draw=ReportAuxiliary,line width=.65pt,dashed},
+  report angle/.style={draw=ReportCompare,line width=.8pt,angle radius=9mm,
+    angle eccentricity=1.4,text=ReportCompare},
+  report point/.style={circle,report marker,draw=white,inner sep=0pt,minimum size=2mm}
+}
+
+% 内容直接写 TikZ 指令，或用 \input 引入图文件。无需再套 figure 或 tikzpicture。
+\NewDocumentEnvironment{ReportDiagram}{O{} m m +b}{%
+  \ReportDrawing[#1]{#2}{#3}{\begin{tikzpicture}[report diagram]#4\end{tikzpicture}}}{}
+
+% 参与者位置和消息时刻均以厘米计，时刻向下增长。
+\NewDocumentCommand{\ReportParticipant}{m m m m}{%
+  \node[report participant] (#1) at (#2,0) {#3};
+  \draw[report lifeline] (#1.south) -- (#2,-#4);}
+\NewDocumentCommand{\ReportMessage}{O{report arrow} m m m m}{%
+  \draw[#1] (#2 |- 0,-#4) -- node[report event,above] {#5} (#3 |- 0,-#4);}
+\NewDocumentCommand{\ReportReply}{m m m m}{\ReportMessage[report feedback]{#1}{#2}{#3}{#4}}
+
+% 先建立原点，再用原点名作坐标系下标。生成 <名>-x 和 <名>-y 两个轴端点。
+\NewDocumentCommand{\ReportFrame}{O{0} m m}{%
+  \draw[report axis,->] (#2) -- ++(#1:#3) coordinate (#2-x) node[anchor=west] {\(x_{#2}\)};
+  \draw[report axis,->] (#2) -- ++({#1+90}:#3) coordinate (#2-y) node[above] {\(y_{#2}\)};}
+\NewDocumentCommand{\ReportVector}{O{} m m m}{%
+  \draw[report vector,#1] (#2) -- node[midway,above,sloped] {#4} (#3);}
+\NewDocumentCommand{\ReportAngle}{O{} m m m m}{%
+  \pic[report angle,"#5",#1] {angle=#2--#3--#4};}
+
+\ifReportPlots
+  \usepgfplotslibrary{fillbetween,statistics}
+  \pgfplotsset{
+    report chart/.style={
+      width=.91\linewidth,height=58mm,axis lines=left,
+      axis line style={report axis},tick style={report axis},
+      grid=major,major grid style={report grid},
+      tick align=outside,scaled ticks=false,
+      tick label style={font=\ReportSmall},label style={font=\ReportSmall},
+      legend style={font=\ReportSmall,draw=none,fill=white},
+      legend cell align=left,legend pos=north east},
+    report curves/.style={report chart,legend style={/tikz/every even column/.append style={column sep=8pt}},cycle list={
+      {report main,mark=*,mark size=1.65pt},
+      {report auxiliary,mark=square*,mark size=1.55pt},
+      {report compare,mark=triangle*,mark size=2pt}}},
+    report band/.style={fill=ReportPrimary,fill opacity=.16,draw=none,forget plot},
+    report bars/.style={report chart,ybar=2pt,area legend,bar width=10pt,ymin=0,
+      legend style={/tikz/every even column/.append style={column sep=8pt}},
+      xmajorgrids=false,enlarge x limits=.25,xtick=data,
+      cycle list={{draw=ReportAccent,fill=ReportPrimary!68},
+                  {draw=ReportAuxiliary,fill=ReportAuxiliary!22}}},
+    report boxes/.style={report chart,boxplot/draw direction=y,
+      xmajorgrids=false,boxplot/box extend=.48,boxplot/whisker extend=.24},
+    report box/.style={draw=ReportAccent,fill=ReportTint,line width=.85pt,
+      mark=*,mark options={fill=ReportPrimary,draw=ReportAccent}}
+  }
+  % 上下界由调用者提供。两个辅助路径不占图例和循环样式的序号。
+  \NewDocumentCommand{\ReportBand}{O{} m m m m}{%
+    \addplot[draw=none,forget plot,name path=reportLower] table[x=#3,y=#4]{#2};
+    \addplot[draw=none,forget plot,name path=reportUpper] table[x=#3,y=#5]{#2};
+    \addplot[report band,#1] fill between[of=reportLower and reportUpper];}
+\fi

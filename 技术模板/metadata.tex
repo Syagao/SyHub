@@ -26,15 +26,25 @@
 \newcommand{\docshorttitle}{移动机器人直线运动的速度规划}
 \newcommand{\docsubtitle}{梯形与三角形速度曲线的计算及采样}
 
-% 按封面显示顺序填写。更新日期由编写人维护，重新编译时不变。
+% 默认手填版本和更新日期。启用 sync-revision 后取末条修订记录的值。
 % 文档编号、项目名称和作者为示例，使用时请替换或留空。
 \newcommand{\docnumber}{ALG-TR-2026-001}
 \newcommand{\doctype}{技术报告}
 \newcommand{\projectname}{移动机器人运动控制}
 \newcommand{\docauthor}{Syagao}
 \newcommand{\docversion}{V0.1}
-\newcommand{\docstatus}{示例稿}
+\newcommand{\docstatus}{示例稿} % 示例稿、草稿、评审稿、正式发布、已废弃，留空隐藏
 \newcommand{\docdate}{2026 年 12 月 28 日}
+
+% 文档管理。修订记录按从旧到新填写在 frontmatter/revisions.tex。
+\newcommand{\ReportManagement}{
+  revisions = false,       % 有记录时在主目录前排修订页，自动生成书签
+  sync-revision = false,   % 取最后一条记录的版本、日期，独立于修订页开关
+  watermark = off          % off、auto、draft（草稿）、internal（内部资料）
+}
+\newcommand{\docclassification}{} % 文档密级，例如 内部资料。留空不显示
+\newcommand{\docsoftware}{}       % 适用软件版本，例如 MotionControl 2.4
+\newcommand{\doccommit}{}         % 所述软件的 Git 提交号，建议用 12 位十六进制
 
 % 目录与 PDF 导航。0 = 章，1 = 节，2 = 小节，3 = 小小节（如 3.2.1.1）。
 \newcommand{\ReportNavigation}{
@@ -66,7 +76,7 @@
   per-mode = symbol          % 复合单位用斜线，reciprocal 改用负指数
 }
 
-% 外部图片。宽度按当前行宽，高度按正文版心计算。单次插图可覆盖尺寸和位置。
+% 外部图片与原生绘图共用位置、宽高上限和页末缩放。裁剪、草稿等仅用于外部图片。
 \newcommand{\ReportImageSettings}{
   placement = near,           % near 就近、auto 浮动、here 原位、page 竖页、landscape 横页
   chapter-barrier = true,     % 开章前排完上一章的浮动体
@@ -92,6 +102,7 @@
 \newcommand{\ReportFeatures}{
   math-font = classic,    % classic 原数学字体，stix 试用 STIX Two Math
   plots = false,          % 加载 PGFPlots、CSV 读表与绘图功能
+  diagram-examples = false, % 追加技术绘图示例，自动加载 PGFPlots
   bibliography = false,   % 使用 references.bib，选择 XeLaTeX + Biber 编译链
   examples = false        % 附加示例页，演示数学符号、横表及已启用的绘图功能
 }

@@ -1,0 +1,58 @@
+% !TEX root = ../main.tex
+\chapter{插图与分页}\label{ch:images}
+\section{单图、整页图与位置控制}\label{sec:image}
+将图片放入 \K{figures/}，在段落间直接插入。三个参数依次为路径、图题、标签。
+\begin{lstlisting}[style=guide]
+\ReportImage[placement=here,width=.55\linewidth]
+  {figures/route-1.pdf}{沿主通道行驶}{fig:route}
+\end{lstlisting}
+\ReportImage[placement=here,width=.55\linewidth]{figures/route-1.pdf}{沿主通道行驶}{fig:route}
+引用写 \K{\textbackslash{}FigRef\{fig:route\}}，效果为\FigRef{fig:route}。无需再套 \K{figure}。
+
+\GuideTable{39mm}{placement}{排版效果}{
+\K{near}（默认） & 靠近说明文字，空间不足可后移。允许跨节，默认不跨章。\\
+\K{here} & 保持源码顺序，当前页放不下时连图题一起换页。\\
+\K{auto} & 允许常规浮动，可排到页顶、页底或浮动页。\\
+\K{page}、\K{landscape} & 分别独占纵向、横向一页。横页结束后自动恢复纵向。\\
+}
+\Task{横向整页图}
+\begin{lstlisting}[style=guide]
+\ReportPageImage[orientation=landscape,allow-upscale=true]
+  {figures/route-1.pdf}{全宽通道}{fig:wide}
+\end{lstlisting}
+\GuideTable{58mm}{单图选项}{大小、留白与缺图处理}{
+\K{width}、\K{height} & 默认上限为行宽的 90\%、正文高度的 45\%，等比缩放。\\
+\K{allow-upscale=true} & 允许放大到自然尺寸以上，适合矢量图。\\
+\K{auto-shrink=true}、\K{min-scale=.90} & \K{near} 和 \K{here} 在页末最多额外缩小 10\%。\\
+\K{missing=placeholder} & 缺图显示路径。设为 \K{error} 时编译报错。\\
+}
+
+\clearpage
+\section{组合图片、放大与标注}\label{sec:grid}
+\begin{ReportImageGrid}[placement=here,columns=2,height=23mm]{四宫格与子图编号}{fig:paths}
+  \ReportSubImage{route-1}{水平}{fig:path-a}
+  \ReportSubImage{route-2}{竖直}{fig:path-b}
+  \ReportSubImage{route-3}{右上}{fig:path-c}
+  \ReportSubImage{route-4}{右下}{fig:path-d}
+\end{ReportImageGrid}
+\begin{lstlisting}[style=guide]
+\begin{ReportImageGrid}[columns=2,height=23mm]{行驶方向}{fig:paths}
+  \ReportSubImage{route-1}{水平}{fig:path-a}
+  \ReportSubImage{route-2}{竖直}{fig:path-b}
+  \ReportSubImage{route-3}{右上}{fig:path-c}
+  \ReportSubImage{route-4}{右下}{fig:path-d}
+\end{ReportImageGrid}
+\end{lstlisting}
+\GuideTable{44mm}{布局}{写法}{
+左右双图、上下双图 & 用 \K{ReportImagePair} 放两张子图。上下排加 \K{columns=1}。\\
+三图并列、多行网格 & \K{ReportImageGrid} 加 \K{columns=3}。子图单独引用，如\FigRef{fig:path-b}。\\
+跨页连续组图 & \K{ReportImageSeries} 加 \K{rows-per-page=2}，续页沿用同一图号。\\
+完整、等高、居中裁剪 & \K{fit=contain}、\K{fit=height}、\K{fit=cover}。\\
+}
+\Task{框选区域并放大}
+\begin{lstlisting}[style=guide]
+\ReportZoomImage[height=25mm]{route-1}{.77,.25,1,.75}
+  {停车点局部放大}{fig:zoom}
+\end{lstlisting}
+\ReportZoomImage[placement=here,height=25mm]{route-1}{.77,.25,1,.75}{停车点局部放大}{fig:zoom}
+坐标从左下角起，按左、下、右、上填 0 至 1。只裁剪用 \K{crop=\{.77,.25,1,.75\}}。编号箭头用 \K{marks=\{\textbackslash{}ReportCallout\{1\}\{.2,.8\}\{.08,.5\}\}}。

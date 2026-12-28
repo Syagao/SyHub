@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "LaTeX 新建文档",
+      "type": "process",
+      "command": "python",
+      "args": ["${workspaceFolder}/tools/new_document.py", "--mode", "${input:mode}", "--", "${input:name}"],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {"id": "mode", "type": "pickString", "description": "技术文档 / 汇报 / 笔记", "options": ["technical", "report", "note"], "default": "technical"},
+    {"id": "name", "type": "promptString", "description": "文档名称（同时用作文件夹名）"}
+  ]
+}
