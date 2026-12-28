@@ -1,0 +1,45 @@
+% !TEX root = ../main.tex
+\chapter{速度曲线的计算}\label{chap:algorithm}
+
+设行程 \(L>0\)、速度上限 \(v_{\max}>0\)、加速度幅值 \(a>0\)。从起步时刻计时，先求出峰值速度
+\(v_p\)，再确定加速时长 \(t_a\)、匀速时长 \(t_c\) 与总时长 \(T\)。
+
+\section{临界距离与峰值速度}
+
+从静止以恒定加速度 \(a\) 达到 \(v_{\max}\)，需要走过 \(v_{\max}^2/(2a)\)。
+减速至静止还需要同样的距离。因此，能够达到速度上限的最短行程为
+\begin{equation}
+    L_* = \frac{v_{\max}^2}{a}.
+    \label{eq:threshold}
+\end{equation}
+当 \(L<L_*\) 时，令两段斜坡覆盖全部行程，得到 \(v_p=\sqrt{aL}\)。
+把两种情况合并，可得
+\begin{equation}
+    v_p=\min\!\left(v_{\max},\sqrt{aL}\right),\qquad
+    t_a=\frac{v_p}{a},\qquad
+    t_c=\frac{L-v_p^2/a}{v_p},\qquad T=2t_a+t_c .
+    \label{eq:timing}
+\end{equation}
+
+\section{按时间求参考状态}
+
+\subsection{速度曲线}
+减速从 \(T-t_a\) 开始。利用剩余时间 \(T-t\) 表示最后一段速度，有
+\begin{equation}
+   v(t)=\begin{cases}
+     at,        & 0\le t<t_a,\\
+     v_p,       & t_a\le t<T-t_a,\\
+     a(T-t),    & T-t_a\le t\le T .
+   \end{cases}
+   \label{eq:speed}
+\end{equation}
+
+\subsection{位置与终点条件}
+对式~\eqref{eq:speed} 分段积分，加速段的位置为 \(at^2/2\)，匀速段的位置为
+\(v_p(t-t_a/2)\)。减速段用终点距离减去剩余位移，得到
+\begin{equation}
+   s(t)=L-\tfrac{1}{2}a(T-t)^2,\qquad T-t_a\le t\le T .
+   \label{eq:remaining}
+\end{equation}
+代入 \(t=T\) 可直接核对 \(s(T)=L\) 和 \(v(T)=0\)。临界行程的匀速时长为零，
+加速结束后直接进入减速。

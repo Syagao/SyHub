@@ -1,0 +1,2 @@
+# 保留归档文件的原始字节，确保与 ref/manifest.json 中的 SHA-256 一致
+ref/sources/** -text

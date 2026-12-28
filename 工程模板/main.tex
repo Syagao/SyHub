@@ -1,0 +1,25 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage{amsmath}
+
+\title{中文排版与公式测试}
+\author{LaTeX Workshop}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{中英文混排}
+你好，世界！Hello, world!
+
+试着修改这一行并保存，看看 PDF 预览中的文字是否随之变化。
+
+\section{公式与交叉引用}
+对于直角边长分别为 \(a\) 和 \(b\)、斜边长为 \(c\) 的直角三角形，
+勾股定理给出
+\begin{equation}
+    a^2 + b^2 = c^2 .
+    \label{eq:pythagoras}
+\end{equation}
+将 \(a=3\)、\(b=4\) 代入式~\eqref{eq:pythagoras}，可得 \(c=5\)。
+
+\end{document}

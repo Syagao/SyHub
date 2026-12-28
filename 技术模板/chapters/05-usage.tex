@@ -1,0 +1,19 @@
+% !TEX root = ../main.tex
+\chapter{直线行程算例}\label{chap:usage}
+
+取 \(L=6\,\mathrm{m}\)、\(v_{\max}=2\,\mathrm{m/s}\)、\(a=1\,\mathrm{m/s^2}\)。
+由式~\eqref{eq:threshold} 得临界距离 \(L_*=4\,\mathrm{m}\)，匀速段长 2\,m。
+代入式~\eqref{eq:timing} 可得
+\begin{equation}
+   t_a=2\,\mathrm{s},\qquad t_c=1\,\mathrm{s},\qquad T=5\,\mathrm{s}.
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/distance}
+  \caption{6 m 算例的理论位移曲线，虚线标出两次切换时刻}\label{fig:distance}
+\end{figure}
+
+图~\ref{fig:distance} 中，\(t=4\,\mathrm{s}\) 时距停车还有 1\,s。由式~\eqref{eq:remaining}
+得 \(s(4)=6-1/2=5.5\,\mathrm{m}\)，此时速度为 \(1\,\mathrm{m/s}\)。
+若把毫秒数 4000 直接传给以秒计时的 \texttt{Sample}，则会误得终点位置 6\,m 和零速。

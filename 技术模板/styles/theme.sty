@@ -1,0 +1,37 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/theme}[2026/12/28 Chinese technical report]
+\RequirePackage{xcolor}
+
+% 封面和目录共用字体。未安装华文字体时，使用 CTeX 字体集中的楷体和仿宋。
+\IfFontExistsTF{STKaiti}
+  {\newCJKfontfamily\CoverKai{STKaiti}}
+  {\newcommand{\CoverKai}{\kaishu}}
+\IfFontExistsTF{STFangsong}
+  {\newCJKfontfamily\CoverFang{STFangsong}}
+  {\newcommand{\CoverFang}{\fangsong}}
+\IfFontExistsTF{Times New Roman}
+  {\newfontfamily\CoverLatin[Scale=0.96]{Times New Roman}%
+   \newfontfamily\ContentsPageFont{Times New Roman}}
+  {\newcommand{\CoverLatin}{\rmfamily}%
+   \newcommand{\ContentsPageFont}{\rmfamily}}
+\definecolor{CoverTitleColor}{HTML}{18734F}
+\colorlet{CoverTopRule}{CoverTitleColor!65!black}
+\colorlet{CoverBottomRule}{black!55}
+\colorlet{ContentsTitleColor}{CoverTitleColor}
+\definecolor{ContentsPageColor}{HTML}{555555}
+\colorlet{ContentsDots}{black!45}
+
+% 正文使用 CTeX 的中文字体与 LaTeX 默认西文字体。
+% 标题色沿用 document-template.tex；图中的辅助线在黑白打印时仍可辨认。
+\definecolor{primaryblue}{RGB}{35,85,145}
+\definecolor{secondaryblue}{RGB}{65,105,170}
+\colorlet{ReportBlue}{primaryblue}
+\colorlet{ReportNavy}{black}
+\colorlet{ReportAccent}{primaryblue}
+\colorlet{ReportMuted}{black!80}
+\colorlet{ReportLine}{black!38}
+\colorlet{ReportTint}{black!4}
+
+\linespread{1.25}
+\newcommand{\ReportSmall}{\small\normalfont}
+\newcommand{\ReportTable}{\small\renewcommand{\arraystretch}{1.25}}

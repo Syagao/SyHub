@@ -1,0 +1,31 @@
+% !TEX root = main.tex
+% 副标题和下方的封面字段留空时自动隐藏。
+\newcommand{\doctitle}{移动机器人直线运动的速度规划}
+% 默认按题宽自动排版。如需指定断行，仅在这里填写带 \\ 的封面标题。
+\newcommand{\doccovertitle}{}
+\newcommand{\docshorttitle}{移动机器人直线运动的速度规划}
+\newcommand{\docsubtitle}{梯形与三角形速度曲线的计算及采样}
+
+% 按封面显示顺序填写。更新日期由编写人维护，重新编译时不变。
+% 文档编号、项目名称和作者为示例，使用时请替换或留空。
+\newcommand{\docnumber}{ALG-TR-2026-001}
+\newcommand{\doctype}{技术报告}
+\newcommand{\projectname}{移动机器人运动控制}
+\newcommand{\docauthor}{张三}
+\newcommand{\docversion}{V0.1}
+\newcommand{\docstatus}{示例稿}
+\newcommand{\docdate}{2026 年 12 月 28 日}
+
+% 目录与 PDF 导航。0 = 章，1 = 节，2 = 小节，3 = 小小节（如 3.2.1.1）。
+\newcommand{\ReportNavigation}{
+  toc = true,              % 是否生成目录页，关闭后保留 PDF 书签
+  toc-depth = 2,           % 纸面目录显示到哪一级（0～2）
+  list-figures = false,    % 自动插图目录，使用正文中的图题
+  list-tables = false,     % 自动表格目录，使用正文中的表题
+  list-listings = false,   % 代码清单目录，使用带题注的代码块
+  list-symbols = false,    % 数学符号表，见 frontmatter/symbols.tex
+  list-acronyms = false,   % 缩略语表，见 frontmatter/acronyms.tex
+  bookmarks-depth = 3,     % PDF 书签收录到哪一级（0～3）
+  bookmarks-open-level = 0,% 打开 PDF 时可见的最深层级（0～3）
+  header-links = true      % 页眉左侧返回目录，右侧返回所示章节
+}

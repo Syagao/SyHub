@@ -1,0 +1,29 @@
+% 用 XeLaTeX 编译两遍，生成目录、书签和引用。
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+
+\input{metadata}
+\usepackage{styles/theme}
+\usepackage{amsmath,booktabs,tabularx,longtable,listings,tikz}
+\usepackage{styles/layout}
+\usepackage{styles/cover}
+\usepackage{styles/contents}
+
+\begin{document}
+\pagenumbering{Roman}
+\input{frontmatter/cover}
+\input{frontmatter/contents}
+
+% 章节顺序由此处决定。删减章节时一并检查正文中的跨章引用。
+\input{chapters/01-overview}
+\input{chapters/02-design}
+\input{chapters/03-algorithm}
+\input{chapters/04-implementation}
+\input{chapters/05-usage}
+\input{chapters/06-testing}
+\input{chapters/07-limitations}
+\input{chapters/08-summary}
+
+% 需要附录时取消下面两行的注释。后续附录只需逐章追加 \input。
+% \appendix
+% \input{chapters/appendix-sampling}
+\end{document}

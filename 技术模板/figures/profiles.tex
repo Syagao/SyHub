@@ -1,0 +1,32 @@
+% !TEX root = ../main.tex
+% 两图等比例。v_max=2 m/s，a=1 m/s^2。横轴为秒，纵轴为 m/s。
+\begin{tikzpicture}[x=1.15cm,y=1.34cm,font=\ReportSmall]
+  \foreach \offset/\titletext in {0/{6 m 行程},6.6/{2 m 行程}}{
+    \begin{scope}[shift={(\offset,0)}]
+      \draw[ReportLine] (0,0) -- (5.25,0) (0,0) -- (0,2.32);
+      \draw[ReportLine,dashed] (0,2) -- (5.2,2);
+      \node[left] at (0,2) {2};
+      \node[left] at (0,0) {0};
+      \node[above right,inner sep=0pt,text=ReportNavy,font=\small]
+        at (0,2.7) {\titletext};
+      \node[anchor=south east,inner sep=0pt] at (5.2,2.68) {速度 (m/s)};
+      \node[anchor=north east] at (5.25,-.34) {时间 (s)};
+    \end{scope}
+  }
+  \draw[ReportBlue,line width=1pt] (0,0) -- (2,2) -- (3,2) -- (5,0);
+  \foreach \x in {2,3}{
+    \draw[ReportAccent,densely dotted] (\x,0) -- (\x,2);
+    \fill[ReportBlue] (\x,2) circle (2pt);
+    \node[below] at (\x,0) {\x};
+  }
+  \node[text=ReportBlue] at (2.5,1) {匀速};
+  \node[below] at (5,0) {5};
+  \begin{scope}[shift={(6.6,0)}]
+    \draw[ReportBlue,line width=1pt] (0,0) -- (1.4142,1.4142) -- (2.8284,0);
+    \fill[ReportBlue] (1.4142,1.4142) circle (2pt);
+    \draw[ReportMuted,densely dotted] (1.4142,0) -- (1.4142,1.4142);
+    \node[below] at (1.4142,0) {1.41};
+    \node[below] at (2.8284,0) {2.83};
+    \node[right] at (1.56,1.45) {峰值 1.41 m/s};
+  \end{scope}
+\end{tikzpicture}

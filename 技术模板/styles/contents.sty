@@ -1,0 +1,159 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/contents}[2026/12/28 Technical report contents]
+
+% 目录单独收窄版心，缩短条目到页码之间的距离。
+\newcommand{\ContentsGeometry}{\newgeometry{hmargin=35mm,vmargin=25mm}}
+
+% 目录首页使用无页眉样式，续页在页眉区标明当前目录名称。
+\fancypagestyle{reportcontents}{%
+  \fancyhf{}
+  % 页脚按 PDF 实际字号排印，不套用封面西文字体的 0.96 缩放。
+  \fancyfoot[C]{\ContentsPageFont\fontsize{10.5bp}{13bp}\selectfont
+                \color{ContentsPageColor}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}}
+\newcommand{\report@listtitle}{\contentsname}
+\fancypagestyle{reportcontinued}[reportcontents]{%
+  \fancyhead[C]{\CoverKai\fontsize{12.5bp}{16bp}\selectfont
+                \color{ContentsTitleColor}\report@listtitle（续）}}
+
+% 在 hyperref 给条目加链接前提取编号。无编号时匹配末尾的空编号。
+\newlength{\report@numwidth}
+\newcommand{\report@tocnumber}{}
+\def\report@getnumber#1\numberline#2#3\@nil{\def\report@tocnumber{#2}}
+\newcommand{\report@contentsline}[2]{%
+  \report@getnumber#2\numberline{}\@nil
+  \report@originalcontentsline{#1}{#2}}
+
+% 参数依次为层级、缩进、编号最小宽度、段前距、字体、条目和页码。
+\newcommand{\report@tocline}[7]{%
+  \ifnum#1>\c@tocdepth\else
+    \addvspace{#4}%
+    \begingroup
+      \CoverLatin\linespread{1.21}\normalsize
+      % 与 CTeX 的 \numberline 一样，按当前字号预留半个字的间隙。
+      \settowidth{\report@numwidth}{#5\report@tocnumber\kern\dimexpr\f@size pt/2\relax}%
+      \ifdim\report@numwidth<#3\relax \report@numwidth=#3\relax\fi
+      \color{ContentsDots}\nobreak
+      \@dottedtocline{#1}{#2}{\report@numwidth}%
+        {#5\color{black}#6\kern.45em}{\CoverLatin\small#7}%
+    \endgroup
+  \fi}
+\newcommand{\report@tocchapter}[2]{%
+  \ifnum\c@tocdepth<0\else
+    % 先在章前换页，避免页尾只剩章名。连续两章之间仍可分页。
+    \addpenalty{-\@highpenalty}%
+    \report@tocline{0}{0pt}{16.5mm}{9pt}{\fontsize{13.5bp}{17bp}\selectfont\CoverKai}{#1}{#2}%
+    \nobreak
+  \fi}
+\newcommand{\report@tocsection}{%
+  \report@tocline{1}{12mm}{8.5mm}{3.5pt}{\normalsize\CoverFang}}
+\newcommand{\report@tocsubsection}{%
+  \report@tocline{2}{21mm}{11.5mm}{2.5pt}{\small\CoverFang}}
+
+% 图、表、代码共用条目样式。前缀也计入编号宽度，长题注续行对齐题名。
+\newcommand{\report@captionline}{%
+  \edef\report@tocnumber{\report@captionprefix\noexpand\enspace\report@tocnumber}%
+  \report@tocline{0}{0pt}{18mm}{5pt}{\normalsize\CoverFang}}
+
+% 首次编译先建立索引。已有索引若只有章间距，则仅更新文件，不排空目录。
+\ExplSyntaxOn
+\cs_new_protected:Npn \report@hasentriesTF #1#2#3
+  {
+    \file_get:nnNTF { \jobname.#1 } { \makeatletter } \l_tmpa_tl
+      { \tl_if_in:NnTF \l_tmpa_tl { \contentsline } {#2} {#3} }
+      {#2}
+  }
+\ExplSyntaxOff
+% 同一入口兼作主目录条目和 PDF 书签。页数变化时由标签触发重新编译提示。
+\newcommand{\report@frontentry}[2]{%
+  \def\report@listtitle{#2}%
+  \phantomsection
+  \ReportRecordOutline{front}{\@currentHref}%
+  \addcontentsline{toc}{chapter}{#2}%
+  \ifReportTOC\label{report:list:#1}\fi}
+\newcommand{\ReportCaptionList}[4]{%
+  \begingroup
+    \report@hasentriesTF{#1}{%
+      \def\report@captionprefix{#3}%
+      \let\report@numberline\numberline
+      \renewcommand{\numberline}[1]{\report@numberline{#3\enspace ##1}}%
+      \report@frontentry{#1}{#2}%
+      #4%
+      \clearpage
+    }{%
+      \let\addvspace\@gobble
+      \@starttoc{#1}%
+    }%
+  \endgroup}
+
+% 先收集条目再排版。空文件不生成页面，跨页时重复表头。
+\ExplSyntaxOn
+\tl_new:N \l__report_rows_tl
+\NewDocumentCommand \ReportSymbol { m m m m }
+  {
+    \tl_put_right:Nn \l__report_rows_tl
+      { \(#1\) & #2 & #3 & \texttt{\detokenize{#4}} \tabularnewline }
+  }
+\NewDocumentCommand \ReportAcronym { m m m }
+  {
+    \tl_put_right:Nn \l__report_rows_tl
+      { #1 & #2 & #3 \tabularnewline }
+  }
+\newcommand{\report@terms}[4]{
+  \group_begin:
+    \tl_clear:N \l__report_rows_tl
+    \input{frontmatter/#1}
+    \tl_if_empty:NF \l__report_rows_tl {
+      \report@frontentry{#1}{#2}
+      \chapter*{#2}
+      \CoverLatin \CoverFang \normalsize
+      \renewcommand{\arraystretch}{1.25}
+      \setlength{\LTpre}{0pt}
+      \begin{longtable}{#3}
+        \toprule
+        \CoverKai #4 \tabularnewline
+        \midrule
+        \endhead
+        \bottomrule
+        \endfoot
+        \tl_use:N \l__report_rows_tl
+      \end{longtable}
+      \clearpage
+    }
+  \group_end:
+}
+\ExplSyntaxOff
+\newcommand{\ReportSymbolList}{%
+  \report@terms{symbols}{数学符号表}%
+    {@{}p{.15\linewidth}p{.32\linewidth}p{.14\linewidth}%
+      >{\raggedright}p{\dimexpr.39\linewidth-6\tabcolsep\relax}@{}}%
+    {符号 & \CoverKai 含义 & \CoverKai 单位 & \CoverKai 代码变量}}
+\newcommand{\ReportAcronymList}{%
+  \report@terms{acronyms}{缩略语表}%
+    {@{}p{.14\linewidth}>{\raggedright}p{.54\linewidth}%
+      p{\dimexpr.32\linewidth-4\tabcolsep\relax}@{}}%
+    {缩略语 & \CoverKai 英文全称 & \CoverKai 中文释义}}
+
+% 只在目录分组内启用，不覆盖正文的章标题、链接颜色及页眉。
+\newcommand{\ReportContentsStyle}{%
+  % fancyhdr 沿用初始正文宽度，目录页脚需跟随当前版心。
+  \setlength{\headwidth}{\textwidth}%
+  \pagestyle{reportcontinued}%
+  \setlength{\parskip}{0pt}%
+  \ctexset{listfigurename=插图目录,listtablename=表格目录,chapter={
+    format={\centering\CoverKai\fontsize{19bp}{24bp}\selectfont
+            \color{ContentsTitleColor}\xeCJKsetup{CJKglue={\hskip .6em\relax}}},
+    aftertitle=\par,afterskip=18pt,pagestyle=reportcontents}}%
+  \hypersetup{linkcolor=black}%
+  \renewcommand{\@dotsep}{2.8}%
+  \renewcommand{\@pnumwidth}{8mm}%
+  \renewcommand{\@tocrmarg}{13mm}%
+  \let\report@originalcontentsline\contentsline
+  \let\contentsline\report@contentsline
+  \let\l@chapter\report@tocchapter
+  \let\l@section\report@tocsection
+  \let\l@subsection\report@tocsubsection
+  \let\l@figure\report@captionline
+  \let\l@table\report@captionline
+  \let\l@lstlisting\report@captionline}

@@ -1,0 +1,48 @@
+% !TEX root = ../main.tex
+\chapter{规划与采样接口}\label{chap:implementation}
+
+\section{规划结果的数据结构}
+
+在示例接口中，\texttt{Plan} 返回一份只读的规划结果。除行程 \(L\) 和加速度幅值
+\(a\) 外，采样时还要用到表~\ref{tab:profile} 中的四个量。
+
+\begin{table}[htbp]
+  \centering
+  \caption{规划结果与数学符号的对应关系}\label{tab:profile}
+  \ReportTable
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccl@{}}
+    \toprule
+    \textbf{字段名} & \textbf{符号} & \textbf{单位} & \textbf{采样时的用途} \\
+    \midrule
+    \texttt{peakSpeed}     & \(v_p\) & m/s & 匀速段的参考速度 \\
+    \texttt{rampTime}      & \(t_a\) & s   & 识别加速结束时刻 \\
+    \texttt{cruiseTime}    & \(t_c\) & s   & 判断是否存在匀速段 \\
+    \texttt{duration}      & \(T\)   & s   & 计算剩余时间与结束状态 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\section{采样接口与分支顺序}
+
+\texttt{Sample(profile, elapsed)} 接收规划结果和经过时间，返回位置、速度及
+是否结束的标志。经过时间以秒计，两次查询之间不共享累计位移。
+
+先判断 \(t\geq T\) 是否成立。若成立，返回终点和零速，并置结束标志。
+若尚未结束且 \(t\leq 0\)，返回起点和零速。对中间时刻依次比较 \(t_a\)
+和 \(T-t_a\)，按式~\eqref{eq:speed} 选择分支。
+
+这个判断顺序在零行程时有区别。若 \(L=0\)，规划器直接给出 \(T=0\)。
+第一次调用 \texttt{Sample(profile, 0)} 就应返回完成状态。若先判断起点，
+调用方会多等一个控制周期。
+
+\section{临界距离附近的舍入误差}
+
+短行程的 \(v_p=\sqrt{aL}\)。将计算所得的浮点数平方再除以 \(a\)，结果可能略大于
+\(L\)，使式~\eqref{eq:timing} 给出微小的负时长。程序可以直接按行程分支计算
+\begin{equation}
+  t_c=\begin{cases}
+    0, & L\leq L_*,\\
+    (L-L_*)/v_{\max}, & L>L_* .
+  \end{cases}
+\end{equation}
+这样，短行程不必再从总行程中减去两段斜坡的位移。

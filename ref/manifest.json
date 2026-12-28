@@ -1,0 +1,161 @@
+{
+  "archived": "2026-12-27",
+  "files": [
+    {
+      "path": "sources/01-gitlab/_template.md",
+      "source": "https://gitlab.com/gitlab-com/content-sites/handbook/-/raw/main/content/handbook/engineering/architecture/design-documents/_template.md",
+      "bytes": 8115,
+      "sha256": "df395e81ab4d427f6e701d7dd4916191014ff6d5a5dc24734c574dbad079ca8d"
+    },
+    {
+      "path": "sources/01-gitlab/LICENSE.txt",
+      "source": "https://gitlab.com/gitlab-com/content-sites/handbook/-/raw/main/LICENSE",
+      "bytes": 1280,
+      "sha256": "92ccc4c4528726a949d9387aee90ac4acf3a092c11acf6f651e7fecec3a824aa"
+    },
+    {
+      "path": "sources/02-arc42/arc42-template-EN-withhelp-asciidoc.zip",
+      "source": "https://arc42.org/dl/arc42-template-EN-withhelp-asciidoc.zip",
+      "bytes": 776008,
+      "sha256": "6baecf246a64ca2ea5f38c89dfc7d82b010d2e3013c900253f79fdc771bff6e6"
+    },
+    {
+      "path": "sources/02-arc42/arc42-template-EN-withhelp-latex.zip",
+      "source": "https://arc42.org/dl/arc42-template-EN-withhelp-latex.zip",
+      "bytes": 770401,
+      "sha256": "ee7c8af1a4e5d28d35d18bd2235dad7f543aff3043c78657e4eab084065024f7"
+    },
+    {
+      "path": "sources/02-arc42/arc42-template-EN.tex.txt",
+      "source": "02-arc42/arc42-template-EN-withhelp-latex.zip!arc42-template-EN.tex",
+      "bytes": 38886,
+      "sha256": "cf8b0f577bcfe793df67dbcc5a1266734b3b87e6cd82b8509bd43629b0d2a349"
+    },
+    {
+      "path": "sources/02-arc42/LICENSE.txt",
+      "source": "https://api.github.com/repos/arc42/arc42-template/license",
+      "bytes": 1514,
+      "sha256": "547da100a7240af6ec37b0152a932203701a54aac32f6015c26bbaea121c4440"
+    },
+    {
+      "path": "sources/03-kubernetes/LICENSE.txt",
+      "source": "https://api.github.com/repos/kubernetes/enhancements/contents/LICENSE?ref=master",
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "path": "sources/03-kubernetes/README.md",
+      "source": "https://api.github.com/repos/kubernetes/enhancements/contents/keps/NNNN-kep-template/README.md?ref=master",
+      "bytes": 32582,
+      "sha256": "38ed9f6e5c99bf72398fdb7c048515783bf20c1a4a1d691dc1d82e921eb63db7"
+    },
+    {
+      "path": "sources/04-go/LICENSE.txt",
+      "source": "https://api.github.com/repos/golang/proposal/license?ref=master",
+      "bytes": 1453,
+      "sha256": "f496fc6f9e5480d5baee6acf7df13d8c0b440d1f5a118c582c064e3a9752beb4"
+    },
+    {
+      "path": "sources/04-go/TEMPLATE.md",
+      "source": "https://raw.githubusercontent.com/golang/proposal/master/design/TEMPLATE.md",
+      "bytes": 1095,
+      "sha256": "52856a827f6a20a27da89bc345be45b1f1719ee321018a264c26f9f9dc4e4c9a"
+    },
+    {
+      "path": "sources/05-autoware/LICENSE.txt",
+      "source": "https://api.github.com/repos/autowarefoundation/autoware_universe/license?ref=main",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "sources/05-autoware/pure_pursuit.schema.json",
+      "source": "https://raw.githubusercontent.com/autowarefoundation/autoware_universe/main/control/autoware_pure_pursuit/schema/pure_pursuit.schema.json",
+      "bytes": 3299,
+      "sha256": "4d55e1110a30fe33485dc8c695bcde53a6d09e8c255469a19661724d5cc56ae0"
+    },
+    {
+      "path": "sources/05-autoware/README.md",
+      "source": "https://raw.githubusercontent.com/autowarefoundation/autoware_universe/main/control/autoware_pure_pursuit/README.md",
+      "bytes": 853,
+      "sha256": "2365873ef31d7d64a62272baad9744492c4246f6a9225989bd72121d406e9830"
+    },
+    {
+      "path": "sources/06-nav2/configuring_regulated_pp.md",
+      "source": "https://api.github.com/repos/ros-navigation/docs.nav2.org/contents/docs/configuration_and_development/configuration_guide/controller_plugins/configuring_regulated_pp.md?ref=jazzy",
+      "bytes": 9989,
+      "sha256": "e49db6cd38c012649638caa238915b5e778c41056932054136094d5cce4c90ac"
+    },
+    {
+      "path": "sources/06-nav2/LICENSE.txt",
+      "source": "https://api.github.com/repos/ros-navigation/docs.nav2.org/license?ref=jazzy",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "sources/07-nasa/LICENSE.txt",
+      "source": "https://api.github.com/repos/nasa/nasa-latex-docs/license?ref=master",
+      "bytes": 1056,
+      "sha256": "a9fb2c8750d6dc43d86ed4ddba3d5440605778b15fb7bac5594a9917c30c6c96"
+    },
+    {
+      "path": "sources/07-nasa/nasa-latex-docs-master.zip",
+      "source": "https://codeload.github.com/nasa/nasa-latex-docs/zip/refs/heads/master",
+      "bytes": 871310,
+      "sha256": "142bde3c667a757b94f4da690b56b1bc85c5d8cd24e3b6293f3e5ea6b463a485"
+    },
+    {
+      "path": "sources/07-nasa/template-tech-format.tex.txt",
+      "source": "https://raw.githubusercontent.com/nasa/nasa-latex-docs/master/support/templates/tech/template-tech-format.tex",
+      "bytes": 16581,
+      "sha256": "8469f818cfbc9c1cc9953c9cd0f0376a6a99218c5f57797e0fd5550a69c62ea6"
+    },
+    {
+      "path": "sources/07-nasa/template-tech-report.tex.txt",
+      "source": "https://raw.githubusercontent.com/nasa/nasa-latex-docs/master/support/templates/tech/template-tech-report.tex",
+      "bytes": 3475,
+      "sha256": "b740d7aed9d2c47dce7cceae60624f4226d1d7fd06e8e502af8e01030971d62d"
+    },
+    {
+      "path": "sources/08-eisvogel/code-blocks-listings.pdf",
+      "source": "08-eisvogel/Eisvogel-3.5.1.zip!Eisvogel-3.5.1/examples/code-blocks-listings/document.pdf",
+      "bytes": 243686,
+      "sha256": "ed9e10a4cd12a8e5ad3c61c7a72ea53cb2440256a44e8c95b5c8c7b8df083890"
+    },
+    {
+      "path": "sources/08-eisvogel/Eisvogel-3.5.1.zip",
+      "source": "https://github.com/Wandmalfarbe/pandoc-latex-template/releases/download/v3.5.1/Eisvogel-3.5.1.zip",
+      "bytes": 30040456,
+      "sha256": "4d257eaeb16eb41c2acec8d5af45b1a4dbe8844e1bc7fb7e61637d7ca20eb699"
+    },
+    {
+      "path": "sources/08-eisvogel/eisvogel-added.latex.txt",
+      "source": "https://raw.githubusercontent.com/Wandmalfarbe/pandoc-latex-template/master/template-multi-file/eisvogel-added.latex",
+      "bytes": 8673,
+      "sha256": "7c3438da6283139b82735a6b696350f3ab4261d71e5ca4100f435e2c710465b0"
+    },
+    {
+      "path": "sources/08-eisvogel/header-and-footer.pdf",
+      "source": "08-eisvogel/Eisvogel-3.5.1.zip!Eisvogel-3.5.1/examples/header-and-footer/document.pdf",
+      "bytes": 290444,
+      "sha256": "2c5e2ca3747a762f182df2bdab03e9d53805dedef4b1d86f6a33efce12ca3677"
+    },
+    {
+      "path": "sources/08-eisvogel/images-and-tables.pdf",
+      "source": "08-eisvogel/Eisvogel-3.5.1.zip!Eisvogel-3.5.1/examples/images-and-tables/document.pdf",
+      "bytes": 426237,
+      "sha256": "f5bf0a2697d2d28a8721e6ffb3f88844121c304ee6d1765cc6b3f2f885a534c5"
+    },
+    {
+      "path": "sources/08-eisvogel/LICENSE.txt",
+      "source": "https://api.github.com/repos/Wandmalfarbe/pandoc-latex-template/license?ref=master",
+      "bytes": 1550,
+      "sha256": "e48d5133e667672f8cdc656a80e0363e2d666f73a5fb0999a5a11d8e4ba1ab52"
+    },
+    {
+      "path": "sources/08-eisvogel/title-page-default.pdf",
+      "source": "08-eisvogel/Eisvogel-3.5.1.zip!Eisvogel-3.5.1/examples/title-page-default/document.pdf",
+      "bytes": 291127,
+      "sha256": "68e81b5c4674eb85bcc461ae0ade8b0800330e760db957314ace8d8b0138caa6"
+    }
+  ]
+}

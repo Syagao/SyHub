@@ -1,0 +1,22 @@
+% !TEX root = ../main.tex
+\begin{tikzpicture}[x=2.55cm,y=.74cm,font=\ReportSmall]
+  \foreach \y in {0,2,4,6}{
+    \draw[ReportLine!65] (0,\y) -- (5,\y);
+    \node[left] at (0,\y) {\y};
+  }
+  \foreach \x in {0,...,5} \node[below] at (\x,0) {\x};
+  \draw[ReportMuted] (0,6.1) -- (0,0) -- (5.1,0);
+  \foreach \x in {2,3} \draw[ReportMuted,dashed] (\x,0) -- (\x,6.1);
+  \node at (1,6.55) {加速};
+  \node at (2.5,6.55) {匀速};
+  \node at (4,6.55) {减速};
+  \node[anchor=east] at (0,6.55) {\(s\) (m)};
+  \node[anchor=west] at (5.05,0) {\(t\) (s)};
+  \draw[ReportAccent,line width=1.6pt]
+    plot[domain=0:2,samples=36] (\x,{.5*\x*\x}) -- (3,4)
+    -- plot[domain=3:5,samples=36] (\x,{6-.5*(5-\x)*(5-\x)});
+  \foreach \x/\y in {2/2,3/4} \fill[ReportNavy] (\x,\y) circle (2pt);
+  \draw[ReportMuted,densely dotted] (4,0) -- (4,5.5);
+  \fill[ReportNavy] (4,5.5) circle (2.2pt);
+  \node[anchor=west] at (4.02,4.84) {5.5 m};
+\end{tikzpicture}
