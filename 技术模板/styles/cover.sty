@@ -3,11 +3,11 @@
 
 % 题页使用独立页边距，不改变正文的版心。
 \newcommand{\CoverGeometry}{\newgeometry{margin=25mm}}
-\newcommand{\CoverTitleSize}{27.5bp}
-\newcommand{\CoverTitleMidSize}{25bp}
-\newcommand{\CoverTitleMinSize}{23bp}
+\newcommand{\CoverTitleSize}{\the\report@titlesize}
+\newcommand{\CoverTitleMidSize}{\the\dimexpr\report@titlesize*10/11\relax}
+\newcommand{\CoverTitleMinSize}{\the\dimexpr\report@titlesize*46/55\relax}
 \newcommand{\CoverTitleTracking}{.04em}
-\newcommand{\CoverTitleLeading}{30bp}
+\newcommand{\CoverTitleLeading}{\the\dimexpr\report@titlesize+2.5bp\relax}
 \newcommand{\CoverSubtitleSize}{16bp}
 \newcommand{\CoverSubtitleGap}{4mm}
 \newcommand{\CoverInfoGap}{21mm plus 4fil}

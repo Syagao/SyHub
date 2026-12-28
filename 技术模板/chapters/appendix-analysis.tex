@@ -1,0 +1,52 @@
+% !TEX root = ../main.tex
+\chapter{采样数据与状态计算}\label{app:analysis}
+\section{匀加速区间的状态更新}
+把位移与速度记为状态向量 \(\ReportVec{x}=[s,v]\ReportTranspose\in\ReportReal^2\)。
+若采样间隔 \(\Delta t\) 内的加速度 \(u_k\) 恒定，积分可得
+\begin{equation}
+  \ReportVec{x}_{k+1} =
+  \underbrace{\begin{bmatrix}1&\Delta t\\0&1\end{bmatrix}}_{\ReportMat{A}}
+  \ReportVec{x}_k +
+  \begin{bmatrix}\frac12\Delta t^2\\\Delta t\end{bmatrix}u_k .
+\end{equation}
+若一个周期跨越切换点，应把该周期拆开，在每个区间内分别更新状态。
+
+\ifReportPlots
+  \section{采样速度与切换时刻}
+  \ReportReadCSV{data/profile.csv}{\ProfileData}
+  \FigRef{fig:samples}与\TabRef{tab:wide-samples}读取同一份理论数据。
+  采样间隔为 \qty{0.5}{\second}，其中第 4 和第 6 号样本正好落在两次切换时刻。
+  \begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[report chart,xmin=0,xmax=5.25,ymin=0,ymax=2.35,
+          xtick={0,1,2,3,4,5},ytick={0,.5,1,1.5,2},
+          xlabel={时间 \(t\) (\unit{\second})},
+          ylabel={速度 \(v\) (\unit{\metre\per\second})}]
+        \addplot[report main,mark=*,mark size=1.8pt] table[x=time,y=speed] {\ProfileData};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{直线行程的速度采样点}\label{fig:samples}
+    \ReportSource[.85\linewidth]{\ReportInline{data/profile.csv}，根据\EqRef{eq:speed}计算。}
+  \end{figure}
+
+  \begin{ReportWideTable}{直线行程各采样时刻的理论状态与剩余量}{tab:wide-samples}
+    \pgfplotstabletypeset[
+      every head row/.style={before row={\toprule
+        \multirow{2}{*}{序号} & \multirow{2}{*}{时间 (s)}
+          & \multicolumn{2}{c}{参考状态} & \multicolumn{2}{c}{距终点的剩余量}\\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-6}},after row=\midrule},
+      every last row/.style={after row=\bottomrule},
+      every column/.style={column type={>{\centering\arraybackslash}p{.13\linewidth}}},
+      fixed,fixed zerofill,precision=1,
+      columns/index/.style={column name={},precision=0},
+      columns/time/.style={column name={}},
+      columns/speed/.style={column name={速度 (\unit{\metre\per\second})}},
+      columns/position/.style={column name={位移 (m)},precision=3},
+      columns/remaining/.style={column name={距离 (m)},precision=3},
+      columns/timeleft/.style={column name={时长 (s)}}
+    ]{\ProfileData}
+    \ReportTableNote[.88\linewidth]{序号从零开始。距离与位移之和为 \qty{6}{\metre}，经过时间与剩余时长之和为 \qty{5}{\second}。}
+    \ReportSource[.88\linewidth]{\ReportInline{data/profile.csv}。各行均为理论计算值，未做实机测量。}
+  \end{ReportWideTable}
+\fi

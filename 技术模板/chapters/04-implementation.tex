@@ -1,48 +1,36 @@
 % !TEX root = ../main.tex
-\chapter{规划与采样接口}\label{chap:implementation}
+\chapter[规划与采样接口]{规划结果的数据结构、周期采样接口与\allowbreak\mbox{临界距离}附近的舍入误差处理}\label{chap:implementation}
 
 \section{规划结果的数据结构}
 
 在示例接口中，\texttt{Plan} 返回一份只读的规划结果。除行程 \(L\) 和加速度幅值
-\(a\) 外，采样时还要用到表~\ref{tab:profile} 中的四个量。
+\(a\) 外，采样时还要用到\TabRef{tab:profile}中的四个量。
 
-\begin{table}[htbp]
-  \centering
-  \caption{规划结果与数学符号的对应关系}\label{tab:profile}
-  \ReportTable
-  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccl@{}}
-    \toprule
-    \textbf{字段名} & \textbf{符号} & \textbf{单位} & \textbf{采样时的用途} \\
-    \midrule
-    \texttt{peakSpeed}     & \(v_p\) & m/s & 匀速段的参考速度 \\
-    \texttt{rampTime}      & \(t_a\) & s   & 识别加速结束时刻 \\
-    \texttt{cruiseTime}    & \(t_c\) & s   & 判断是否存在匀速段 \\
-    \texttt{duration}      & \(T\)   & s   & 计算剩余时间与结束状态 \\
-    \bottomrule
-  \end{tabular*}
-\end{table}
+\begin{ReportTabular}{规划结果与数学符号的对应关系}{tab:profile}
+  {lccl}{\textbf{字段名} & \textbf{符号} & \textbf{单位} & \textbf{采样时的用途}}
+    \texttt{peakSpeed}     & \(v_p\) & \unit{\metre\per\second} & 匀速段的参考速度 \\
+    \texttt{rampTime}      & \(t_a\) & \unit{\second} & 识别加速结束时刻 \\
+    \texttt{cruiseTime}    & \(t_c\) & \unit{\second} & 判断是否存在匀速段 \\
+    \texttt{duration}      & \(T\)   & \unit{\second} & 计算剩余时间与结束状态 \\
+\end{ReportTabular}
 
 \section{采样接口与分支顺序}
 
-\texttt{Sample(profile, elapsed)} 接收规划结果和经过时间，返回位置、速度及
+\ReportInline{Sample(profile, elapsed)} 接收规划结果和经过时间，返回位置、速度及
 是否结束的标志。经过时间以秒计，两次查询之间不共享累计位移。
 
-先判断 \(t\geq T\) 是否成立。若成立，返回终点和零速，并置结束标志。
-若尚未结束且 \(t\leq 0\)，返回起点和零速。对中间时刻依次比较 \(t_a\)
-和 \(T-t_a\)，按式~\eqref{eq:speed} 选择分支。
-
-这个判断顺序在零行程时有区别。若 \(L=0\)，规划器直接给出 \(T=0\)。
-第一次调用 \texttt{Sample(profile, 0)} 就应返回完成状态。若先判断起点，
-调用方会多等一个控制周期。
+\AlgStepRef{alg:sample}{step:finished}先检查终点。中间时刻按\EqRef{eq:speed}选择分支。
+若 \(L=T=0\)，首次调用 \texttt{Sample(profile, 0)} 就应返回完成状态。
 
 \section{临界距离附近的舍入误差}
 
 短行程的 \(v_p=\sqrt{aL}\)。将计算所得的浮点数平方再除以 \(a\)，结果可能略大于
-\(L\)，使式~\eqref{eq:timing} 给出微小的负时长。程序可以直接按行程分支计算
-\begin{equation}
-  t_c=\begin{cases}
-    0, & L\leq L_*,\\
-    (L-L_*)/v_{\max}, & L>L_* .
-  \end{cases}
-\end{equation}
-这样，短行程不必再从总行程中减去两段斜坡的位移。
+\(L\)，使\EqRef{eq:timing}给出微小的负时长。\CodeLineRef{lst:cruise}{4}直接比较行程与临界值。
+调用前须确认行程非负、速度与加速度上限均为正。
+
+\ReportCode[language=Python]{codes/planner.py}{计算匀速段时长}{lst:cruise}
+
+\ifReportBibliography
+  接口与参数的写法可参阅 Autoware 的输入输出说明及 Nav2 的参数生效条件%
+  \cite{autoware-pursuit,nav2-pursuit}。
+\fi

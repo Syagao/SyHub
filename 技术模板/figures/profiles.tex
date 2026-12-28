@@ -1,32 +1,38 @@
 % !TEX root = ../main.tex
-% 两图等比例。v_max=2 m/s，a=1 m/s^2。横轴为秒，纵轴为 m/s。
-\begin{tikzpicture}[x=1.15cm,y=1.34cm,font=\ReportSmall]
-  \foreach \offset/\titletext in {0/{6 m 行程},6.6/{2 m 行程}}{
-    \begin{scope}[shift={(\offset,0)}]
-      \draw[ReportLine] (0,0) -- (5.25,0) (0,0) -- (0,2.32);
-      \draw[ReportLine,dashed] (0,2) -- (5.2,2);
-      \node[left] at (0,2) {2};
-      \node[left] at (0,0) {0};
-      \node[above right,inner sep=0pt,text=ReportNavy,font=\small]
-        at (0,2.7) {\titletext};
-      \node[anchor=south east,inner sep=0pt] at (5.2,2.68) {速度 (m/s)};
-      \node[anchor=north east] at (5.25,-.34) {时间 (s)};
-    \end{scope}
-  }
-  \draw[ReportBlue,line width=1pt] (0,0) -- (2,2) -- (3,2) -- (5,0);
-  \foreach \x in {2,3}{
-    \draw[ReportAccent,densely dotted] (\x,0) -- (\x,2);
-    \fill[ReportBlue] (\x,2) circle (2pt);
-    \node[below] at (\x,0) {\x};
-  }
-  \node[text=ReportBlue] at (2.5,1) {匀速};
-  \node[below] at (5,0) {5};
-  \begin{scope}[shift={(6.6,0)}]
-    \draw[ReportBlue,line width=1pt] (0,0) -- (1.4142,1.4142) -- (2.8284,0);
-    \fill[ReportBlue] (1.4142,1.4142) circle (2pt);
-    \draw[ReportMuted,densely dotted] (1.4142,0) -- (1.4142,1.4142);
+% 两幅子图使用相同坐标范围，图号和跳转目标由 subcaption 管理。
+\newcommand{\ProfileAxes}{%
+  \draw[report axis] (0,2.32) -- (0,0) -- (5.25,0);
+  \draw[report baseline] (0,2) -- (5.2,2);
+  \node[left] at (0,2) {2};
+  \node[left] at (0,0) {0};
+  \node[anchor=south west,inner sep=0pt] at (0,2.4) {速度 \(v\) (\unit{\metre\per\second})};
+  \node[anchor=north east] at (5.25,-.34) {时间 \(t\) (\unit{\second})};}
+\tikzset{profile axes/.style={report plot,x=1.15cm,y=1.34cm}}
+\begin{subfigure}[t]{.485\linewidth}
+  \centering
+  \begin{tikzpicture}[profile axes]
+    \ProfileAxes
+    \draw[report main] (0,0) -- (2,2) -- (3,2) -- (5,0);
+    \foreach \x in {2,3}{
+      \draw[report baseline] (\x,0) -- (\x,2);
+      \path[report marker] (\x,2) circle (2.25pt);
+      \node[below] at (\x,0) {\x};
+    }
+    \node[text=ReportPrimary] at (2.5,1) {匀速};
+    \node[below] at (5,0) {5};
+  \end{tikzpicture}
+  \caption{\qty{6}{\metre} 行程}\label{fig:trapezoid}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{.485\linewidth}
+  \centering
+  \begin{tikzpicture}[profile axes]
+    \ProfileAxes
+    \draw[report compare] (0,0) -- (1.4142,1.4142) -- (2.8284,0);
+    \draw[report baseline] (1.4142,0) -- (1.4142,1.4142);
+    \path[report marker,fill=ReportCompare] (1.4142,1.4142) circle (2.25pt);
     \node[below] at (1.4142,0) {1.41};
     \node[below] at (2.8284,0) {2.83};
-    \node[right] at (1.56,1.45) {峰值 1.41 m/s};
-  \end{scope}
-\end{tikzpicture}
+    \node[report label,right=4pt] at (1.4142,1.4142) {峰值 \qty{1.41}{\metre\per\second}};
+  \end{tikzpicture}
+  \caption{\qty{2}{\metre} 行程}\label{fig:triangle}
+\end{subfigure}

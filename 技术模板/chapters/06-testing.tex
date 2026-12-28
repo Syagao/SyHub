@@ -1,29 +1,19 @@
 % !TEX root = ../main.tex
 \chapter{单元测试用例}\label{chap:testing}
 
-保持速度和加速度上限不变，只改变行程。表~\ref{tab:cases} 为理论值，用例尚未执行。
+保持速度和加速度上限不变，只改变行程。\TabRef{tab:cases}为理论值，用例尚未执行。
 
-\begin{table}[htbp]
-  \centering
-  \caption{三组行程的理论参考值}\label{tab:cases}
-  \ReportTable
-  \begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-    \toprule
-    \textbf{工况} & \(L\) (m) & \(v_p\) (m/s) & \(t_c\) (s) & \(T\) (s)\\
-    \midrule
-    短行程 & 2.00 & 1.414 & 0.000 & 2.828 \\
-    临界值 & 4.00 & 2.000 & 0.000 & 4.000 \\
-    长行程 & 6.00 & 2.000 & 1.000 & 5.000 \\
-    \bottomrule
-  \end{tabular*}
-\end{table}
+\begin{ReportTabular}[.9\linewidth]{三组行程的理论参考值}{tab:cases}
+  {l F{1}{2} *{3}{F{1}{3}}}
+  {\textbf{工况} & {\(L\) (\unit{\metre})} & {\(v_p\) (\unit{\metre\per\second})}
+    & {\(t_c\) (\unit{\second})} & {\(T\) (\unit{\second})}}
+  [\ReportTableNote{速度和时长保留三位小数。测试时应按未舍入的理论值比较。}]
+    短行程 & 2 & 1.41421356 & 0 & 2.82842712 \\
+    临界值 & 4 & 2 & 0 & 4 \\
+    长行程 & 6 & 2 & 1 & 5 \\
+\end{ReportTabular}
 
-短行程的峰值取 \(\sqrt{2}\,\mathrm{m/s}\)，测试时应按原值比较，避免引入表中的舍入误差。
-
-\textbf{切换点。}对每个切换时刻 \(t_b\)，分别查询 \(t_b-\varepsilon\)、\(t_b\) 和
-\(t_b+\varepsilon\)。比较左右分段在边界处的位置与速度，特别检查临界行程
-是否出现重复切换或空区间除零。
-
-\textbf{漏采样。}在 6\,m 算例中，第一次按 0.1\,s 间隔采样，第二次从
-2.9\,s 直接跳到 4.0\,s。两次在 4.0\,s 处的参考位置都应为 5.5\,m，
-速度都应为 \(1\,\mathrm{m/s}\)。
+\begin{description}
+  \item[切换点] 在切换时刻 \(t_b\) 及其前后各取一个样本，检查位置和速度是否连续。
+  \item[漏采样] 从 \qty{2.9}{\second} 跳到 \qty{4}{\second}，按\FigRef{fig:distance}的算例核对位置和速度。
+\end{description}

@@ -1,0 +1,135 @@
+% !TEX root = ../main.tex
+% 在 metadata.tex 中将 image-examples 设为 true 即可查看。
+\chapter{工位间的直线路径}\label{chap:routes}
+
+\section{沿通道行驶}
+机器人从工位 A 出发，在工位 B 停车。\FigRef{fig:aisle}中的箭头表示行驶方向，
+灰色矩形表示货架。图中未给出比例尺，不能据此推算实际行程。
+
+\ReportImage{figures/route-1.pdf}{沿货架之间的主通道行驶}{fig:aisle}
+
+\section{比较两条通道}
+\FigRef{fig:longitudinal}中的起点在下方，\FigRef{fig:crossing}中的起点在左下方。
+两条路径都可以沿行驶方向建立一维坐标系，把起点记作零点。
+
+% 不同比例的图片在同一行内居中，子图题名对齐。
+\begin{ReportImagePair}[placement=here,height=60mm]{两种通道布局}{fig:corridors}
+  \ReportSubImage{figures/route-2.pdf}{纵向通道}{fig:longitudinal}
+  \ReportSubImage{figures/route-3.pdf}{对角通道}{fig:crossing}
+\end{ReportImagePair}
+
+\section{对照不同方向的路径}
+对照\FigRef{fig:routes}时，先确认出发工位与停车工位，再按箭头方向读取路径。
+图中仅表示路径中心线，尚未检查车体与货架之间的间隙。
+
+\begin{ReportImageGrid}[height=36mm]{四种工位布置下的行驶方向}{fig:routes}
+  \ReportSubImage{figures/route-1.pdf}{沿主通道向右}{fig:east}
+  \ReportSubImage{figures/route-2.pdf}{沿纵向通道向上}{fig:north}
+  \ReportSubImage{figures/route-3.pdf}{向右上方行驶}{fig:ne}
+  \ReportSubImage{figures/route-4.pdf}{向右下方行驶}{fig:se}
+\end{ReportImageGrid}
+
+\section{比较两条横向路径}
+\FigRef{fig:rows}将两条较宽的路径上下排列，便于辨认起点和终点相对货架的位置。
+
+\begin{ReportImagePair}[columns=1,placement=here,height=31mm]
+    {平行与斜向行驶的路径}{fig:rows}
+  \ReportSubImage{figures/route-1.pdf}{平行于货架}{fig:parallel}
+  \ReportSubImage{figures/route-4.pdf}{斜穿通道}{fig:oblique}
+\end{ReportImagePair}
+
+\clearpage
+\section{从全图到局部}
+先看\FigRef{fig:route-overview}，核对出发点 A、停车点 B 和行驶方向。
+三张图按相同高度显示，图上距离不能直接用来比较实际行程。
+
+% 三图并列，同一行按最受宽度限制的图片确定共同高度。
+\begin{ReportImageGrid}[columns=3,fit=height,placement=here]
+    {三条路径的完整视图}{fig:route-overview}
+  \ReportSubImage{figures/route-2.pdf}{纵向}{fig:full-n}
+  \ReportSubImage{figures/route-1.pdf}{横向}{fig:full-e}
+  \ReportSubImage{figures/route-4.pdf}{右下方}{fig:full-se}
+\end{ReportImageGrid}
+
+只检查路径中段时，可对照\FigRef{fig:route-crops}中的货架边缘与中心线。
+局部图截去了部分端点，判断行驶方向仍需查看全图。
+
+% 裁剪仅影响本次显示，不改原文件。技术图若需保留坐标轴，请用默认的 contain。
+\begin{ReportImageGrid}[columns=3,fit=cover,height=36mm,placement=here]
+    {三条路径的中央区域}{fig:route-crops}
+  \ReportSubImage{figures/route-2.pdf}{纵向通道中段}{fig:crop-n}
+  \ReportSubImage{figures/route-1.pdf}{主通道中段}{fig:crop-e}
+  \ReportSubImage{figures/route-4.pdf}{右下方向中段}{fig:crop-se}
+\end{ReportImageGrid}
+
+\section{按货架方向分组}
+\FigRef{fig:aisle-grid}上排为沿货架通行的两条路径，下排为斜向穿行的两条路径。
+主通道和纵向通道的完整布置分别见\FigRef{fig:wide-aisle}和\FigRef{fig:tall-aisle}。
+
+\begin{ReportImageGrid}[columns=2,height=27mm,placement=here]
+    {沿货架通行与斜穿通道}{fig:aisle-grid}
+  \ReportSubImage{figures/route-1.pdf}{沿货架向右}{fig:grid-right}
+  \ReportSubImage{figures/route-2.pdf}{沿货架向上}{fig:grid-up}
+  \ReportSubImage{figures/route-3.pdf}{斜向右上}{fig:grid-ne}
+  \ReportSubImage{figures/route-4.pdf}{斜向右下}{fig:grid-se}
+\end{ReportImageGrid}
+
+% 示例是可无损放大的矢量 PDF，故在两张整页图中单独允许放大。
+\ReportPageImage[orientation=landscape,allow-upscale=true]
+  {figures/route-1.pdf}{主通道两侧的货架与停车工位}{fig:wide-aisle}
+\ReportPageImage[allow-upscale=true]
+  {figures/route-2.pdf}{纵向通道两侧的货架与停车工位}{fig:tall-aisle}
+
+\section{定位起点与停车点}
+图中编号 1 指向出发工位 A，编号 2 指向停车工位 B。箭头从通道外侧指向工位，
+避免遮住中心线。
+
+% 自动搜索 figures/，可省略扩展名。坐标原点是显示区域左下角。
+\ReportImage[placement=here,marks={
+  \ReportCallout{1}{.18,.82}{.08,.58}
+  \ReportCallout{2}{.82,.18}{.92,.42}
+}]{route-1}{主通道的起点与停车点}{fig:stations}
+
+\FigRef{fig:stop-full}标出停车点周围的区域。\FigRef{fig:stop-detail}放大同一区域，
+便于核对中心线的终点与工位的位置关系。
+
+\ReportZoomImage[placement=here,height=46mm]
+  {route-1.pdf}{.77,.25,1,.75}{停车点附近的通道}{fig:stop}
+
+\section{区分参考路径和跟踪轨迹}
+两条轨迹即使起点和终点相同，中途也可能有横向偏差。
+图中的灰蓝色水平线标出参考路径与两侧边界，玫瑰粉曲线表示假设的跟踪轨迹。
+
+% 未启用 SVG 时使用随模板提供的 PDF，日常编译无需运行外部程序。
+\newcommand{\TrackPlot}[1]{%
+  \ReportImage[placement=here,
+    note={曲线仅说明偏差方向，未标定比例尺。},
+    source={通道跟踪示意图，非实车测量数据。}]
+    {#1}{参考路径两侧的横向偏差}{fig:track-example}}
+\IfReportSVGTF{\TrackPlot{track.svg}}{\TrackPlot{track-preview.pdf}}
+
+\clearpage
+\section{分时刻核对行驶位置}
+取行程 \qty{6}{\metre}，加速度幅值 \qty{1}{\metre\per\second\squared}，
+速度上限 \qty{2}{\metre\per\second}。从起步到停车每秒采样一次，箭头指示当前参考位置。
+
+% 每页三行。续页共用一个总图号，子图编号在下一页继续。
+\begin{ReportImageSeries}[columns=1,rows-per-page=3,height=44mm,
+  source={按加速、匀速和减速三个区间分段积分所得的理论位移。}]
+    {直线行程中每秒的参考位置}{fig:sequence}
+  \ReportSubImage[marks={\ReportArrow{.08,.78}{.08,.58}}]
+    {route-1}{起步，\(t=0\)，\(s=0\)}{fig:at0}
+  \ReportSubImage[marks={\ReportArrow{.15,.78}{.15,.52}}]
+    {route-1}{加速，\(t=\qty{1}{\second}\)，\(s=\qty{0.5}{\metre}\)}{fig:at1}
+  \ReportSubImage[marks={\ReportArrow{.36,.78}{.36,.52}}]
+    {route-1}{达到速度上限，\(t=\qty{2}{\second}\)，\(s=\qty{2}{\metre}\)}{fig:at2}
+  \ReportSubImage[marks={\ReportArrow{.64,.78}{.64,.52}}]
+    {route-1}{开始减速，\(t=\qty{3}{\second}\)，\(s=\qty{4}{\metre}\)}{fig:at3}
+  \ReportSubImage[marks={\ReportArrow{.85,.78}{.85,.52}}]
+    {route-1}{减速，\(t=\qty{4}{\second}\)，\(s=\qty{5.5}{\metre}\)}{fig:at4}
+  \ReportSubImage[marks={\ReportArrow{.92,.78}{.92,.58}}]
+    {route-1}{停车，\(t=\qty{5}{\second}\)，\(s=\qty{6}{\metre}\)}{fig:at5}
+\end{ReportImageSeries}
+
+\FigRef{fig:at2}与\FigRef{fig:at3}分别对应匀速段的起点和终点。两次采样相隔
+\qty{1}{\second}，位移相差 \qty{2}{\metre}，与速度上限一致。

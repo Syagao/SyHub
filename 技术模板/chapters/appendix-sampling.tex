@@ -4,7 +4,7 @@
 \section{剩余时间与位移}
 
 第~\ref{chap:usage}~章的算例中，减速段从第 3 秒开始，到第 5 秒结束。
-设剩余时间为 \(\tau=T-t\)，把式~\eqref{eq:remaining} 与减速段速度写在一起，可得
+设剩余时间为 \(\tau=T-t\)，把\EqRef{eq:remaining}与减速段速度写在一起，可得
 \begin{equation}
   s=L-\tfrac12 a\tau^2,\qquad v=a\tau .
   \label{eq:appendix-braking}
@@ -12,7 +12,7 @@
 
 \section{参考实现}
 
-代码~\ref{lst:braking} 按式~\eqref{eq:appendix-braking} 计算参考位移和速度。
+\CodeRef{lst:braking}按\EqRef{eq:appendix-braking}计算参考位移和速度。
 调用方须先确认采样时刻处于减速段，时间以秒为单位。
 
 \begin{lstlisting}[language=Python,caption={按剩余时间计算减速段的参考状态},label={lst:braking}]
@@ -23,5 +23,5 @@ def braking_state(distance, acceleration, duration, elapsed):
     return position, speed
 \end{lstlisting}
 
-例如，调用 \texttt{braking\_state(6, 1, 5, 4)}，应得到位移 \(5.5\,\mathrm{m}\)
-和速度 \(1\,\mathrm{m/s}\)。将最后一个参数改为 5，则应得到终点位移 \(6\,\mathrm{m}\) 和零速。
+例如，调用 \texttt{braking\_state(6, 1, 5, 4)}，应得到位移 \(\qty{5.5}{\metre}\)
+和速度 \(\qty{1}{\metre\per\second}\)。将最后一个参数改为 5，则应得到终点位移 \(\qty{6}{\metre}\) 和零速。

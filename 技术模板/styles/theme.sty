@@ -2,36 +2,56 @@
 \ProvidesPackage{styles/theme}[2026/12/28 Chinese technical report]
 \RequirePackage{xcolor}
 
-% 封面和目录共用字体。未安装华文字体时，使用 CTeX 字体集中的楷体和仿宋。
+% 全文共用字体。未安装华文字体时，使用 CTeX 字体集中的楷体和仿宋。
 \IfFontExistsTF{STKaiti}
   {\newCJKfontfamily\CoverKai{STKaiti}}
   {\newcommand{\CoverKai}{\kaishu}}
 \IfFontExistsTF{STFangsong}
-  {\newCJKfontfamily\CoverFang{STFangsong}}
-  {\newcommand{\CoverFang}{\fangsong}}
+  {\newCJKfontfamily\CoverFang{STFangsong}%
+   % 正文的中文强调字改用楷体，避免对仿宋做人工加粗。
+   \IfFontExistsTF{STKaiti}
+     {\setCJKfamilyfont{reportbody}[BoldFont=STKaiti]{STFangsong}}
+     {\setCJKfamilyfont{reportbody}{STFangsong}}%
+   \newcommand{\report@bodyfamily}{reportbody}}
+  {\newcommand{\CoverFang}{\fangsong}%
+   \newcommand{\report@bodyfamily}{zhfs}}
 \IfFontExistsTF{Times New Roman}
   {\newfontfamily\CoverLatin[Scale=0.96]{Times New Roman}%
    \newfontfamily\ContentsPageFont{Times New Roman}}
   {\newcommand{\CoverLatin}{\rmfamily}%
    \newcommand{\ContentsPageFont}{\rmfamily}}
-\definecolor{CoverTitleColor}{HTML}{18734F}
-\colorlet{CoverTopRule}{CoverTitleColor!65!black}
+% 玫瑰粉主题。封面、目录和章标题共用主色，细线与小字号文字单独控制。
+\definecolor{CoverTitleColor}{HTML}{B84D72}
+\definecolor{CoverTopRule}{HTML}{843752}
 \colorlet{CoverBottomRule}{black!55}
 \colorlet{ContentsTitleColor}{CoverTitleColor}
 \definecolor{ContentsPageColor}{HTML}{555555}
 \colorlet{ContentsDots}{black!45}
 
-% 正文使用 CTeX 的中文字体与 LaTeX 默认西文字体。
-% 标题色沿用 document-template.tex；图中的辅助线在黑白打印时仍可辨认。
-\definecolor{primaryblue}{RGB}{35,85,145}
-\definecolor{secondaryblue}{RGB}{65,105,170}
-\colorlet{ReportBlue}{primaryblue}
+\colorlet{ReportPrimary}{CoverTitleColor}
+\definecolor{ReportAccent}{HTML}{853953}
+\definecolor{ReportHeadRule}{HTML}{DCA6B9}
+\definecolor{ReportLink}{HTML}{AD4066}
+\definecolor{ReportSubsection}{HTML}{262626}
 \colorlet{ReportNavy}{black}
-\colorlet{ReportAccent}{primaryblue}
 \colorlet{ReportMuted}{black!80}
 \colorlet{ReportLine}{black!38}
 \colorlet{ReportTint}{black!4}
+\definecolor{ReportCautionColor}{HTML}{884525}
+\definecolor{ReportCompare}{HTML}{B66A32}
+\definecolor{ReportAuxiliary}{HTML}{526E87}
+\definecolor{ReportBaseline}{HTML}{555555}
+\definecolor{ReportGrid}{HTML}{D8D8D8}
+\definecolor{ReportCodeComment}{HTML}{756174}
+\colorlet{ReportCodeNumber}{black!55}
 
 \linespread{1.25}
-\newcommand{\ReportSmall}{\small\normalfont}
-\newcommand{\ReportTable}{\small\renewcommand{\arraystretch}{1.25}}
+\newcommand{\ReportBodyFont}{%
+  \let\CJKrmdefault\report@bodyfamily
+  \let\CJKfamilydefault\report@bodyfamily
+  \CJKfamily{\report@bodyfamily}\CoverLatin}
+\newcommand{\ReportSmall}{\small\ReportBodyFont}
+\newcommand{\ReportTable}{%
+  \ReportBodyFont\fontsize{10.5bp}{13bp}\selectfont
+  \renewcommand{\arraystretch}{1.16}%
+  \setlength{\heavyrulewidth}{.8pt}\setlength{\lightrulewidth}{.4pt}}

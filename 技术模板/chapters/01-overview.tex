@@ -1,19 +1,18 @@
 % !TEX root = ../main.tex
 \chapter{直线起停问题}\label{chap:overview}
 
-设两工位相距 6\,m，机器人从静止起步，到达另一工位时停车。若速度上限为
-\(2\,\mathrm{m/s}\)，加速和制动的加速度大小均为 \(1\,\mathrm{m/s^2}\)，
-机器人加速到上限需要 2\,s，走过 2\,m。停车还要预留 2\,m，余下的 2\,m 可匀速通过。
+机器人从静止起步，到达下一工位时停车。速度上限为 \qty{2}{\metre\per\second}，
+加速和制动的加速度幅值均为 \qty{1}{\metre\per\second\squared}。
+能否达到速度上限，取决于两工位间的距离，见\FigRef{fig:profiles}。
 
-若两工位只相距 2\,m，沿用上述加速过程，机器人到达终点时才刚好加速到
-\(2\,\mathrm{m/s}\)。要在终点停下，必须在行程中点开始减速。此时的峰值速度约为
-\(1.41\,\mathrm{m/s}\)，见图~\ref{fig:profiles}。
+\begin{itemize}
+  \item \FigRef{fig:trapezoid}中，加速和制动各需 \qty{2}{\metre}，中间可匀速行驶 \qty{2}{\metre}。
+  \item \FigRef{fig:triangle}中，必须在中点开始减速，峰值速度约为 \qty{1.41}{\metre\per\second}。
+\end{itemize}
 
 \begin{figure}[htbp]
   \centering
   \input{figures/profiles}
   \caption{相同运动约束下的梯形和三角形速度曲线}\label{fig:profiles}
+  \ReportFigureNote[.9\linewidth]{两图采用相同的坐标刻度。曲线为理论参考值，未计入底盘跟踪误差。}
 \end{figure}
-
-以下用 \(s\) 表示从起点沿路径量取的距离，\(L\) 表示总行程。路径方向固定，
-起终速度均为零。规划器输出的是参考位置和速度，实际运动还取决于底盘控制器的跟踪误差。

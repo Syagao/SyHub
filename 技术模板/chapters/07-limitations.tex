@@ -4,23 +4,16 @@
 \section{参数检查}
 
 当 \(L=0\) 时，峰值速度也为零，直接使用匀速时长公式会出现 \(0/0\)。
-因此先检查输入，再计算分段参数。表~\ref{tab:invalid} 列出各类边界情况的处理约定。
+因此先检查输入，再计算分段参数。\TabRef{tab:invalid}列出各类边界情况的处理约定。
 
-\begin{table}[htbp]
-  \centering
-  \caption{示例接口对异常输入的处理约定}\label{tab:invalid}
-  \ReportTable
-  \begin{tabularx}{\linewidth}{@{}p{.27\linewidth}X@{}}
-    \toprule
-    \textbf{输入条件} & \textbf{处理方式}\\
-    \midrule
+\begin{ReportLongTable}{示例接口对异常输入的处理约定}{tab:invalid}
+  {p{.27\linewidth}p{\dimexpr.73\linewidth-2\tabcolsep\relax}}
+  {\textbf{输入条件} & \textbf{处理方式}}
     距离为零 & 若其他参数有效，直接返回完成状态。\\
     距离为负 & 拒绝该请求。倒车时单独指定方向，行程仍取正值。\\
     速度或加速度上限非正 & 返回参数错误，并指出对应字段。\\
     输入为非有限数 & 在计算前拒绝该请求，记录原始输入及来源。\\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+\end{ReportLongTable}
 
 \section{运动中变更目标}
 

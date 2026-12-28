@@ -1,14 +1,17 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{styles/layout}[2026/12/28 Report layout]
-\RequirePackage[margin=2.5cm,headheight=23pt,headsep=7mm,footskip=12mm]{geometry}
+\RequirePackage[headheight=23pt,headsep=7mm,footskip=12mm]{geometry}
+\geometry{margin=\report@margin}
 \RequirePackage{fancyhdr}
+\RequirePackage[fit]{truncate}
 \RequirePackage[unicode,bookmarksnumbered=true,linktoc=all]{hyperref}
 \RequirePackage{styles/outline}
 % 模板版本与 metadata.tex 中的报告版本独立，变更见 CHANGELOG.md。
 \newcommand{\ReportTemplateVersion}{0.1.0}
 \hypersetup{
   pdfcreator={mylatex Technical Report Template \ReportTemplateVersion},
-  colorlinks=true,linkcolor=primaryblue,urlcolor=primaryblue,
+  colorlinks=true,linkcolor=ReportLink,urlcolor=ReportLink,
+  citecolor=ReportLink,
   pdftitle={\doctitle},pdfauthor={\docauthor},pdfsubject={\docsubtitle}
 }
 
@@ -17,11 +20,15 @@
 \setlength{\emergencystretch}{2em}
 % hyperref 默认沿用 tocdepth，单独设置书签深度以便精简纸面目录。
 \providecommand{\ReportNavigation}{}
+\newif\ifReportTOC
 \ExplSyntaxOn
 \keys_define:nn { report/navigation }
   {
-    toc .legacy_if_set:n = ReportTOC,
-    toc .initial:n = true,
+    toc .choice:,
+    toc / auto .code:n = { \ifReportTechnical \ReportTOCtrue \else \ReportTOCfalse \fi },
+    toc / true .code:n = { \ReportTOCtrue },
+    toc / false .code:n = { \ReportTOCfalse },
+    toc .initial:n = auto,
     toc-depth .choices:nn = { 0,1,2 } { \setcounter{tocdepth}{#1} },
     toc-depth .initial:n = 2,
     list-figures .legacy_if_set:n = ReportFigures,
@@ -30,6 +37,8 @@
     list-tables .initial:n = false,
     list-listings .legacy_if_set:n = ReportListings,
     list-listings .initial:n = false,
+    list-algorithms .legacy_if_set:n = ReportAlgorithms,
+    list-algorithms .initial:n = false,
     list-symbols .legacy_if_set:n = ReportSymbols,
     list-symbols .initial:n = false,
     list-acronyms .legacy_if_set:n = ReportAcronyms,
@@ -43,6 +52,7 @@
     header-links .initial:n = true
   }
 \keys_set:nV { report/navigation } \ReportNavigation
+\keys_set:nV { report/navigation } \report@navoptions
 \ExplSyntaxOff
 \setcounter{secnumdepth}{3}
 \raggedbottom
@@ -59,43 +69,60 @@
   \else #2\fi}
 \renewcommand{\chaptermark}[1]{%
   \report@recordchapter
-  \markboth{}{\report@headlink{\@currentHref}{\CTEXthechapter\quad #1}}}
+  \markboth{}{\report@headlink{\@currentHref}{%
+    \protect\truncate[...]{.51\headwidth}{\CTEXthechapter\quad #1}}}}
 \renewcommand{\sectionmark}[1]{}
-\fancyhead[L]{\small
-  \ifReportTOC\report@headlink{contents.0}{\docshorttitle}\else\docshorttitle\fi}
-\fancyhead[R]{\small\nouppercase{\rightmark}}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{.4pt}
+\newcommand{\report@headfont}{\CoverLatin\fontsize{10.5bp}{13bp}\selectfont}
+\newcommand{\report@headleft}{\report@headfont\CoverFang\color{ContentsPageColor}%
+  \ifReportTOC\report@headlink{contents.0}{\truncate[...]{.46\headwidth}{\docshorttitle}}%
+  \else\truncate[...]{.46\headwidth}{\docshorttitle}\fi}
+\newcommand{\report@headright}{\report@headfont\CoverKai\color{ReportAccent}\rightmark}
+\newcommand{\report@footnumber}{%
+  \ifreport@printnumber
+    \ContentsPageFont\fontsize{10.5bp}{13bp}\selectfont
+    \color{ContentsPageColor}\thepage
+  \fi}
+\fancyhead[L]{\report@headleft}
+\fancyhead[R]{\nouppercase{\report@headright}}
+\fancyfoot[C]{\report@footnumber}
+\renewcommand{\headrulewidth}{.35pt}
+\let\report@headrule\headrule
+\renewcommand{\headrule}{{\color{ReportHeadRule}\report@headrule}}
 \renewcommand{\footrulewidth}{0pt}
 
-% 若页尾容不下章名和首段，就让下一章从新页开始。
-\newcommand{\reportchapterbreak}{%
-  \par
-  \ifdim\dimexpr\pagegoal-\pagetotal\relax<9\baselineskip
-    \newpage
-  \else
-    \addpenalty{-300}\addvspace{1.1\baselineskip}%
-  \fi}
-% 需要每章从新页开始时，将 break 改为 \clearpage。
+% 多行标题沿用 CTeX 的编号悬挂缩进，标题内部不分页。
+\newcommand{\report@heading}{\raggedright\interlinepenalty\@M\CoverLatin\CoverKai}
+% CTeX 会略去连续标题的段前距，这里只收紧前一个标题留下的段后距。
+\newcommand{\report@adjacentheading}[1]{%
+  \ifvmode\if@nobreak\ifdim\lastskip>#1\relax
+    \vskip-\lastskip\vskip#1\relax
+  \fi\fi\fi}
+\AddToHook{cmd/section/before}{\report@adjacentheading{5pt}}
+\AddToHook{cmd/subsection/before}{\report@adjacentheading{2pt}}
+\AddToHook{cmd/subsubsection/before}{\report@adjacentheading{1pt}}
 \ctexset{
   appendix={name={附录\space,},number=\Alph{chapter}},
   chapter={
-    break=\reportchapterbreak,
+    break=\report@formalbreak, hang=true,
     pagestyle=fancy, name={第,章}, number=\arabic{chapter},
-    format=\raggedright\Large\bfseries\color{primaryblue},
-    aftername=\quad, aftertitle={\par\nobreak\vskip 4pt\hrule height .5pt},
-    beforeskip=0pt, afterskip=10pt, afterindent=true
+    format={\report@heading\fontsize{18bp}{23bp}\selectfont\color{ReportPrimary}
+      \xeCJKsetup{CJKglue={\hskip\report@tracking\relax}}},
+    aftername=\hspace{.85em}, aftertitle=\par,
+    beforeskip=0pt, afterskip=9pt, afterindent=true
   },
   section={
-    format=\raggedright\large\bfseries\color{secondaryblue},
-    aftername=\quad, beforeskip=14pt, afterskip=4pt, afterindent=true
+    break=\reportsectionbreak, hang=true,
+    format={\report@heading\fontsize{15bp}{19bp}\selectfont\color{ReportAccent}},
+    aftername=\hspace{.8em}, beforeskip=13pt, afterskip=4pt, afterindent=true
   },
   subsection={
-    format=\raggedright\normalsize\bfseries,
-    aftername=\quad, beforeskip=9pt, afterskip=2pt, afterindent=true
+    break=\reportsectionbreak, hang=true,
+    format={\report@heading\fontsize{13bp}{17bp}\selectfont\color{ReportSubsection}},
+    aftername=\hspace{.8em}, beforeskip=9pt, afterskip=2pt, afterindent=true
   },
   subsubsection={
-    format=\raggedright\normalsize\bfseries,
+    break=\reportsectionbreak, hang=true,
+    format={\report@heading\normalsize},
     aftername=\quad, beforeskip=8pt, afterskip=2pt, afterindent=true
   }
 }
@@ -105,16 +132,4 @@
 \renewcommand{\theequation}{\thechapter-\arabic{equation}}
 \renewcommand{\thefigure}{\thechapter-\arabic{figure}}
 \renewcommand{\thetable}{\thechapter-\arabic{table}}
-\renewcommand{\lstlistingname}{代码}
-\renewcommand{\lstlistlistingname}{代码清单目录}
-\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
-        showstringspaces=false,breaklines=true,captionpos=t,numberbychapter=true}
-% listings 在文档开始时创建计数器，此后统一为与图表相同的章内编号。
-\AtBeginDocument{\renewcommand{\thelstlisting}{\thechapter-\arabic{lstlisting}}}
-\renewcommand{\@makecaption}[2]{%
-  \vskip\abovecaptionskip
-  {\small\centering #1\quad #2\par}%
-  \vskip\belowcaptionskip}
-\setlength{\intextsep}{12pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{6pt}
-\setlength{\belowcaptionskip}{4pt}
+\setlength{\intextsep}{9pt plus 1pt minus 1pt}

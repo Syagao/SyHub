@@ -1,0 +1,202 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/modes}[2026/12/28 Technical, report and note modes]
+\providecommand{\ReportMode}{technical}
+\newif\ifReportTechnical
+\newif\ifReportNoteMode
+\ExplSyntaxOn
+\str_case:VnF \ReportMode
+  {
+    {technical}{\ReportTechnicaltrue}
+    {report}{}
+    {note}{\ReportNoteModetrue}
+  }
+  { \PackageError{styles/modes}{Unknown~ReportMode:~\ReportMode}
+      {Choose~technical,~report~or~note.} }
+
+% 空值和只含空格的可选字段统一按空值处理，兼容封面的 \ifx 检查。
+\clist_map_inline:nn
+  {doccovertitle,docshorttitle,docsubtitle,docnumber,doctype,projectname,
+   docauthor,docversion,docstatus,docdate,docabstract,docconclusion}
+  {
+    \cs_if_exist:cF {#1} {\cs_set_eq:cN {#1} \empty}
+    \exp_args:Nv \tl_if_blank:nT {#1} {\cs_set_eq:cN {#1} \empty}
+  }
+\providecommand{\ReportModeOptions}{}
+\providecommand{\ReportOverrides}{}
+\newif\ifReportStandaloneCover
+\newif\ifreport@printnumber
+\newif\ifreport@autonumber
+\newdimen\report@titlesize
+\newdimen\report@margin
+% 只解析所选模式。目录和分页选项交给原有的键处理器。
+\tl_new:N \report@navoptions
+\tl_new:N \report@bodyoptions
+\keys_define:nn { report/mode }
+  {
+    cover .legacy_if_set:n = ReportStandaloneCover,
+    abstract .legacy_if_set:n = report@abstract,
+    conclusion .legacy_if_set:n = report@conclusion,
+    title-size .dim_set:N = \report@titlesize,
+    margin .dim_set:N = \report@margin,
+    header .choice:,
+    header / full .code:n = { \cs_set_eq:NN \report@pages \prg_do_nothing: },
+    header / short .code:n = { \def\report@pages{\report@shortpages} },
+    header / none .code:n = { \def\report@pages{\report@noheader} },
+    page-number .choice:,
+    page-number / auto .code:n = { \report@autonumbertrue \report@printnumbertrue },
+    page-number / show .code:n = { \report@autonumberfalse \report@printnumbertrue },
+    page-number / hide .code:n = { \report@autonumberfalse \report@printnumberfalse },
+    toc .code:n = { \tl_set:Nn \report@navoptions {toc=#1} },
+    chapter-mode .code:n = { \tl_set:Nn \report@bodyoptions {chapter-mode=#1} }
+  }
+\keys_define:nn { report/profiles }
+  {
+    technical .code:n = { \ifReportTechnical \keys_set:nn { report/mode } {#1} \fi },
+    report .code:n = { \str_if_eq:VnT \ReportMode {report} { \keys_set:nn { report/mode } {#1} } },
+    note .code:n = { \ifReportNoteMode \keys_set:nn { report/mode } {#1} \fi }
+  }
+\keys_set:nn { report/mode } { margin=25mm, page-number=auto, abstract=true, conclusion=true }
+\keys_set:nn { report/profiles }
+  {
+    technical = { cover=true,  header=full,  title-size=27.5bp },
+    report    = { cover=false, header=short, title-size=22bp },
+    note      = { cover=false, header=none,  title-size=18bp }
+  }
+\keys_set:nV { report/profiles } \ReportModeOptions
+\keys_set:nV { report/mode } \ReportOverrides
+\ExplSyntaxOff
+
+% 上一遍 PDF 的物理总页数包含独立封面和目录，正文页号重置不影响判断。
+\AddToHook{begindocument/end}{%
+  \ifreport@autonumber
+    \ifnum\PreviousTotalPages=1\relax\report@printnumberfalse\fi
+  \fi}
+
+% 首章跟随首页题名或导读。每章另起一页的设置从第二章生效。
+\newcommand{\report@formalbreak}{%
+  \ifnum\value{chapter}=0\relax
+    \report@continuous
+  \else
+    \reportchapterbreak
+  \fi}
+\newcommand{\report@compactbreak}{%
+  \ifnum\value{chapter}=0\relax
+    \Needspace{5\baselineskip}%
+    \par\nobreak\addvspace{.52\baselineskip}%
+  \else
+    \reportchapterbreak
+  \fi}
+\newcommand{\report@compactheadings}{%
+  \setlength{\intextsep}{6pt plus 1pt minus 1pt}%
+  \renewcommand{\report@chaptergap}{.50\baselineskip}%
+  \ctexset{
+    chapter={
+      name={,},break=\report@compactbreak,
+      format={\report@heading
+        \ifReportNoteMode\fontsize{15bp}{19bp}\else\fontsize{16bp}{21bp}\fi
+        \selectfont\color{ReportPrimary}
+        \rightskip=0pt plus .56\linewidth
+        \parfillskip=0pt plus .5\linewidth},
+      aftername=\hspace{.65em},afterskip=4pt},
+    section={
+      format={\report@heading
+        \ifReportNoteMode\fontsize{13bp}{17bp}\else\fontsize{14bp}{18bp}\fi
+        \selectfont\color{ReportAccent}},
+      beforeskip=10pt,afterskip=3pt},
+    subsection={
+      format={\report@heading\fontsize{12bp}{16bp}\selectfont\color{ReportSubsection}},
+      beforeskip=7pt,afterskip=2pt}
+  }}
+
+% 同一页可能还有下一章，故在出页时判断是否为首页，不依赖 thispagestyle。
+\newcommand{\report@noheader}{%
+  \renewcommand{\report@headleft}{}%
+  \renewcommand{\report@headright}{}%
+  \renewcommand{\headrulewidth}{0pt}}
+\newcommand{\report@shortpages}{%
+  \renewcommand{\report@headright}{}%
+  \ifx\docshorttitle\empty
+    \report@noheader
+  \else
+    \renewcommand{\report@headleft}{%
+      \ifnum\value{page}>1\relax
+        \report@headfont\CoverFang\color{ContentsPageColor}%
+        \ifReportTOC
+          \report@headlink{contents.0}{\truncate{.97\headwidth}{\docshorttitle}}%
+        \else
+          \report@headlink{report.start}{\truncate{.97\headwidth}{\docshorttitle}}%
+        \fi
+      \fi}%
+    \renewcommand{\headrulewidth}{\ifnum\value{page}>1 .35pt\else 0pt\fi}%
+  \fi}
+
+\newcommand{\report@byline}{%
+  \ifx\docauthor\empty
+    \ifx\docdate\empty\else
+      \vskip 5pt\ifReportNoteMode\raggedleft\fi\docdate\par
+    \fi
+  \else
+    \vskip 5pt\CoverNames{\docauthor}%
+    \ifx\docdate\empty\else
+      \ifReportNoteMode\hfill\else\enspace\textperiodcentered\enspace\fi
+      \mbox{\docdate}%
+    \fi\par
+  \fi}
+\newcommand{\report@compacttitle}{%
+  \par\noindent\begin{minipage}{\linewidth}
+    \hypertarget{report.start}{}%
+    \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+    \CoverLatin\linespread{1.04}\selectfont
+    \ifReportNoteMode\raggedright\else\centering\fi
+    {\CoverKai\color{ReportPrimary}\report@fittitle}%
+    \CoverFang\color{ReportMuted}%
+    \ifReportNoteMode\else
+      \ifx\docsubtitle\empty\else
+        \vskip 6pt{\fontsize{14bp}{19bp}\selectfont\docsubtitle\par}%
+      \fi
+    \fi
+    \fontsize{10.5bp}{14bp}\selectfont
+    \report@byline
+    \vskip 8pt{\color{ReportHeadRule}\hrule height .5pt}%
+  \end{minipage}\par}
+
+% 按实际行数撑开题名区域。多行时均分行末余量，避免末行只剩一两个字。
+\newcommand{\report@fittitle}{%
+  \fontsize{\the\report@titlesize}{\the\dimexpr\report@titlesize+7bp\relax}\selectfont
+  \sbox{\cover@measure}{\doctitle}%
+  \ifdim\wd\cover@measure>\linewidth
+    \report@titlesize=.9\report@titlesize
+    \fontsize{\the\report@titlesize}{\the\dimexpr\report@titlesize+6bp\relax}\selectfont
+    \sbox{\cover@measure}{\doctitle}%
+    \ifdim\wd\cover@measure>\linewidth
+      \ifReportNoteMode
+        \rightskip=0pt plus .5\linewidth
+      \else
+        \rightskip=0pt plus .25\linewidth
+        \leftskip=\rightskip
+      \fi
+      \parfillskip=0pt \tolerance=9999
+    \fi
+  \fi
+  \doctitle\par}
+
+% 导读单独成段，长内容可跨页，不挤占题名盒子的高度。
+\newcommand{\report@intro}[2]{%
+  \ifx#2\empty\else
+    \par\addvspace{.4\baselineskip}%
+    \begingroup
+      \noindent\hangindent=5\ccwd
+      \makebox[4\ccwd][s]{\CoverKai\color{ReportAccent}#1}\hspace{\ccwd}%
+      \ignorespaces#2\par
+    \endgroup
+  \fi}
+\newcommand{\ReportStart}{%
+  \report@pages
+  \ifReportTechnical\else\report@compactheadings\fi
+  \ifReportStandaloneCover
+    \hypertarget{report.start}{}%
+  \else
+    \report@compacttitle
+  \fi
+  \ifreport@abstract\report@intro{摘\hfill 要}{\docabstract}\fi
+  \ifreport@conclusion\report@intro{主要结论}{\docconclusion}\fi}

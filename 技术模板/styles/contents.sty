@@ -87,13 +87,40 @@
     }%
   \endgroup}
 
+\newcommand{\ReportListOfAlgorithms}{\chapter*{算法目录}\@starttoc{loa}}
+
+% 符号和正文使用相同的数学写法匹配。仅给实际登记的符号建立双向链接。
+\newcounter{reportSymbol}
+\newcommand{\report@symbolrow}[2]{%
+  \leavevmode\hypertarget{symbol.#1}{}%
+  \ifcsname r@symbol-use:#1\endcsname
+    \hyperref[symbol-use:#1]{\(#2\)}%
+  \else \(#2\)\fi}
+\newcommand{\report@symboluse}[2]{%
+  \ifmeasuring@\ensuremath{#2}\else
+    \ifcsname report@used@#1\endcsname\else
+      \global\@namedef{report@used@#1}{}%
+      \begingroup\phantomsection\label{symbol-use:#1}\endgroup
+    \fi
+    \hyperlink{symbol.#1}{\ensuremath{#2}}%
+  \fi}
+\NewDocumentCommand{\ReportSym}{m}{%
+  \ifcsname report@symbol@\detokenize{#1}\endcsname
+    \report@symboluse{\csname report@symbol@\detokenize{#1}\endcsname}{#1}%
+  \else\ensuremath{#1}\fi}
+
 % 先收集条目再排版。空文件不生成页面，跨页时重复表头。
 \ExplSyntaxOn
 \tl_new:N \l__report_rows_tl
 \NewDocumentCommand \ReportSymbol { m m m m }
   {
-    \tl_put_right:Nn \l__report_rows_tl
-      { \(#1\) & #2 & #3 & \texttt{\detokenize{#4}} \tabularnewline }
+    \stepcounter{reportSymbol}
+    \cs_gset:cpx { report@symbol@ \tl_to_str:n {#1} } { \arabic{reportSymbol} }
+    \tl_put_right:Nx \l__report_rows_tl
+      {
+        \exp_not:N \report@symbolrow { \arabic{reportSymbol} }
+        \exp_not:n { {#1} & #2 & #3 & \texttt{\detokenize{#4}} \tabularnewline }
+      }
   }
 \NewDocumentCommand \ReportAcronym { m m m }
   {
@@ -156,4 +183,5 @@
   \let\l@subsection\report@tocsubsection
   \let\l@figure\report@captionline
   \let\l@table\report@captionline
-  \let\l@lstlisting\report@captionline}
+  \let\l@lstlisting\report@captionline
+  \let\l@algorithm\report@captionline}

@@ -1,0 +1,183 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/technical}[2026/12/28 Figures, tables, code and algorithms]
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+\RequirePackage{newfloat}
+\RequirePackage{algpseudocode}
+
+% 让 AMS 数学扩展字形可缩放到题注、表格使用的 10.5 bp。
+\DeclareFontShape{OMX}{cmex}{m}{n}{<-8>cmex7<8-9>cmex8<9-10>cmex9<10->cmex10}{}
+
+% 短题注居中，多行题注从题名处悬挂对齐。子图只在正文编号。
+\DeclareCaptionFont{report}{\CoverLatin\CoverKai\fontsize{10.5bp}{13bp}\selectfont
+  \color{ReportBaseline}}
+\captionsetup{font=report,format=hang,labelsep=quad,justification=raggedright,
+  singlelinecheck=true,skip=5pt}
+\captionsetup*[figure]{position=bottom}
+\captionsetup*[table]{position=top}
+\captionsetup*[subfigure]{font=report,format=plain,labelformat=simple,
+  labelsep=space,skip=3pt,hypcap=true,list=false}
+\renewcommand{\thesubfigure}{(\alph{subfigure})}
+
+% 统一附注排版，宽度相对当前版心。短表自动继承表宽，长表只在末页排印。
+\newlength{\report@notewidth}
+\newcommand{\report@note}[3]{%
+  \par\nobreak\nointerlineskip\vskip 3pt
+  \noindent\makebox[\linewidth][c]{%
+    \parbox[t]{#1}{\ReportBodyFont\linespread{1.09}\fontsize{9.5bp}{12bp}\selectfont
+      \color{ReportBaseline}\raggedright
+      \settowidth{\report@notewidth}{\CoverKai #2\enspace}%
+      \hangindent=\report@notewidth\hangafter=1
+      \makebox[\report@notewidth][l]{\CoverKai #2}#3\par}}%
+  \par}
+\NewDocumentCommand{\ReportFigureNote}{O{\linewidth} m}{\report@note{#1}{注}{#2}}
+\NewDocumentCommand{\ReportTableNote}{O{\linewidth} m}{\report@note{#1}{注}{#2}}
+\NewDocumentCommand{\ReportSource}{O{\linewidth} m}{\report@note{#1}{数据来源}{#2}}
+
+% longtable 的表头已经排过，可汇总各列实宽，使末页附注与居中的窄表对齐。
+\newcommand{\report@longnotes}[1]{%
+  \vbox{\hsize=\linewidth\@parboxrestore
+    \dimen@=\z@
+    \ifdefined\LT@save@row
+      \def\LT@entry##1##2{\advance\dimen@ by ##2\relax}%
+      \LT@save@row
+    \fi
+    \ifdim\dimen@<1pt \dimen@=\linewidth\fi
+    \edef\report@tablewidth{\the\dimen@}%
+    \hbox to\linewidth{\hss\vbox{\hsize=\report@tablewidth\@parboxrestore #1}\hss}}}
+
+% F{整数位}{小数位} 只控制显示，保留源数据。负数列把符号预留在第一项中。
+\newcolumntype{F}[2]{S[table-format=#1.#2,round-mode=places,
+  round-precision=#2,round-pad=true]}
+
+% 图线同时以线型区分，保留黑白打印可读性。
+\tikzset{
+  report plot/.style={font=\ReportBodyFont\fontsize{10.5bp}{13bp}\selectfont,
+    every node/.append style={inner sep=2.5pt}},
+  report axis/.style={ReportBaseline,line width=.55pt},
+  report marker/.style={fill=ReportPrimary,draw=white,line width=.45pt},
+  report label/.style={text=ReportBaseline,fill=white,inner sep=2pt},
+  report main/.style={ReportPrimary,line width=1.1pt},
+  report compare/.style={ReportCompare,line width=1.1pt,dashed},
+  report auxiliary/.style={ReportAuxiliary,line width=.95pt,dash dot},
+  report baseline/.style={ReportBaseline,line width=.75pt,densely dotted},
+  report grid/.style={ReportGrid,line width=.4pt}
+}
+
+% 表头只写一次，列之间用 &，末尾不写换行符。数据行照常用 \\ 结束。
+\NewDocumentEnvironment{ReportTabular}{O{\linewidth} m m m m o}{%
+  \begin{table}[htbp]
+    \centering\caption{#2}\label{#3}%
+    \begin{minipage}{#1}\ReportTable
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#4@{}}
+      \toprule #5\\ \midrule
+}{%
+      \bottomrule
+    \end{tabular*}
+    \IfValueT{#6}{#6}%
+    \end{minipage}
+  \end{table}}
+
+% 长表不进入浮动体，续页沿用表号，空短题名避免续表重复写入表目录。
+\NewDocumentEnvironment{ReportLongTable}{m m m m o}{%
+  \ReportTable
+  \setlength{\LTpre}{7pt}\setlength{\LTpost}{7pt}%
+  \setlength{\LTcapwidth}{\linewidth}%
+  \begin{longtable}{@{}#3@{}}
+    \caption{#1}\label{#2}\\
+    \toprule #4\\ \midrule
+    \endfirsthead
+    \caption[]{#1（续）}\\
+    \toprule #4\\ \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \bottomrule
+    \noalign{\IfValueT{#5}{\report@longnotes{#5}}}
+    \endlastfoot
+}{\end{longtable}}
+
+% 内嵌代码和外部文件共用同一套 listings 样式及代码清单目录。
+\IfFontExistsTF{Consolas}{\newfontfamily\ReportMono{Consolas}}
+  {\newcommand{\ReportMono}{\ttfamily}}
+\renewcommand{\lstlistingname}{代码}
+\renewcommand{\lstlistlistingname}{代码清单目录}
+\captionsetup*[lstlisting]{position=top}
+\lstdefinestyle{report}{
+  basicstyle=\linespread{1.08}\ReportMono\CoverFang\fontsize{10bp}{13bp}\selectfont,
+  keywordstyle=\color{ReportAccent}\bfseries,
+  stringstyle=\color{ReportCautionColor},
+  commentstyle=\color{ReportCodeComment},
+  numbers=left,numbersep=9pt,numberstyle=\ReportMono\fontsize{8bp}{10bp}\selectfont\color{ReportCodeNumber},
+  backgroundcolor=\color{ReportTint},xleftmargin=2.6em,xrightmargin=.5em,
+  frameshape={nnn}{y}{}{nnn},rulecolor=\color{ReportHeadRule},framesep=0pt,
+  framexleftmargin=5pt,
+  framextopmargin=4.5pt,framexbottommargin=4.5pt,
+  columns=fullflexible,keepspaces=true,tabsize=4,showstringspaces=false,
+  breaklines=true,breakindent=1.5em,captionpos=t,numberbychapter=true,
+  aboveskip=8pt,belowskip=8pt,belowcaptionskip=5pt
+}
+\lstset{style=report}
+% listings 把下边距作为独立行输出，将它与最后一行源码留在同页。
+\lst@AddToHookAtTop{DeInit}{\lst@ifdisplaystyle\nobreak\fi}
+% 题注和开头几行一起排，仍允许长代码跨页。
+\newcommand{\report@codespace}{\ifinner\else\par\Needspace{6\baselineskip}\fi}
+\AddToHook{env/lstlisting/before}{\report@codespace}
+\AtBeginDocument{\renewcommand{\thelstlisting}{\thechapter-\arabic{lstlisting}}}
+\NewDocumentCommand{\ReportCode}{O{} m m m}{%
+  \report@codespace
+  \lstinputlisting[caption={#3},label={#4},#1]{#2}}
+\NewDocumentCommand{\CodeRef}{m}{\mbox{\hyperref[#1]{代码~\ref*{#1}}}}
+% 使用 listings 已建立的每行锚点，不修改外部源码。换行续排不另计行。
+\lst@AddToHook{EveryPar}{%
+  \ifx\lst@label\@empty\else
+    \label{code-line:\lst@label:\arabic{lstnumber}}%
+  \fi}
+\NewDocumentCommand{\CodeLineRef}{m m}{%
+  \hyperref[code-line:#1:#2]{\mbox{代码~\ref*{#1} 第~#2~行}}}
+
+% 算法独立计数，保留 algorithmicx 的分支、循环和行号接口。
+\DeclareFloatingEnvironment[fileext=loa,within=chapter,name=算法,placement=htbp]{algorithm}
+\renewcommand{\thealgorithm}{\thechapter-\arabic{algorithm}}
+\captionsetup*[algorithm]{position=top}
+\algrenewcommand\algorithmicrequire{\CoverKai\color{ReportAccent}输入}
+\algrenewcommand\algorithmicensure{\CoverKai\color{ReportAccent}输出}
+\algrenewcommand\algorithmicif{\textbf{若}}
+\algrenewcommand\algorithmicthen{\textbf{则}}
+\algrenewcommand\algorithmicelse{\textbf{否则}}
+\algrenewcommand\algorithmicend{\textbf{结束}}
+\algrenewcommand\algorithmicreturn{\textbf{返回}}
+\algrenewcommand\algorithmicfor{\textbf{对于}}
+\algrenewcommand\algorithmicforall{\textbf{对每个}}
+\algrenewcommand\algorithmicwhile{\textbf{当}}
+\algrenewcommand\algorithmicdo{\textbf{执行}}
+\algrenewtext{EndIf}{\textbf{结束判断}}
+\algrenewtext{EndWhile}{\textbf{结束循环}}
+\algrenewtext{EndFor}{\textbf{结束循环}}
+\algrenewtext{ElsIf}[1]{\textbf{否则若} #1 \algorithmicthen}
+\algrenewcommand\algorithmicindent{1.7em}
+\algrenewcommand\alglinenumber[1]{\fontsize{9bp}{11bp}\selectfont\color{ReportBaseline}#1}
+\algrenewcommand\algorithmiccomment[1]{\hfill{\color{ReportCodeComment}\CoverFang // #1}}
+% 输入输出用带标签的列表项。只在首个编号步骤前插入一次间距。
+\newcommand{\report@algorithmstep}{%
+  \let\item\report@algorithmitem
+  \if@newlist\else\par\addvspace{5pt}\fi
+  \item}
+\NewDocumentEnvironment{ReportAlgorithm}{m m}{%
+  \begin{algorithm}
+    \caption{#1}\label{#2}
+    \ReportBodyFont\fontsize{10.5bp}{13bp}\selectfont
+    \hrule height .75pt\vspace{4pt}
+    \begin{algorithmic}[1]
+      \let\report@algorithmitem\item
+      \def\item{\@ifnextchar[{\report@algorithmitem}{\report@algorithmstep}}%
+}{%
+    \end{algorithmic}
+    \vspace{4pt}\hrule height .45pt
+  \end{algorithm}}
+\NewDocumentCommand{\AlgRef}{m}{\mbox{\hyperref[#1]{算法~\ref*{#1}}}}
+\NewDocumentCommand{\AlgStepLabel}{m}{%
+  \begingroup\phantomsection
+  \edef\@currentlabel{\arabic{ALG@line}}\label{#1}\endgroup}
+\NewDocumentCommand{\AlgStepRef}{m m}{%
+  \hyperref[#2]{\mbox{算法~\ref*{#1} 第~\ref*{#2}~步}}}

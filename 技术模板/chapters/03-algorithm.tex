@@ -1,23 +1,34 @@
 % !TEX root = ../main.tex
 \chapter{速度曲线的计算}\label{chap:algorithm}
 
-设行程 \(L>0\)、速度上限 \(v_{\max}>0\)、加速度幅值 \(a>0\)。从起步时刻计时，先求出峰值速度
-\(v_p\)，再确定加速时长 \(t_a\)、匀速时长 \(t_c\) 与总时长 \(T\)。
+设行程 \(\ReportSym{L}>0\)，速度上限 \(\ReportSym{v_{\max}}\) 和加速度幅值
+\(\ReportSym{a}\) 均为正。以起步时刻为时间原点。
 
 \section{临界距离与峰值速度}
 
-从静止以恒定加速度 \(a\) 达到 \(v_{\max}\)，需要走过 \(v_{\max}^2/(2a)\)。
-减速至静止还需要同样的距离。因此，能够达到速度上限的最短行程为
+\begin{ReportDefinition}
+临界行程是机器人从静止加速到速度上限，再减速至静止所需的最短距离。
+\end{ReportDefinition}
+% 让公式和紧随其后的局部符号说明留在同一页。
+\begin{samepage}
+加速和制动各占一半行程，两段距离相加得
 \begin{equation}
     L_* = \frac{v_{\max}^2}{a}.
     \label{eq:threshold}
 \end{equation}
-当 \(L<L_*\) 时，令两段斜坡覆盖全部行程，得到 \(v_p=\sqrt{aL}\)。
-把两种情况合并，可得
+\begin{ReportVariables}
+  \ReportVar{L_*}{临界行程}{\metre}
+  \ReportVar{v_{\max}}{速度上限}{\metre\per\second}
+  \ReportVar{a}{加速度幅值}{\metre\per\second\squared}
+\end{ReportVariables}
+\end{samepage}
+当 \(L<\ReportSym{L_*}\) 时，峰值速度 \(\ReportSym{v_p}=\sqrt{aL}\)。合并两种工况，可得峰值速度、
+加速时长 \(\ReportSym{t_a}\)、匀速时长 \(\ReportSym{t_c}\) 和总时长 \(\ReportSym{T}\)。
 \begin{equation}
-    v_p=\min\!\left(v_{\max},\sqrt{aL}\right),\qquad
-    t_a=\frac{v_p}{a},\qquad
-    t_c=\frac{L-v_p^2/a}{v_p},\qquad T=2t_a+t_c .
+    \begin{aligned}
+      v_p &= \min\!\left(v_{\max},\sqrt{aL}\right), & t_a &= \frac{v_p}{a},\\
+      t_c &= \frac{L-v_p^2/a}{v_p}, & T &= 2t_a+t_c .
+    \end{aligned}
     \label{eq:timing}
 \end{equation}
 
@@ -35,7 +46,7 @@
 \end{equation}
 
 \subsection{位置与终点条件}
-对式~\eqref{eq:speed} 分段积分，加速段的位置为 \(at^2/2\)，匀速段的位置为
+对\EqRef{eq:speed}分段积分，加速段的位置为 \(at^2/2\)，匀速段的位置为
 \(v_p(t-t_a/2)\)。减速段用终点距离减去剩余位移，得到
 \begin{equation}
    s(t)=L-\tfrac{1}{2}a(T-t)^2,\qquad T-t_a\le t\le T .
