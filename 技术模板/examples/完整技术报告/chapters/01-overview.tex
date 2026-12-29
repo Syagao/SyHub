@@ -1,0 +1,18 @@
+% !TEX root = ../main.tex
+\chapter{直线起停问题}\label{chap:overview}
+
+机器人从静止起步，到达下一工位时停车。速度上限为 \qty{2}{\metre\per\second}，
+加速和制动的加速度幅值均为 \qty{1}{\metre\per\second\squared}。
+能否达到速度上限，取决于两工位间的距离，见\FigRef{fig:profiles}。
+
+\begin{itemize}
+  \item \FigRef{fig:trapezoid}中，加速和制动各需 \qty{2}{\metre}，中间可匀速行驶 \qty{2}{\metre}。
+  \item \FigRef{fig:triangle}中，必须在中点开始减速，峰值速度约为 \qty{1.41}{\metre\per\second}。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/profiles}
+  \caption{相同运动约束下的梯形和三角形速度曲线}\label{fig:profiles}
+  \ReportFigureNote[.9\linewidth]{两图采用相同的坐标刻度。曲线为理论参考值，未计入底盘跟踪误差。}
+\end{figure}

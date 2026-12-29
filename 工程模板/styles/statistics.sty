@@ -1,0 +1,155 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/statistics}[2026/12/29 Paired CSV measurements]
+% 输入是带表头的简单逗号分隔数据。按列名取同一行的两个数，绝不分别丢样本。
+\newcommand{\case@number}[2]{\pgfmathprintnumber[fixed,fixed zerofill,precision=#1,1000 sep={\,}]{#2}}
+\ExplSyntaxOn
+\ior_new:N \l__casestats_file_ior
+\seq_new:N \l__casestats_fields_seq
+\seq_new:N \l__casestats_base_seq
+\seq_new:N \l__casestats_test_seq
+\int_new:N \l__casestats_width_int
+\int_new:N \l__casestats_row_int
+\int_new:N \l__casestats_base_int
+\int_new:N \l__casestats_test_int
+\fp_new:N \l__casestats_sum_fp
+\fp_new:N \l__casestats_square_fp
+\prop_new:N \l__casestats_base_prop
+\prop_new:N \l__casestats_test_prop
+\cs_new_protected:Npn \__casestats_fail:n #1
+  {\PackageError{styles/statistics}{CSV~line~\int_use:N\l__casestats_row_int :~#1}
+    {Use~a~header~and~finite~decimal~numbers.~No~quoted~fields.}}
+\cs_new_protected:Npn \__casestats_column:nN #1#2
+  {
+    \int_zero:N #2
+    \seq_map_indexed_inline:Nn \l__casestats_fields_seq
+      {
+        \str_if_eq:eeT {\tl_trim_spaces:n {##2}} {#1}
+          {
+            \int_compare:nNnT {#2}>{0} {\__casestats_fail:n {Duplicate~column~#1}}
+            \int_set:Nn #2 {##1}
+          }
+      }
+    \int_compare:nNnT {#2}={0} {\__casestats_fail:n {Missing~column~#1}}
+  }
+\cs_new_protected:Npn \__casestats_sample:NN #1#2
+  {
+    \tl_set:Ne \l_tmpa_tl {\seq_item:Nn \l__casestats_fields_seq {#1}}
+    \tl_trim_spaces:N \l_tmpa_tl
+    \exp_args:NnV \regex_match:nnTF
+      {\A [+\-]? (?: \d+ (?: \. \d* )? | \. \d+ ) (?: [eE][+\-]?\d+ )? \Z}
+      \l_tmpa_tl
+      {\seq_put_right:NV #2 \l_tmpa_tl}
+      {\__casestats_fail:n {Invalid~number~in~column~\int_use:N #1}}
+  }
+\cs_new_protected:Npn \__casestats_load:nnn #1#2#3
+  {
+    \seq_clear:N \l__casestats_base_seq
+    \seq_clear:N \l__casestats_test_seq
+    \int_zero:N \l__casestats_row_int
+    \ior_open:Nn \l__casestats_file_ior {#1}
+    \ior_str_map_inline:Nn \l__casestats_file_ior
+      {
+        \int_incr:N \l__casestats_row_int
+        \tl_if_blank:nF {##1}
+          {
+            \seq_set_split:Nnn \l__casestats_fields_seq {,}{##1}
+            \int_compare:nNnTF {\l__casestats_row_int}={1}
+              {
+                \int_set:Nn \l__casestats_width_int {\seq_count:N \l__casestats_fields_seq}
+                \__casestats_column:nN {#2}\l__casestats_base_int
+                \tl_if_blank:nF {#3}
+                  {\__casestats_column:nN {#3}\l__casestats_test_int}
+              }
+              {
+                \int_compare:nNnF {\seq_count:N \l__casestats_fields_seq}={\l__casestats_width_int}
+                  {\__casestats_fail:n {Unexpected~field~count}}
+                \__casestats_sample:NN \l__casestats_base_int \l__casestats_base_seq
+                \tl_if_blank:nF {#3}
+                  {\__casestats_sample:NN \l__casestats_test_int \l__casestats_test_seq}
+              }
+          }
+      }
+    \ior_close:N \l__casestats_file_ior
+    \seq_if_empty:NT \l__casestats_base_seq {\__casestats_fail:n {No~data}}
+  }
+\cs_new_protected:Npn \__casestats_stats:NN #1#2
+  {
+    \fp_zero:N \l__casestats_sum_fp
+    \fp_zero:N \l__casestats_square_fp
+    \seq_map_inline:Nn #1
+      {
+        \fp_add:Nn \l__casestats_sum_fp {##1}
+        \fp_add:Nn \l__casestats_square_fp {(##1)^2}
+      }
+    \seq_sort:Nn #1
+      {\fp_compare:nNnTF {##1}>{##2}{\sort_return_swapped:}{\sort_return_same:}}
+    \int_set:Nn \l_tmpa_int {\seq_count:N #1}
+    \prop_put:Nne #2 {min} {\seq_item:Nn #1 {1}}
+    \prop_put:Nne #2 {max} {\seq_item:Nn #1 {-1}}
+    \prop_put:Nne #2 {mean} {\fp_eval:n {\l__casestats_sum_fp / \l_tmpa_int}}
+    \prop_put:Nne #2 {rms} {\fp_eval:n {sqrt(\l__casestats_square_fp / \l_tmpa_int)}}
+    \prop_put:Nne #2 {p95}
+      {\seq_item:Nn #1 {\int_div_truncate:nn {95*\l_tmpa_int+99}{100}}}
+  }
+\cs_new_protected:Npn \__casestats_number:nn #1#2
+  {\exp_args:Nne \case@number {#1}{\fp_eval:n {round(#2,#1)}}}
+% 百分比按原值计算。零基线无相对变化率，即使候选值也为零。
+\NewDocumentCommand{\CaseGain}{O{lower} O{1} m m}
+  {
+    \group_begin:
+    \str_case_e:nnF {#1}
+      {{lower}{\int_set:Nn \l_tmpa_int {-1}}{higher}{\int_set:Nn \l_tmpa_int {1}}}
+      {\PackageError{styles/statistics}{Expected~lower~or~higher}{}}
+    \fp_compare:nNnTF {#3}={0} {—}
+      {
+        \fp_set:Nn \l_tmpa_fp {round(100*\l_tmpa_int*((#4)-(#3))/abs(#3),#2)}
+        \fp_compare:nNnT {\l_tmpa_fp}>{0} {+}
+        \__casestats_number:nn {#2}{\l_tmpa_fp}\%
+      }
+    \group_end:
+  }
+% 将单列的未舍入统计值保存在调用位置，可用于版本表、正文和二次计算。
+\NewDocumentCommand{\CaseReadMetric}{m m m m}
+  {
+    \group_begin:
+    \__casestats_load:nnn {#1}{#2}{}
+    \__casestats_stats:NN \l__casestats_base_seq \l__casestats_base_prop
+    \prop_get:NnNF \l__casestats_base_prop {#3} \l_tmpa_tl
+      {\PackageError{styles/statistics}{Unknown~metric~#3}{Choose~min,~max,~mean,~p95~or~rms.}}
+    \exp_args:NNNV \group_end: \tl_set:Nn #4 \l_tmpa_tl
+  }
+\cs_new_protected:Npn \__casestats_row:nn #1#2
+  {
+    #2 &
+    \__casestats_number:nn {\case@precision}{\prop_item:Nn \l__casestats_base_prop {#1}} &
+    \__casestats_number:nn {\case@precision}{\prop_item:Nn \l__casestats_test_prop {#1}} &
+    \CaseGain[\case@direction]
+      {\prop_item:Nn \l__casestats_base_prop {#1}}{\prop_item:Nn \l__casestats_test_prop {#1}}
+    \tabularnewline
+  }
+\NewDocumentCommand{\CaseCSVStats}{O{lower} O{2} m m m m m m}
+  {
+    \group_begin:
+    \def\case@direction{#1}\def\case@precision{#2}
+    \tl_if_blank:nT {#5} {\PackageError{styles/statistics}{Missing~candidate~column}{}}
+    \__casestats_load:nnn {#3}{#4}{#5}
+    \__casestats_stats:NN \l__casestats_base_seq \l__casestats_base_prop
+    \__casestats_stats:NN \l__casestats_test_seq \l__casestats_test_prop
+    \par\Needspace{10\baselineskip}
+    \begin{ReportLongTable}{#7}{#8}
+      {>{\raggedright\arraybackslash}p{.30\linewidth}
+       >{\raggedleft\arraybackslash}p{.20\linewidth}
+       >{\raggedleft\arraybackslash}p{.20\linewidth}
+       >{\raggedleft\arraybackslash}p{\dimexpr.30\linewidth-6\tabcolsep\relax}}
+      {指标\IfBlankF{#6}{（#6）} & \CaseBeforeName & \CaseAfterName & 改善率}
+      \__casestats_row:nn {min}{最小值}
+      \__casestats_row:nn {mean}{平均值}
+      \__casestats_row:nn {rms}{均方根}
+      \__casestats_row:nn {p95}{P95}
+      \__casestats_row:nn {max}{最大值}
+    \end{ReportLongTable}
+    \ReportSource{\ReportInline{#3}，共~\seq_count:N \l__casestats_base_seq~组样本。
+      \str_if_eq:nnTF {#1}{lower}{数值越小越好}{数值越大越好}，基线为零时不计算改善率。}
+    \group_end:
+  }
+\ExplSyntaxOff

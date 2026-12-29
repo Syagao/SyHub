@@ -1,0 +1,20 @@
+% !TEX root = ../main.tex
+\chapter{代码对比、补丁与日志}\label{ch:compare}
+\Task{左右对照两个源文件}
+\TryCase{pair}
+\K{side} 适合短行。把第一组方括号改成 \K{[stack]} 可上下排。高亮按显示行号指定，如 \K{highlightlines=\{1,3-5\}}。
+\Task{上下对照两段代码}
+\ShowCase{inline}
+\Task{标出补丁中的增删行}
+\TryCase{diff}
+外部补丁用 \K{\textbackslash CaseDiffFile\{codes/change.diff\}}。保留行首空格，结束标记单独占一行。
+\clearpage
+\section{高亮关键行并链接原文}\label{sec:log}
+短日志用 \K{CaseLog}。下例标注模拟日志，每段 \K{id} 全文唯一。
+\TryCase{log}
+\Task{只摘录外部文件的第 2 至 4 行}
+\TryCase{logfile}
+前两项是原文件起止行，省略则全文显示。外部日志来自另一轮回放。
+\Task{把参数改动定位到配置行}
+\TryCase{cfg}
+日志存为 UTF-8 文本，配置按原文显示。截行只影响 PDF。

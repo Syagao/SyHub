@@ -1,0 +1,6 @@
+% !TEX root = ../../main.tex
+\begin{CaseTimeline}{第 4 帧的模拟回放}{fig:events}
+  \CaseMoment{15 ms}{收到第 4 帧}{来源时间等于读取时间。}
+  \CaseMoment{25 ms}{首次告警}{数据年龄达到 10 ms。}
+  \CaseMoment{40 ms}{恢复更新}{帧号变为 5，年龄归零。}
+\end{CaseTimeline}

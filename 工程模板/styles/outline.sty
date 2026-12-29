@@ -1,0 +1,61 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/outline}[2026/12/28 Automatic PDF outline groups]
+\RequirePackage{hyperref}
+
+% 与 hyperref 的 .out 同步记录实际生成的顶层入口。封面、正文不登记。
+% 下一遍读书签时已知整组大小，无需预读章节文件或另跑索引程序。
+\newcommand{\ReportOutlineEntry}[2]{%
+  \unless\ifcsname report@group@#2\endcsname
+    \ifcsname report@first@#1\endcsname
+      \global\@namedef{report@multiple@#1}{}%
+    \else
+      \global\@namedef{report@first@#1}{#2}%
+    \fi
+    \global\@namedef{report@group@#2}{#1}%
+  \fi}
+\newcommand{\ReportRecordOutline}[2]{%
+  \if@filesw
+    \immediate\write\@auxout{\string\ReportOutlineEntry{#1}{#2}}%
+  \fi}
+\newcommand{\report@recordchapter}{}
+\AddToHook{cmd/appendix/after}{%
+  \renewcommand{\report@recordchapter}{\ReportRecordOutline{appendices}{\@currentHref}}}
+
+% 仅在 hyperref 读取书签时增加父节点，原条目已按 bookmarks-depth 筛选。
+% 父节点沿用第一项的跳转目标，纸面目录、页眉和正文锚点均保持不变。
+\pdfstringdef\report@title@front{前置内容}
+\pdfstringdef\report@title@appendices{附录}
+% XeLaTeX 的 hyperref 驱动按层级建立树。只在读 .out 时接管标准记录，
+% 保留原来的写入格式，正文顶层书签会自动结束上一组。
+\let\report@readbookmarks\ReadBookmarks
+\renewcommand{\ReadBookmarks}{%
+  \let\report@bookmark\BOOKMARK
+  \let\BOOKMARK\report@groupedbookmark
+  \report@readbookmarks
+  \let\BOOKMARK\report@bookmark}
+\newcommand{\report@offset}{0}
+\def\report@groupedbookmark[#1][#2]#3#4#5{%
+  \ifnum#1=0\relax
+    \def\report@offset{0}%
+    \ifcsname report@group@#3\endcsname
+      \edef\report@group{\csname report@group@#3\endcsname}%
+      \ifcsname report@multiple@\report@group\endcsname
+        \def\report@offset{1}%
+        \edef\report@first{\csname report@first@\report@group\endcsname}%
+        \def\report@target{#3}%
+        \ifx\report@first\report@target
+          \edef\report@parent{\noexpand\report@bookmark[0][\@bookmarkopenstatus{0}]%
+            {#3}{\csname report@title@\report@group\endcsname}{}}%
+          \report@parent
+        \fi
+      \fi
+    \fi
+  \fi
+  \ifnum\report@offset=1\relax
+    \edef\report@level{\number\numexpr#1+1\relax}%
+    \edef\report@emit{\noexpand\report@bookmark[\report@level]%
+      [\@bookmarkopenstatus{\report@level}]{#3}}%
+    \report@emit{#4}{#5}%
+  \else
+    \report@bookmark[#1][#2]{#3}{#4}{#5}%
+  \fi}

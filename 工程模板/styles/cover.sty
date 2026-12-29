@@ -1,0 +1,123 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/cover}[2026/12/28 Technical report cover]
+
+% 题页使用独立页边距，不改变正文的版心。
+\newcommand{\CoverGeometry}{\newgeometry{margin=25mm}}
+\newcommand{\CoverTitleSize}{\the\report@titlesize}
+\newcommand{\CoverTitleMidSize}{\the\dimexpr\report@titlesize*10/11\relax}
+\newcommand{\CoverTitleMinSize}{\the\dimexpr\report@titlesize*46/55\relax}
+\newcommand{\CoverTitleTracking}{.04em}
+\newcommand{\CoverTitleLeading}{\the\dimexpr\report@titlesize+2.5bp\relax}
+\newcommand{\CoverSubtitleSize}{16bp}
+\newcommand{\CoverSubtitleGap}{4mm}
+\newcommand{\CoverInfoGap}{21mm plus 4fil}
+\newcommand{\CoverColumnGap}{2.2em}
+\newcommand{\CoverValueMaxWidth}{17\ccwd}
+\newcommand{\CoverRowStretch}{1.18}
+\newcommand{\CoverRuleWidth}{.84\linewidth}
+\newcommand{\CoverTopRuleHeight}{.75pt}
+\newcommand{\CoverBottomRuleHeight}{.45pt}
+\newcommand{\CoverRulePadding}{10mm}
+
+% 只测量自然宽度，不缩放字形。两行标题用有限的左右弹性间距均衡行长。
+\newsavebox{\cover@measure}
+\newcommand{\cover@trytitle}[1]{%
+  \fontsize{#1}{\CoverTitleLeading}\selectfont
+  \sbox{\cover@measure}{\doctitle}}
+\newcommand{\CoverTitle}{%
+  \begingroup
+  \CoverKai\color{CoverTitleColor}%
+  \xeCJKsetup{CJKglue={\hskip \CoverTitleTracking\relax}}%
+  \ifx\doccovertitle\empty
+    \cover@trytitle{\CoverTitleSize}%
+    \ifdim\wd\cover@measure>\linewidth
+      \cover@trytitle{\CoverTitleMidSize}%
+    \fi
+    \ifdim\wd\cover@measure>\linewidth
+      \cover@trytitle{\CoverTitleMinSize}%
+    \fi
+    \ifdim\wd\cover@measure>\linewidth
+      \leftskip=0pt plus .25\linewidth
+      \rightskip=\leftskip
+      \parfillskip=0pt
+      \tolerance=9999
+    \fi
+    \doctitle\par
+  \else
+    \fontsize{\CoverTitleSize}{\CoverTitleLeading}\selectfont\doccovertitle\par
+  \fi
+  \endgroup
+  \ifx\docsubtitle\empty\else
+    \vskip\CoverSubtitleGap
+    {\CoverFang\fontsize{\CoverSubtitleSize}{20bp}\selectfont
+     \color{ReportMuted}\docsubtitle\par}%
+  \fi}
+
+% 顿号分隔的作者按姓名换行，PDF 属性仍使用未经排版的作者原文。
+\ExplSyntaxOn
+\seq_new:N \l__cover_names_seq
+\cs_new_protected:Npn \CoverNames #1 {
+  \seq_set_split:NnV \l__cover_names_seq {、} #1
+  \int_compare:nNnTF {\seq_count:N \l__cover_names_seq} = {1}
+    {#1}
+    {
+      \seq_map_indexed_inline:Nn \l__cover_names_seq {
+        \int_compare:nNnT {##1} > {1} {、\allowbreak}
+        \mbox{##2}
+      }
+    }
+}
+\ExplSyntaxOff
+
+% 短字段保留自然宽度。长字段在横线内换行，续行对齐内容列。
+\newsavebox{\cover@info}
+\newlength{\cover@maxvalue}
+\newcommand{\cover@value}[1]{%
+  \sbox{\cover@measure}{#1}%
+  \ifdim\wd\cover@measure>\cover@maxvalue
+    \parbox[t]{\cover@maxvalue}{\raggedright\strut #1\strut}%
+  \else
+    \usebox{\cover@measure}%
+  \fi}
+\newcommand{\CoverRow}{\cover@row{\@firstofone}}
+\newcommand{\CoverAuthorRow}{\cover@row{\CoverNames}}
+\newcommand{\cover@row}[3]{%
+  \ifx#3\empty\else
+    \CoverKai\color{ReportMuted}\makebox[4\ccwd][s]{#2} &
+    \hspace{\CoverColumnGap}\cover@value{#1{#3}}%
+    \tabularnewline
+  \fi}
+\newcommand{\cover@rule}[2]{%
+  \nointerlineskip
+  \hbox to \linewidth{\hfil\color{#1}\rule{\CoverRuleWidth}{#2}\hfil}}
+\newcommand{\CoverInformation}[1]{%
+  \sbox{\cover@info}{%
+    \CoverFang\large
+    \setlength{\cover@maxvalue}{\dimexpr\CoverRuleWidth-4\ccwd-\CoverColumnGap-2em\relax}%
+    \ifdim\cover@maxvalue>\CoverValueMaxWidth
+      \setlength{\cover@maxvalue}{\CoverValueMaxWidth}%
+    \fi
+    \renewcommand{\arraystretch}{\CoverRowStretch}%
+    \begin{tabular}{@{}l@{}l@{}}#1\end{tabular}}%
+  \ifdim\wd\cover@info>0pt
+    \vskip\CoverInfoGap
+    \cover@rule{CoverTopRule}{\CoverTopRuleHeight}%
+    \vskip\CoverRulePadding
+    \usebox{\cover@info}\par
+    \vskip\CoverRulePadding
+    \cover@rule{CoverBottomRule}{\CoverBottomRuleHeight}%
+  \fi}
+
+% 标题、表格按实际高度排版，其余空间按比例分给页顶、区间和页底。
+\newenvironment{ReportCover}{%
+  \CoverGeometry
+  \begin{titlepage}
+  \pdfbookmark[0]{封面}{cover}%
+  \vbox to \textheight\bgroup
+  \centering\CoverLatin\setlength{\parskip}{0pt}%
+  \vskip 0pt plus 42fil
+}{%
+  \par\vskip 0pt plus 54fil
+  \egroup
+  \end{titlepage}
+  \restoregeometry}

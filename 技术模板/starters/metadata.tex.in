@@ -2,7 +2,7 @@
 % 题名、作者、日期可直接改。改模式时保留同一套章节文件。
 \newcommand{\ReportMode}{@mode@} % technical / report / note
 \newcommand{\doctitle}{@title@}
-\newcommand{\docshorttitle}{@title@}
+\newcommand{\docshorttitle}{\doctitle}
 \newcommand{\doccovertitle}{}
 \newcommand{\docsubtitle}{}
 \newcommand{\docauthor}{@author@}
@@ -29,4 +29,7 @@
 \newcommand{\ReportBody}{chapter-mode=continuous}
 \newcommand{\ReportImageSettings}{placement=near,missing=placeholder,svg=false,draft=false}
 % ReportDiagram 直接可用。统计图和 CSV 读表需设置 plots=true。
-\newcommand{\ReportFeatures}{math-font=classic,plots=false,bibliography=false}
+% science=true 启用高级科研绘图，并自动启用 plots。
+% robotics=true 启用机器人几何、导航与数字通信时序。
+\newcommand{\ReportFeatures}{math-font=classic,plots=false,science=false,robotics=false,bibliography=false}
+\newcommand{\ReportInteraction}{standard} % standard 静态 / interactive 图层 / print 打印

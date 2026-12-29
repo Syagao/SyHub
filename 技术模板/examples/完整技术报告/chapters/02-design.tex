@@ -1,0 +1,25 @@
+% !TEX root = ../main.tex
+\chapter{轨迹生成与周期采样}\label{chap:design}
+
+每次收到新行程时只规划一次，控制器随后按时间采样。
+\begin{enumerate}
+  \item 规划器根据行程和运动约束计算各段时长，保存切换时刻。
+  \item 控制器在每个周期读取经过时间 \(\ReportSym{t}\)，查询参考位置 \(\ReportSym{s(t)}\) 和速度 \(\ReportSym{v(t)}\)。
+\end{enumerate}
+
+\begin{ReportNote}
+从 \qty{2}{\metre\per\second} 以 \qty{1}{\metre\per\second\squared} 减速时，
+按周期起点的速度累加，首个 \qty{100}{\milli\second} 就会多算 \qty{5}{\milli\metre}。
+\AlgRef{alg:sample}直接按时间求解，避免累积误差。
+\end{ReportNote}
+
+\begin{ReportAlgorithm}{按经过时间采样}{alg:sample}
+  \Require 行程 \(L\)、总时长 \(T\)、经过时间 \(t\) 及已规划的轨迹
+  \Ensure 位置、速度和完成标志
+  \If{\(t\geq T\)}\AlgStepLabel{step:finished}
+    \State \Return \((L,0,\text{已完成})\)
+  \ElsIf{\(t\leq 0\)}
+    \State \Return \((0,0,\text{未完成})\)
+  \EndIf
+  \State \Return \((s(t),v(t),\text{未完成})\)
+\end{ReportAlgorithm}

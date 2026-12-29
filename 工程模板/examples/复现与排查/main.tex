@@ -1,0 +1,62 @@
+% 复现、排查和回顾的独立样稿。模拟输入只用于说明记录方法。
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+% 在本示例目录编译。章节和素材就地读取，样式来自本模板。
+\makeatletter
+\def\input@path{{../../}}
+\makeatother
+\input{metadata}
+\input{styles/packages}
+\begin{document}
+\ReportBodyStyle
+\CaseStart
+
+\chapter{怎样让这条日志再出现一次？}
+把时钟拨到零，给接收区写入一帧。十毫秒后再写一帧，第三次只读。这样可以知道，程序最后读到的那帧到底有多旧。
+
+\begin{CaseConditions}[离线回放的输入与判据]{tab:replay}
+  \CaseCondition{运行环境}{单进程模拟时钟，采样和读取共用同一时间基准。}
+  \CaseCondition{初始状态}{接收区为空，每轮回放前清空缓存和计数。}
+  \CaseCondition{输入顺序}{0 ms 写入第 7 帧，10 ms 写入第 8 帧，20 ms 不写入。三个时刻各读一次，有新帧时先写后读。}
+  \CaseCondition{预期结果}{最后一次应读到第 8 帧，数据年龄为 10 ms。}
+\end{CaseConditions}
+
+\CaseQuestion[读到的还是上一帧吗？]{frame}{第三次读到相同的速度，能说明没有新帧吗？}
+  [比较连续两次读取的帧号。]
+速度没变，也可能是连续两帧恰好相同。于是给记录加上帧号，再把时刻和速度排在同一行。
+\CaseChange{V1}{保留每次读取的帧号。}
+\begin{CaseLog}
+00 ms  INFO  frame=7  speed=12  age_ms=0
+10 ms  INFO  frame=8  speed=12  age_ms=0
+20 ms  INFO  frame=8  speed=12  age_ms=0
+\end{CaseLog}
+\CaseFact{模拟记录的最后两行都是第 8 帧，数据年龄却都为零。}
+\CaseHypothesis{读取函数可能把读取时刻当成了采样时刻。}
+\CasePending{固定帧号，分别打印原始采样时间和读取时间。}
+\CaseResult{第 8 帧连续出现两次。}
+
+\clearpage
+\chapter{把两个时间戳分开}
+\CaseQuestion[为什么年龄一直为零？]{stamp}{明明过去了十毫秒，为什么日志还是显示零？}
+  [对照两个时间戳。]
+如果每次都用当前时刻减去当前时刻，得到的当然是零。用同一组输入再算一次，把减数换成原始采样时刻。
+\CaseChange{V2}{保留采样时刻，单独记录读取时间。}
+
+\begin{CaseInvestigation}[第 8 帧的两种算法]{tab:findings}
+  \CaseFinding{按读取时刻计算}{第三次读时，\(20-20=0\) ms。}{旧值看起来像新值。}
+  \CaseFinding{按采样时刻计算}{第三次读时，\(20-10=10\) ms。}{符合这组输入的预期。}
+\end{CaseInvestigation}
+\CaseResult{按采样时刻计算得到 10 ms。}
+
+\CaseQuestion[电机当时停了吗？]{motion}{知道数据有多旧，就能判断电机停了吗？}
+  [对齐指令和编码器记录。]
+第 8 帧之后少了一次观测。没有实际角度记录，电机当时在动还是停着？
+\CaseChange{V3}{在记录格式中为驱动指令和角度预留字段。}
+\CaseResult{缺少实车证据，尚不能判断。}
+
+\begin{CaseFinal}[这次回放能说明什么？]
+这组输入能区分两种时间戳算法。后续记录保留原始采样时间、帧号和读取时间，即使连续读到同一帧，也能从日志算出它的年龄。
+\end{CaseFinal}
+\CaseOpenIssue{还需要同一时间基准下的驱动器指令与编码器记录，才能核对是否真的停顿。}
+
+\CaseReviews
+\end{document}

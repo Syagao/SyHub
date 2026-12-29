@@ -1,0 +1,167 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/records}[2026/12/29 Case evidence and linked reviews]
+
+% 案例类型只提供默认标题。手写章节和 ReportMode 独立于这里的选择。
+\providecommand{\CaseType}{evolution}
+\providecommand{\CaseReviewOptions}{}
+\newcommand{\case@profile}[5]{%
+  \def\CaseTypeName{#1}\def\CaseBackgroundTitle{#2}\def\CaseProcessTitle{#3}%
+  \def\CaseReviewTitle{#4}\def\CaseFinalTitle{#5}}
+\ExplSyntaxOn
+\str_case:VnF \CaseType
+  {
+    {evolution}{\case@profile{方案演进}{最初想解决什么问题？}{从最简单的办法开始}{回看这次改动}{最终方案}}
+    {debug}{\case@profile{故障排查}{故障在什么条件下出现？}{沿着证据排查}{再遇到这个现象，先查什么？}{排查结论}}
+    {optimization}{\case@profile{性能优化}{性能瓶颈在哪里？}{逐项改动，逐项复测}{哪些改动有效？}{优化结果}}
+    {practice}{\case@profile{工程实践}{这个做法适用于什么场景？}{从第一次尝试到实际使用}{复用前要检查什么？}{实践要点}}
+  }
+  {\PackageError{styles/records}{Unknown~CaseType:~\CaseType}{Choose~evolution,~debug,~optimization~or~practice.}}
+
+\bool_new:N \l__case_evolution_bool
+\bool_new:N \l__case_diagnosis_bool
+\keys_define:nn {case/reviews}
+  {
+    evolution .bool_set:N = \l__case_evolution_bool,
+    diagnosis .bool_set:N = \l__case_diagnosis_bool
+  }
+\keys_set:nV {case/reviews} \CaseReviewOptions
+
+% 只收集短题与用户填写的记录，不展开其中的引用、公式和格式命令。
+\tl_new:N \g__case_id_tl
+\seq_new:N \g__case_questions_seq
+\seq_new:N \g__case_changes_seq
+\prop_new:N \g__case_titles_prop
+\prop_new:N \g__case_checks_prop
+\prop_new:N \g__case_results_prop
+\bool_new:N \g__case_summary_printed_bool
+\bool_new:N \g__case_changes_printed_bool
+\cs_new_protected:Npn \__case_record:nnn #1#2#3
+  {
+    \tl_gset:Nn \g__case_id_tl {#1}
+    \seq_gput_right:Nn \g__case_questions_seq {#1}
+    \prop_gput:Nnn \g__case_titles_prop {#1}{#2}
+    \tl_if_blank:nF {#3} {\prop_gput:Nnn \g__case_checks_prop {#1}{#3}}
+  }
+\cs_new_protected:Npn \__case_attach:n #1
+  {
+    \tl_if_empty:NTF \g__case_id_tl
+      {\PackageError{styles/records}{Missing~CaseQuestion}{Put~this~record~after~a~CaseQuestion.}}
+      {#1}
+  }
+\NewDocumentCommand{\CaseResult}{m}
+  {
+    \tl_if_blank:nF {#1}
+      {\__case_attach:n {\prop_gput:NVn \g__case_results_prop \g__case_id_tl {#1}}}
+  }
+\cs_new_protected:Npn \__case_title:n #1
+  {\hyperref[case:#1]{\textcolor{ReportMuted}{\prop_item:Nn \g__case_titles_prop {#1}}}}
+\cs_new_protected:Npn \__case_change:nnn #1#2#3
+  {
+    \seq_gput_right:Nn \g__case_changes_seq
+      {\hyperref[case:#1]{#2} & \__case_title:n {#1} & #3 \tabularnewline}
+  }
+\NewDocumentCommand{\CaseChange}{m m}
+  {
+    \tl_if_blank:nF {#2}
+      {\__case_attach:n {\exp_args:NV \__case_change:nnn \g__case_id_tl {#1}{#2}}}
+  }
+\NewDocumentCommand{\CaseEvolutionSummary}{O{方案如何一步步演进？}}
+  {
+    \bool_if:NF \g__case_changes_printed_bool
+      {
+        \seq_if_empty:NF \g__case_changes_seq
+          {
+            \bool_gset_true:N \g__case_changes_printed_bool
+            \par\Needspace{7\baselineskip}
+            \begin{ReportLongTable}{#1}{tab:case-evolution}
+              {>{\raggedright\arraybackslash}p{.13\linewidth}
+               >{\raggedright\arraybackslash}p{.38\linewidth}
+               >{\raggedright\arraybackslash}p{\dimexpr.49\linewidth-4\tabcolsep\relax}}
+              {阶段 & 遇到的问题 & 方案改动}
+              \seq_use:Nn \g__case_changes_seq {}
+            \end{ReportLongTable}
+          }
+      }
+  }
+\seq_new:N \l__case_rows_seq
+\cs_new_protected:Npn \__case_row:n #1
+  {
+    \hyperref[case:#1]{\ref*{case:#1}} & \__case_title:n {#1} &
+    \prop_item:Nn \g__case_checks_prop {#1}
+    \prop_if_empty:NF \g__case_results_prop
+      {& \prop_if_in:NnTF \g__case_results_prop {#1}
+           {\prop_item:Nn \g__case_results_prop {#1}} {—}}
+    \tabularnewline
+  }
+\NewDocumentCommand{\CaseSummary}{O{\CaseReviewTitle}}
+  {
+    \bool_if:NF \g__case_summary_printed_bool
+      {
+        \seq_clear:N \l__case_rows_seq
+        \seq_map_inline:Nn \g__case_questions_seq
+          {
+            \bool_if:nT
+              { \prop_if_in_p:Nn \g__case_checks_prop {##1} || \prop_if_in_p:Nn \g__case_results_prop {##1} }
+              {\seq_put_right:Nn \l__case_rows_seq {\__case_row:n {##1}}}
+          }
+        \seq_if_empty:NF \l__case_rows_seq
+          {
+            \bool_gset_true:N \g__case_summary_printed_bool
+            \par\Needspace{7\baselineskip}
+            \prop_if_empty:NTF \g__case_results_prop
+              {
+                \begin{ReportLongTable}{#1}{tab:case-summary}
+                  {l >{\raggedright\arraybackslash}p{.40\linewidth}
+                     >{\raggedright\arraybackslash}p{\dimexpr.60\linewidth-4\tabcolsep-3em\relax}}
+                  {小节 & 遇到的问题 & 检查要点}
+                  \seq_use:Nn \l__case_rows_seq {}
+                \end{ReportLongTable}
+              }
+              {
+                \begin{ReportLongTable}{#1}{tab:case-summary}
+                  {l >{\raggedright\arraybackslash}p{.30\linewidth}
+                     >{\raggedright\arraybackslash}p{.27\linewidth}
+                     >{\raggedright\arraybackslash}p{\dimexpr.43\linewidth-6\tabcolsep-3em\relax}}
+                  {小节 & 遇到的问题 & 检查要点 & 结果或进度}
+                  \seq_use:Nn \l__case_rows_seq {}
+                \end{ReportLongTable}
+              }
+          }
+      }
+  }
+\NewDocumentCommand{\CaseReviews}{}
+  {
+    \bool_if:NT \l__case_evolution_bool {\CaseEvolutionSummary}
+    \bool_if:NT \l__case_diagnosis_bool {\CaseSummary}
+  }
+\ExplSyntaxOff
+
+\NewDocumentEnvironment{CaseConditions}{O{测试环境与复现条件} m}{%
+  \par\Needspace{7\baselineskip}%
+  \begin{ReportLongTable}{#1}{#2}
+    {>{\raggedright\arraybackslash}p{.23\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.77\linewidth-2\tabcolsep\relax}}
+    {项目 & 条件与操作}
+}{\end{ReportLongTable}}
+\newcommand{\CaseCondition}[2]{#1 & #2\tabularnewline}
+
+\NewDocumentEnvironment{CaseInvestigation}{O{故障排查记录} m}{%
+  \par\Needspace{7\baselineskip}%
+  \begin{ReportLongTable}{#1}{#2}
+    {>{\raggedright\arraybackslash}p{.28\linewidth}
+     >{\raggedright\arraybackslash}p{.36\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.36\linewidth-4\tabcolsep\relax}}
+    {检查项 & 观察与证据 & 判断或下一步}
+}{\end{ReportLongTable}}
+\newcommand{\CaseFinding}[3]{#1 & #2 & #3\tabularnewline}
+
+% 和工程经验使用同一条细线。即使黑白打印也能读出判断依据。
+\newcommand{\case@note}[3]{\IfBlankF{#3}{\begingroup\case@aside{#1}{#2}{#3}\endgroup}}
+\NewDocumentCommand{\CaseFact}{+m}{\case@note{ReportAccent}{已知事实}{#1}}
+\NewDocumentCommand{\CaseHypothesis}{+m}{\case@note{ReportAuxiliary}{初步假设}{#1}}
+\NewDocumentCommand{\CasePending}{+m}{\case@note{ReportCautionColor}{待验证}{#1}}
+\NewDocumentCommand{\CaseOpenIssue}{O{遗留问题} +m}{\case@note{ReportCautionColor}{#1}{#2}}
+\NewDocumentEnvironment{CaseFinal}{O{\CaseFinalTitle} +b}{%
+  \IfBlankF{#2}{\par\Needspace{5\baselineskip}%
+    \par\addvspace{10pt}\noindent{\CoverKai\large\color{ReportAccent}#1}\par\nobreak
+    \ignorespaces#2\par}}{}

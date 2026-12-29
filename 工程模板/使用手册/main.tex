@@ -1,0 +1,42 @@
+% 初次生成首页目录时用 XeLaTeX 编译三遍，使目录页码与正文分页同步。
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+
+\input{metadata}
+\input{styles/packages}
+\usepackage{styles/guide}
+
+\begin{document}
+\ifReportStandaloneCover
+  \pagenumbering{Roman}
+  \input{frontmatter/cover}
+\fi
+\input{frontmatter/contents}
+
+\ReportBodyStyle
+\CaseStart
+
+\input{chapters/01-start}
+\input{chapters/02-settings}
+\input{chapters/03-questions}
+\input{chapters/04-evidence}
+\input{chapters/05-review}
+\input{chapters/06-compare}
+\input{chapters/07-debug}
+\input{chapters/08-visual}
+\input{chapters/09-signals}
+\input{chapters/10-metrics}
+\input{chapters/11-technical}
+\input{chapters/12-images}
+\input{chapters/13-drawing}
+\input{chapters/14-code}
+\input{chapters/15-science}
+\input{chapters/16-robotics}
+\input{chapters/17-interactive}
+\input{chapters/18-delivery}
+\input{chapters/19-issues}
+
+\appendix
+\input{chapters/appendix-settings}
+\input{chapters/appendix-index}
+\ReportPrintReferences
+\end{document}

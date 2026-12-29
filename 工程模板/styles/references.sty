@@ -1,0 +1,21 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/references}[2026/12/28 Optional bibliography]
+\ifReportBibliography
+  \RequirePackage[backend=biber,style=numeric-comp,sorting=none,
+    doi=true,url=true,isbn=false]{biblatex}
+  \addbibresource{references.bib}
+  \renewcommand*{\bibfont}{\ReportBodyFont\small\raggedright}
+  \setlength{\bibitemsep}{.55\baselineskip}
+  \DeclareFieldFormat{url}{\newline{\def\UrlFont{\ReportMono\fontsize{9.5bp}{12bp}\selectfont}\url{#1}}}
+  \defbibheading{reportbib}[参考文献]{%
+    \clearpage
+    \chapter*{#1}%
+    \addcontentsline{toc}{chapter}{#1}%
+    \markboth{}{\report@headlink{\@currentHref}{#1}}}
+  % 没有引用时不生成标题、目录项或空白页。
+  \AtDataInput{\global\@namedef{report@hasentries}{}}
+  \newcommand{\ReportPrintReferences}{%
+    \ifcsdef{report@hasentries}{\printbibliography[heading=reportbib]}{}}
+\else
+  \newcommand{\ReportPrintReferences}{}
+\fi

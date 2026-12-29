@@ -1,0 +1,15 @@
+% 用 XeLaTeX 编译两遍，生成目录、书签和引用。
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+
+% 在本示例目录编译。章节和素材就地读取，样式来自本模板。
+\makeatletter
+\def\input@path{{../../}}
+\makeatother
+\input{metadata}
+\input{styles/packages}
+
+\begin{document}
+\ReportBodyStyle
+\ReportStart
+\input{chapters/11-research}
+\end{document}

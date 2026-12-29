@@ -1,0 +1,144 @@
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+% 在本示例目录编译。章节和素材就地读取，样式来自本模板。
+\makeatletter
+\def\input@path{{../../}}
+\makeatother
+\input{metadata}
+\input{styles/packages}
+\begin{document}
+\ReportBodyStyle
+\CaseStart
+
+\chapter{后轴离墙一米，车头就过得去吗？}
+轴距 $L=2$ m，轮距 $b=1.4$ m，车长 3 m、宽 1.6 m。用自行车模型表示转向，等效前轮转角 $\delta=30^\circ$。低速纯滚动时，后轴中点的转弯半径为
+$R=L/\tan\delta\approx3.46$ m。图中的左前轮比右前轮偏转得更多。
+\begin{ReportDiagram}{后轴中点从 A 出发，沿实线转过 $90^\circ$ 到达 B}{fig:turn}
+  \begin{scope}[scale=1.3]
+    \ReportTurn{turn}{(0,0)}{0}{2}{30}{5.4414}
+    \ReportChassis[30]{car}{(0,0)}{0}{3}{1.6}{2}{1.4}
+    \ReportChassis[30]{endcar}{(turn-end)}{90}{3}{1.6}{2}{1.4}
+    \node[left] at (car) {A};
+    \node[below right] at (turn-end) {B};
+    \node[left] at (turn-center) {$O$};
+    \node[left] at (0,1.8) {$R$};
+    \fill[ReportBaseline!18] (4.46,0) rectangle (4.66,6);
+    \draw[report line] (4.46,0) -- (4.46,6) node[above right] {墙面};
+    \ReportSweep{turn-center}{car-right}{90}
+    \draw[report line,<-] (4.94,3.46) -- ++(.68,0) node[right] {越界约 0.48 m};
+  \end{scope}
+\end{ReportDiagram}
+虚线是车身右前角的轨迹。它离转心约 4.94 m，比后轴中点多出约 1.48 m。上图只考虑矩形车身，未计入轮胎与外伸附件。
+\[
+ R_{\text{右前角}}=\sqrt{(R+0.8)^2+2.5^2},\qquad \dot\theta=v/R .
+\]
+如果外侧墙面到转心的距离是 4.46 m，后轴有 1 m 余量，车角却会越过这条边界。
+
+\clearpage
+\chapter{传感器跟着机械臂转，视野会移到哪里？}
+平面机械臂的关节角相对前一段测量。第一段长 2 m，转过 $40^\circ$。第二段长 1.5 m，再转 $-60^\circ$，所以末段朝向为 $-20^\circ$。
+\begin{ReportDiagram}{从基座到末端。虚线为同样两段连杆完全伸直时的位置}{fig:arm}
+  \begin{scope}[scale=2]
+    \draw[report projection] (0,0) -- (3.5,0) node[right] {伸直};
+    \ReportArm{arm}{(0,0)}{0}{2/40,1.5/-60}
+    \draw[report projection] (arm-1) -- ++(40:1);
+    \draw[report arrow] (.6,0) arc(0:40:.6) node[midway,right] {$40^\circ$};
+    \draw[report arrow] (arm-1) ++(40:.64) arc(40:-20:.64) node[midway,right] {$-60^\circ$};
+    \node[below] at (arm-0) {基座};
+    \node[above left] at (arm-1) {关节};
+    \node[right] at (arm-tip) {末端};
+  \end{scope}
+\end{ReportDiagram}
+\section{同一个目标，两种传感器都能看到吗？}
+将两种传感器的安装点重合，以末端朝向为图中的水平正方向。雷达扫描角为 $150^\circ$，径向量程为 0.4 至 4 m。相机水平视场角为 $60^\circ$，沿光轴的深度范围为 0.5 至 3 m。
+\begin{ReportDiagram}{俯视图。蓝灰色扇环为雷达扫描区，玫红色梯形为相机视场}{fig:view}
+  \begin{scope}[scale=1.02]
+    \ReportLidar[20]{(0,0)}{0}{150}{.4}{4}
+    \ReportCamera{(0,0)}{0}{60}{.5}{3}
+    \node[left] at (0,0) {安装点};
+    \node[report point,label=right:A] at (2,.5) {};
+    \node[report point,label=right:B] at (1,2) {};
+    \draw[report projection] (3,-1.732) -- (4.7,-1.732) (3,1.732) -- (4.7,1.732);
+    \draw[report line,<->] (4.5,-1.732) -- node[right] {3.46 m} (4.5,1.732);
+  \end{scope}
+\end{ReportDiagram}
+A 在两者的几何覆盖区内，B 仅落入雷达扇区。未考虑遮挡和畸变。
+
+\clearpage
+\chapter{两条路径都绕开了墙，哪条留的余量更大？}
+图~\ref{fig:turn} 中车角比后轴中点走得更远。规划时可以先画出障碍附近的高代价区，再比较候选路径。下面用点机器人示意，网格细分为 0.5 m，地图宽 12 m、高 6 m。
+\newcommand{\BlockScene}{%
+  \ReportObstacle{(3,0)}{(5,3)}
+  \ReportObstacle{(7,3)}{(9,6)}
+  \node[report point,label={[report event]below:起点}] at (1,1) {};
+  \node[report point,label={[report event]above:终点}] at (11,5) {};}
+% 两个矩形的欧氏距离。MapX、MapY 由格心或差分采样位置给出。
+\newcommand{\Clearance}{min(
+  veclen(max(0,abs(\MapX-4)-1),max(0,abs(\MapY-1.5)-1.5)),
+  veclen(max(0,abs(\MapX-8)-1),max(0,abs(\MapY-4.5)-1.5)))}
+\begin{ReportDiagram}{灰色为障碍物。颜色越深，离障碍越近。虚线贴近两个拐角}{fig:cost}
+  \begin{scope}[scale=.91]
+    \ReportCostMap{24}{12}{.5}{100*max(0,1-\Clearance/1.5)}
+    \ReportMap[.5]{12}{6}
+    \BlockScene
+    \ReportRoute[report compare]{(1,1) (2.85,3.2) (5.1,3.2) (6.9,2.8) (9.15,2.8) (11,5)}
+    \ReportRoute{(1,1) (2,4) (5,4) (7,2) (10,2) (11,5)}
+  \end{scope}
+\end{ReportDiagram}
+代价 $C=100\max(0,1-d/1.5)$，$d$ 是到最近障碍物的距离，单位为 m。实线路径在狭窄处留出更多间距。具体选择还取决于路径长度和运动约束。
+
+\section{如果只沿势能下降方向走呢？}
+\begin{ReportDiagram}{目标点产生吸引，障碍附近产生排斥。箭头只表示局部下降方向}{fig:potential}
+  \begin{scope}[scale=.86]
+    \ReportMap{12}{6}
+    \ReportPotential{.5,1.5,...,11.5}{.5,1.5,...,5.5}{1}
+      {(.05*((\MapX-11)^2+(\MapY-5)^2)+3*max(0,1-\Clearance/1.5)^2)}
+    \BlockScene
+  \end{scope}
+\end{ReportDiagram}
+势函数取目标距离平方的 0.05 倍，加上 $3(C/100)^2$。局部方向可能引向极小值。图中两条路径均由示例给定，未运行规划器。
+
+\clearpage
+\chapter{请求已经发出，结果在哪一拍有效？}
+把数字量按同一个采样时刻对齐。每格为 $1\,\mathrm{\mu s}$，左侧从零开始计时。实线的上、下两级分别代表逻辑 1 和 0。本图中间的点线表示该段未驱动。
+\begin{ReportDiagram}{请求、忙信号、数据有效窗口和数据线。虚线标出读取时刻}{fig:bits}
+  \begin{ReportLogic}{12}
+    \ReportSignal{REQ}{010000100000}
+    \ReportSignal[ReportAuxiliary]{BUSY}{001100011100}
+    \ReportSignal{VALID}{000011000011}
+    \ReportSignal[ReportAuxiliary]{DATA}{zzzz11zzzz00}
+    \foreach \i in {0,2,...,12}{\ReportBitLabel{\i}{\i}}
+    \ReportSample{4.5}
+    \ReportSample{9.5}
+  \end{ReportLogic}
+\end{ReportDiagram}
+第一次在 $4.5\,\mathrm{\mu s}$ 读取，数据有效。第二次也按固定延迟读取，到了 $9.5\,\mathrm{\mu s}$，设备仍忙。要等到第 10 微秒，第二个有效窗口才打开。
+\section{UART 连着两位都是 1，怎么看出分界？}
+\begin{ReportDiagram}{UART 8N1 发送十六进制 53。虚线表示八个数据位的中心}{fig:uart}
+  \ReportUART{83}
+\end{ReportDiagram}
+起始位拉低，随后从最低位 $D_0$ 依次发送。按时间读出
+$1,1,0,0,1,0,1,0$。相邻两个 1 中间没有电平跳变，接收端依据位周期区分。
+\[
+  T_{\mathrm{bit}}=\frac{1}{115200}\,\mathrm{s}\approx8.68\,\mathrm{\mu s},
+  \qquad T_{\mathrm{frame}}=10T_{\mathrm{bit}}\approx86.81\,\mathrm{\mu s}.
+\]
+帧时长只计起始位、八个数据位和一个停止位，不计两端的空闲时间。
+
+\clearpage
+\chapter{同一条总线，什么时候采样，什么时候退出？}
+\section{SPI 的采样沿由谁决定？}
+主机和从机约定时钟极性与相位。本例使用模式 0，时钟空闲时为低，在上升沿采样。主机发送十六进制 96，从机同时送回十六进制 35，均从最高位开始。
+\begin{ReportDiagram}{SPI 模式 0，片选低有效。橙色虚线从 $D_7$ 到 $D_0$ 标出采样沿}{fig:spi}
+  \ReportSPI[0]{150}{53}
+\end{ReportDiagram}
+每格为半个时钟周期。首位在第一个上升沿之前已稳定。传输窗口外的数据线状态用点线省略。
+
+\section{CAN 上两个节点同时发，哪一个先退出？}
+A、B 同时发送标准数据帧，11 位标识符分别为十六进制 100 和 108。
+S 为帧起始位，数字标出标识符位序，F 为填充位。最下一行是总线实际传输的逻辑值。
+\begin{ReportDiagram}{经典 CAN 仲裁片段。竖线标出首次分歧，B 随后停止驱动}{fig:can}
+  \ReportCAN{256}{264}
+\end{ReportDiagram}
+在标识符第 3 位，A 发显性 0，B 发隐性 1。B 读回 0，失去仲裁。
+总线连续出现五个 0 后插入一个 1。该位不属于标识符。这里只展开帧起始和标识符，后续字段省略。
+\end{document}

@@ -1,0 +1,27 @@
+% !TEX root = ../main.tex
+\chapter{自动统计、调参与版本对比}\label{ch:stats}
+\Task{从 CSV 生成统计表}
+输入按行配对，先统一采样时刻、工况与单位。首行列名，UTF-8 逗号分隔，选中列只填数字。不要使用带引号的字段。仅统计无需开启绘图。
+\TryCase{stats}
+\Task{在正文和表格中复用单项指标}
+\TryCase{gain}
+\GuideTable{42mm}{参数}{计算规则}{
+\K{min}、\K{max} & 选中列的最小值和最大值。绝对误差应预先取绝对值。\\
+\K{mean}、\K{rms} & 算术平均和均方根。按样本等权，采样间隔不均时也不按时长加权。\\
+\K{p95} & 升序第 $\lceil0.95n\rceil$ 项。此处有 17 个样本，取第 17 项。\\
+\K{lower}、\K{higher} & 越小越好用前者，越大越好用后者。正数代表改善，基线为零显示横线。\\
+第二组方括号 & 统计表的 \K{[2]} 控制指标小数位。单项改善率用 \K{[1]} 保留一位。\\
+}
+若越小越好，改善率为 $(a-b)/|a|$，其中 $a$ 是基线，$b$ 是候选值。越大越好时取相反数。一张统计表共用同一个方向。
+\clearpage
+\section{把参数变化和性能结果分开}
+\Task{写清新值在哪种条件下生效}
+\TryCase{param}
+这些参数仅用于本例的离线回放。配置原文见\Go{sec:log}{外部配置文件}。
+\Task{对比三个版本}
+\TryCase{versions}
+先取数，再填表。每个版本追加一行，跨页重复表头。对比图表中的前后名称用下面两行修改，局部改名可用分组限定范围。
+\begin{lstlisting}[style=guide]
+\renewcommand{\CaseBeforeName}{基线}
+\renewcommand{\CaseAfterName}{候选}
+\end{lstlisting}

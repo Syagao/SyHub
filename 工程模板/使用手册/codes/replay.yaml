@@ -1,0 +1,6 @@
+replay:
+  tick_ms: 5
+  keep_source_time: true
+  warn_age_ms: 10
+  record_frame_id: true
+  output: "trace.csv"

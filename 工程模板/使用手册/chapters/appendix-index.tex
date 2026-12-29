@@ -1,0 +1,33 @@
+% !TEX root = ../main.tex
+\chapter{代码片段、写作技能与完整样例}\label{app:snips}
+\Task{VS Code 补全}
+打开工程模板或新建案例文件夹。在 \K{.tex} 文件中输入 \K{ml}，按 \K{Ctrl+Space} 选择片段，按 \K{Tab} 填写各项。替换路径、列名和标识。
+\GuideTable{81mm}{片段前缀}{插入内容}{
+\K{mlquestion, mltransition, mlpoint} & 问题、过渡与重点句\\
+\K{mlexperience, mlpitfall, mlevidence} & 经验、踩坑与证据状态\\
+\K{mlconditions, mlfindings} & 复现条件与排查表\\
+\K{mlchange, mlresult, mlfinal, mlissue} & 改动、进度、结论与遗留问题\\
+\K{mlcompare, mldiff, mllog, mlmarklog} & 代码对照、补丁与日志标注\\
+\K{mltimeline, mlcalls, mlevolution, mlcheck} & 事件、调用、演进与排查图\\
+\K{mlphotos, mlcurvepair, mlmetrics} & 图片、曲线和手工指标对比\\
+\K{mltiming, mlsignals, mlzoom} & 时序、多信号与局部放大\\
+\K{mlstats, mlmetricvalue, mlgain} & 自动统计、单值与改善率\\
+\K{mlparams, mlversions, mlconfig} & 调参、版本与配置文件\\
+\K{mlswitch, mllayer, mlproof} & 图片切换、图层与推导往返\\
+}
+\Task{调用工程写作技能}
+在案例目录中指定 \K{.agents/skills/write-mylatex-case/SKILL.md}，或直接调用下面的技能。附上可复核的输入文件。
+\begin{lstlisting}[style=guide]
+用 $write-mylatex-case 把回放日志和改动写成故障排查案例。
+标注证据行号，没有实车记录的结论写为待验证，编译后检查 PDF。
+\end{lstlisting}
+\Task{去工程模板的 examples 目录查源码}
+各示例在自己的目录打开 \K{main.tex} 或 \K{main.pdf}。示例依赖上级模板样式。新建项目不复制示例数据，复用时一并带上用到的文件。
+\GuideTable{50mm}{示例子目录}{可直接查看的内容}{
+完整工程案例 & 双夹臂从最初方案到逐步改进的完整文章。\\
+复现与排查、方案对比 & 证据、回顾表、补丁、对比图和排查流程。\\
+研发实验 & 多信号、CSV、参数、版本和日志关键行。\\
+高级科研绘图 & 频响、矩阵、轨迹和统计分布。\\
+机器人与嵌入式绘图 & 车体、机械臂、传感器、地图和总线时序。\\
+交互式文档 & 图片与曲线切换。另有 \K{打印版.pdf}。\\
+}

@@ -1,0 +1,24 @@
+% !TEX root = ../main.tex
+% 同一俯视视角，两侧以朝向车体中心的收拢位置为零。
+\begin{ReportDiagram}[placement=here]{同一次打开动作，中途和到位时的俯视示意}{fig:arms}
+  \foreach \offset/\leftangle/\rightangle/\stage in
+      {0/40/25/打开途中,7.2/90/90/两臂到位}{
+    \begin{scope}[shift={(\offset,0)}]
+      \filldraw[draw=ReportLine,fill=ReportTint,rounded corners=3pt]
+        (-2.75,-.38) rectangle (2.75,.38);
+      \node[text=ReportBaseline] at (0,-.1) {车体};
+      \foreach \side/\ang/\ink in {1/\leftangle/ReportPrimary,-1/\rightangle/ReportAuxiliary}{
+        \begin{scope}[shift={({-2.25*\side},.38)},xscale=\side]
+          \draw[report projection] (0,0) -- (2,0);
+          \draw[draw=\ink,line width=5pt,line cap=round] (0,0) -- (\ang:2);
+          \draw[draw=\ink,->] (1.08,0) arc[start angle=0,end angle=\ang,radius=1.08];
+          \filldraw[fill=white,draw=\ink,line width=1pt] (0,0) circle[radius=.12];
+          \fill[\ink] (0,0) circle[radius=.045];
+          \node[font=\ReportDiagramLabelFont,text=\ink,inner sep=0pt]
+            at ({.5*\ang}:1.68) {\(\ang^\circ\)};
+        \end{scope}
+      }
+      \node at (0,-.78) {\stage};
+    \end{scope}
+  }
+\end{ReportDiagram}

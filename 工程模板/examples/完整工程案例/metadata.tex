@@ -1,0 +1,39 @@
+% !TEX root = main.tex
+% 题名、作者、日期可直接改。改模式时保留同一套章节文件。
+\newcommand{\ReportMode}{report} % technical / report / note
+\newcommand{\CaseType}{evolution} % evolution / debug / optimization / practice
+\newcommand{\CaseReviewOptions}{evolution=false,diagnosis=false} % 文末自动汇总
+\newcommand{\doctitle}{同一条指令，为什么两只夹臂没能一起打开？}
+\newcommand{\docshorttitle}{停车机器人的双夹臂控制}
+\newcommand{\doccovertitle}{}
+\newcommand{\docsubtitle}{停车机器人的双夹臂控制手记}
+\newcommand{\docauthor}{Syagao}
+\newcommand{\docnumber}{}
+\newcommand{\projectname}{}
+\newcommand{\doctype}{\CaseTypeName}
+\newcommand{\docversion}{V0.1}
+\newcommand{\docdate}{2026 年 12 月 29 日}
+\newcommand{\docstatus}{草稿} % 草稿、评审稿、正式发布、已废弃
+\newcommand{\docclassification}{}
+\newcommand{\docsoftware}{}
+\newcommand{\doccommit}{}
+\newcommand{\docabstract}{}
+\newcommand{\docconclusion}{}
+% 文章引言，无标签。留空即隐藏，通常不必再写摘要。
+\newcommand{\CaseLead}{让两只夹臂打开，程序里只写了两行。可站在车旁看，右臂总像是慢了半拍。翻开日志，左右两边的速度指令分毫不差，最后也都报了到位。要找出差距藏在哪里，我们得把录像往回倒几秒。}
+
+\newcommand{\ReportManagement}{revisions=false,sync-revision=false,watermark=off}
+\newcommand{\ReportModeOptions}{}
+\newcommand{\ReportOverrides}{}
+\newcommand{\ReportNavigation}{
+  toc=true,toc-depth=1,bookmarks-depth=1,bookmarks-open-level=1,header-links=true,
+  list-figures=false,list-tables=false,list-listings=false,list-algorithms=false,
+  list-symbols=false,list-acronyms=false
+}
+% 问题标题前检查剩余行数。就地排图时，为紧随图题的解释留两行。
+\newcommand{\ReportBody}{chapter-mode=continuous,section-lines=11}
+\newcommand{\ReportImageSettings}{placement=here,follow-lines=2,missing=placeholder,svg=false,draft=false}
+% ReportDiagram 直接可用。统计图和 CSV 读表需设置 plots=true。
+% science=true 启用高级科研绘图，并自动启用 plots。
+% robotics=true 启用机器人几何、导航与数字通信时序。
+\newcommand{\ReportFeatures}{math-font=classic,plots=false,science=false,robotics=false,bibliography=false}

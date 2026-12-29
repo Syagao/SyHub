@@ -1,0 +1,9 @@
+% !TEX root = ../../main.tex
+\begin{CaseMarkedLog}{id=clock,mark={3,5}}
+15 ms  INFO  frame=4  source=15  age=0
+20 ms  INFO  frame=4  source=15  age=5
+25 ms  WARN  frame=4  source=15  age=10
+35 ms  WARN  frame=4  source=15  age=20
+40 ms  INFO  frame=5  source=40  age=0
+\end{CaseMarkedLog}
+\CaseLogRef{clock}{3}首次告警，\CaseLogRef{clock}{5}恢复更新。

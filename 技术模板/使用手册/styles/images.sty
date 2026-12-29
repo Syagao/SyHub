@@ -3,11 +3,13 @@
 \RequirePackage{graphicx}
 \RequirePackage{subcaption}
 \RequirePackage{placeins}
+\RequirePackage{needspace}
 \providecommand{\ReportImageSettings}{}
 \RequirePackage{styles/image-tools}
 
 \ExplSyntaxOn
 \int_new:N \l__ri_cols_int
+\int_new:N \l__ri_follow_int
 \tl_new:N \l__ri_place_tl
 \tl_new:N \l__ri_fit_tl
 \fp_new:N \l__ri_min_fp
@@ -16,6 +18,7 @@
   {
     placement .choices:nn = {near,auto,here,page,landscape}
       { \tl_set_eq:NN \l__ri_place_tl \l_keys_choice_tl },
+    follow-lines .int_set:N = \l__ri_follow_int,
     orientation .choice:,
     orientation / portrait .meta:n = {placement=page},
     orientation / landscape .meta:n = {placement=landscape},
@@ -52,6 +55,7 @@
 
 \dim_new:N \l__ri_available_dim
 \box_new:N \l__ri_block_box
+\tl_new:N \l__ri_controls_tl
 \dim_new:N \l__ri_cell_dim
 \dim_new:N \l__ri_limit_dim
 \dim_new:N \l__ri_row_dim
@@ -80,6 +84,8 @@
       { \__ri_error:n {columns~must~be~positive.} \int_set:Nn \l__ri_cols_int {1} }
     \int_set:Nn \l__ri_rows_int
       { \int_div_truncate:nn {\l__ri_count_int+\l__ri_cols_int-1}{\l__ri_cols_int} }
+    % 交互图组按单张图估算高度，各状态共用同一行。
+    \bool_if:NT \l__ri_single_bool { \int_set:Nn \l__ri_rows_int {1} }
     \dim_set:Nn \l__ri_gap_dim {\l__ri_gap_tl}
     \dim_compare:nNnT {\dim_min:nn {\l__ri_gap_dim}{\l__ri_rowgap_tl}} < {0pt}
       { \__ri_error:n {Image~gaps~must~be~nonnegative.} }
@@ -253,6 +259,8 @@
               {\pagegoal-\pagetotal-\pagedepth-\parskip-\intextsep-2pt}
             \str_if_eq:VnT \l__ri_place_tl {near}
               { \dim_sub:Nn \l__ri_available_dim {\intextsep} }
+            \str_if_eq:VnT \l__ri_place_tl {here}
+              { \dim_sub:Nn \l__ri_available_dim {\l__ri_follow_int\baselineskip} }
           }
       }
   }
@@ -298,6 +306,7 @@
           \int_compare:nNnT {\l__ri_part_int} > {1} {\ContinuedFloat}
           \cs_set:Npn \thesubfigure {(\int_to_alph:n {\value{subfigure}})}
           #4
+          \tl_use:N \l__ri_controls_tl
           \int_compare:nNnTF {\l__ri_part_int} > {1}
             { \caption[]{#1（续）} }
             { \caption{#1}\label{#2} }
@@ -306,6 +315,20 @@
         \end{minipage}
       }
     \__ri_shrink:
+    % 就地图按实际盒高预留图后解释行。接近整页时只保证图和题注完整。
+    \str_if_eq:VnT \l__ri_place_tl {here}
+      {
+        \int_compare:nNnT {\l__ri_follow_int} > {0}
+          {
+            \ifinner\else
+              \dim_set:Nn \l__ri_height_dim
+                { \box_ht:N \l__ri_block_box + \box_dp:N \l__ri_block_box
+                  + \intextsep + 2\parskip + \l__ri_follow_int\baselineskip }
+              \dim_compare:nNnT {\l__ri_height_dim} < {\textheight}
+                { \Needspace{\l__ri_height_dim} }
+            \fi
+          }
+      }
     \noindent\hbox_to_wd:nn {\linewidth}{\hfil\box_use_drop:N \l__ri_block_box\hfil}\par
     \str_case:Vn \l__ri_place_tl
       {

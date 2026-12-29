@@ -1,0 +1,10 @@
+% !TEX root = ../../main.tex
+\begin{CaseCalls}{回放程序的调用方向}{fig:calls}
+  \CaseFunction[report focus]{tick}{replay_tick()}
+  \CaseFunction[right=20mm of tick]{read}{read_cache()}
+  \CaseFunction[right=20mm of read]{age}{sample_age()}
+  \CaseFunction[below=9mm of read]{warn}{log_warning()}
+  \CaseCall{tick}{read}
+  \CaseCall{read}{age}
+  \CaseCall{tick}{warn}
+\end{CaseCalls}

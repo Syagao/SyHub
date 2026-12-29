@@ -1,0 +1,39 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/research}[2026/12/29 Research reports and experiments]
+\RequirePackage{styles/comparison}
+\RequirePackage{styles/statistics}
+\RequirePackage{styles/engineering}
+\RequirePackage{styles/experiments}
+% 与工程模板的环境、证据记录共用写法。报告的章节及导航仍由技术模板管理。
+\newcommand{\case@aside}[3]{%
+  \IfBlankF{#3}{%
+    \par\Needspace{3\baselineskip}\addvspace{6pt}%
+    \ReportSmall\color{ReportMuted}%
+    \leftskip=1.5\ccwd\rightskip=1\ccwd\parindent=0pt
+    \noindent{\CoverKai\color{#1}\llap{\rule[-.14em]{1pt}{.98em}\hspace{.65em}}#2}%
+    \nobreak\hspace{.8em}\ignorespaces#3\par\addvspace{6pt}}}
+\NewDocumentEnvironment{CaseConditions}{O{测试环境与复现条件} m}{%
+  \par\Needspace{7\baselineskip}%
+  \begin{ReportLongTable}{#1}{#2}
+    {>{\raggedright\arraybackslash}p{.23\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.77\linewidth-2\tabcolsep\relax}}
+    {项目 & 条件与操作}
+}{\end{ReportLongTable}}
+\newcommand{\CaseCondition}[2]{#1 & #2\tabularnewline}
+
+\NewDocumentEnvironment{CaseInvestigation}{O{故障排查记录} m}{%
+  \par\Needspace{7\baselineskip}%
+  \begin{ReportLongTable}{#1}{#2}
+    {>{\raggedright\arraybackslash}p{.28\linewidth}
+     >{\raggedright\arraybackslash}p{.36\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.36\linewidth-4\tabcolsep\relax}}
+    {检查项 & 观察与证据 & 判断或下一步}
+}{\end{ReportLongTable}}
+\newcommand{\CaseFinding}[3]{#1 & #2 & #3\tabularnewline}
+
+% 和工程经验使用同一条细线。即使黑白打印也能读出判断依据。
+\newcommand{\case@note}[3]{\IfBlankF{#3}{\begingroup\case@aside{#1}{#2}{#3}\endgroup}}
+\NewDocumentCommand{\CaseFact}{+m}{\case@note{ReportAccent}{已知事实}{#1}}
+\NewDocumentCommand{\CaseHypothesis}{+m}{\case@note{ReportAuxiliary}{初步假设}{#1}}
+\NewDocumentCommand{\CasePending}{+m}{\case@note{ReportCautionColor}{待验证}{#1}}
+\NewDocumentCommand{\CaseOpenIssue}{O{遗留问题} +m}{\case@note{ReportCautionColor}{#1}{#2}}

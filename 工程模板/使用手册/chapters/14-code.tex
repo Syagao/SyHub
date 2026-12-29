@@ -1,0 +1,36 @@
+% !TEX root = ../main.tex
+\chapter{代码、算法与参考文献}\label{ch:code}
+\section{引用源码行与算法步骤}\label{sec:code}
+\begin{lstlisting}[style=guide]
+\ReportCode[language=Python]{codes/spacing.py}{采样间距}{lst:spacing}
+\end{lstlisting}
+\ReportCode[language=Python]{codes/spacing.py}{采样间距}{lst:spacing}
+截取 2 至 4 行加 \K{firstline=2,lastline=4,firstnumber=2}。\\
+\K{\textbackslash{}CodeLineRef\{lst:spacing\}\{4\}} 跳到\CodeLineRef{lst:spacing}{4}。
+
+\Task{伪代码与自动步号}
+\begin{lstlisting}[style=guide]
+\begin{ReportAlgorithm}{匀速段的采样间距}{alg:spacing}
+  \Require 速度 \(v\)、正周期 \(T\)
+  \State \(d \gets \lvert v\rvert T\)\AlgStepLabel{step:calc}
+  \State \Return \(d\)
+\end{ReportAlgorithm}
+\end{lstlisting}
+\begin{ReportAlgorithm}{匀速段的采样间距}{alg:spacing}
+  \Require 速度 \(v\)、正周期 \(T\)
+  \State \(d \gets \lvert v\rvert T\)\AlgStepLabel{step:calc}
+  \State \Return \(d\)
+\end{ReportAlgorithm}
+\FloatBarrier
+\K{\textbackslash{}AlgStepRef\{alg:spacing\}\{step:calc\}} 跳到\AlgStepRef{alg:spacing}{step:calc}。增删步骤后自动更新步号。引用整体用 \K{\textbackslash{}AlgRef} 或 \K{\textbackslash{}CodeRef}。
+
+\section{参考文献与 Biber}\label{sec:bib}
+在 \K{\textbackslash{}ReportFeatures} 设 \K{bibliography=true}，将条目写入 \K{references.bib}。
+\begin{lstlisting}[style=guide]
+@manual{guide,
+  author = {{Syagao}}, title = {工程模板使用手册}, year = {2026}
+}
+\end{lstlisting}
+正文写 \K{\textbackslash{}cite\{guide\}}，末尾保留 \K{\textbackslash{}ReportPrintReferences}。
+
+配方选“XeLaTeX → Biber → XeLaTeX × 2”，或用\Go{sec:build}{自动检查命令}。

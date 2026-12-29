@@ -1,0 +1,18 @@
+% !TEX root = ../main.tex
+\begin{ReportDiagram}[placement=here]{每隔 10 ms 执行一次控制任务，第三次执行时没有新反馈}{fig:timing}
+  \node[left] at (-.35,1.2) {控制任务};
+  \node[left] at (-.35,0) {反馈到达};
+  \foreach \y in {0,1.2} \draw[report axis,->] (-.35,\y) -- (10.6,\y);
+  \foreach \i in {0,...,4}{
+    \draw[report grid,dashed] (2.4*\i,1.2) -- (2.4*\i,0);
+    \fill[ReportAuxiliary] (2.4*\i-.09,1.11) rectangle (2.4*\i+.09,1.29);
+    \node[above,font=\ReportDiagramLabelFont] at (2.4*\i,1.35)
+      {\the\numexpr10*\i\relax\,ms};
+    \ifnum\i=2
+      \draw[ReportPrimary,fill=white,line width=.9pt] (4.8,0) circle (.11);
+      \node[below,text=ReportAccent,font=\ReportDiagramLabelFont] at (4.8,-.13) {缺一帧};
+    \else
+      \fill[ReportPrimary] (2.4*\i,0) circle (.10);
+    \fi
+  }
+\end{ReportDiagram}

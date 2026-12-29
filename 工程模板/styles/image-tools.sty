@@ -1,0 +1,192 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/image-tools}[2026/12/28 Image search, details and series]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% 标注点使用显示区域的归一化坐标，原点为左下角。
+\tikzset{
+  report pointer/.style={-{Stealth[length=2.3mm,width=1.7mm]},draw=ReportAccent,
+    line width=.9pt,preaction={draw=white,line width=2.2pt}},
+  report pin/.style={circle,fill=ReportAccent,text=white,draw=white,
+    line width=.65pt,minimum size=5.5mm,inner sep=1pt,font=\CoverLatin\small},
+  report region/.style={draw=ReportPrimary,line width=1pt,
+    preaction={draw=white,line width=2.6pt}}}
+\newcommand{\ReportArrow}[2]{\draw[report pointer] (#1) -- (#2);}
+\newcommand{\ReportMarker}[2]{\node[report pin] at (#2) {#1};}
+\newcommand{\ReportCallout}[3]{\ReportArrow{#2}{#3}\ReportMarker{#1}{#2}}
+\def\report@rectangle#1,#2,#3,#4\@nil{\draw[report region] (#1,#2) rectangle (#3,#4);}
+\newcommand{\ReportRegion}[1]{\report@rectangle#1\@nil}
+\newcommand{\report@overlay}[4]{%
+  \begin{tikzpicture}[x=#1,y=#2]
+    \path[use as bounding box] (0,0) rectangle (1,1);
+    \begin{scope}[overlay]
+      \node[anchor=south west,inner sep=0pt,outer sep=0pt] at (0,0) {#3};
+      \clip (0,0) rectangle (1,1);
+      #4
+    \end{scope}
+  \end{tikzpicture}}
+\newcommand{\report@draftbox}[3]{%
+  \report@overlay{#1}{#2}{}{%
+    \filldraw[fill=ReportTint,draw=ReportLine] (0,0) rectangle (1,1);
+    \draw[ReportGrid] (0,0) -- (1,1) (1,0) -- (0,1);
+    \node[text width=.88#1,inner sep=0pt,align=center,text=ReportBaseline,
+      font=\CoverFang\ReportMono\footnotesize] at (.5,.5) {#3};}}
+
+\ExplSyntaxOn
+\int_new:N \l__ri_part_int
+\seq_new:N \l__ri_pending_seq
+\box_new:N \l__ri_raw_box
+\dim_new:N \l__ri_w_dim
+\dim_new:N \l__ri_h_dim
+\clist_new:N \l__ri_ext_clist
+\tl_new:N \l__ri_cache_tl
+\keys_define:nn {report/picture}
+  {
+    crop .clist_set:N = \l__ri_crop_clist,
+    marks .tl_set:N = \l__ri_marks_tl
+  }
+\keys_define:nn {report/images}
+  {
+    paths .clist_set:N = \l__ri_paths_clist,
+    paths .initial:n = {figures,figures/experiment,figures/comparison},
+    svg .bool_set:N = \l__ri_svg_bool,
+    draft .bool_set:N = \l__ri_draft_bool,
+    crop .code:n = { \keys_set:nn {report/picture}{crop={#1}} },
+    marks .code:n = { \keys_set:nn {report/picture}{marks={#1}} },
+    note .tl_set:N = \l__ri_note_tl,
+    source .tl_set:N = \l__ri_source_tl,
+    rows-per-page .int_set:N = \l__ri_perpage_int,
+    rows-per-page .initial:n = 2
+  }
+
+\NewDocumentCommand \IfReportSVGTF { m m }
+  { \bool_if:NTF \l__ri_svg_bool {#1}{#2} }
+
+% 先查所写路径，再按配置目录搜索。每个目录内 PDF 优先。
+\cs_new_protected:Npn \__ri_find:n #1
+  {
+    \clist_map_inline:Nn \l__ri_ext_clist
+      {
+        \file_if_exist:nT {#1##1}
+          { \tl_set:Ne \l__ri_path_tl {#1##1} \clist_map_break: }
+      }
+  }
+\cs_new_protected:Npn \__ri_resolve:n #1
+  {
+    \tl_clear:N \l__ri_path_tl
+    \regex_match:nnTF { \.[a-zA-Z0-9]+ \Z } {#1}
+      { \clist_set:Nn \l__ri_ext_clist { {} } }
+      {
+        \clist_set:Nn \l__ri_ext_clist {.pdf,.png,.jpg,.jpeg,.PDF,.PNG,.JPG,.JPEG}
+        \bool_if:NT \l__ri_svg_bool { \clist_put_right:Nn \l__ri_ext_clist {.svg,.SVG} }
+      }
+    \__ri_find:n {#1}
+    \clist_map_inline:Nn \l__ri_paths_clist
+      {
+        \tl_if_empty:NF \l__ri_path_tl { \clist_map_break: }
+        \__ri_find:n {##1/#1}
+      }
+    \exp_args:NnV \regex_match:nnT { \.[sS][vV][gG] \Z } \l__ri_path_tl
+      {
+        \bool_if:NTF \l__ri_svg_bool
+          {
+            \tl_set:Ne \l__ri_cache_tl {.build/svg/\l__ri_path_tl.pdf}
+            \file_if_exist:nTF {\l__ri_cache_tl}
+              {
+                \file_compare_timestamp:nNnTF {\l__ri_path_tl}>{\l__ri_cache_tl}
+                  { \__ri_svg_missing: }
+                  { \tl_set_eq:NN \l__ri_path_tl \l__ri_cache_tl }
+              }
+              { \__ri_svg_missing: }
+          }
+          { \PackageWarning{styles/images}{SVG~disabled.~Set~svg=true}
+            \tl_clear:N \l__ri_path_tl }
+      }
+  }
+\cs_new_protected:Npn \__ri_svg_missing:
+  {
+    \PackageWarning{styles/images}{SVG~cache~missing~or~stale:~\l__ri_path_tl.
+      ~Run~python~tools/images.py~svg}
+    \tl_clear:N \l__ri_path_tl
+  }
+
+% 先按原图比例选取局部，再由主模块做尺寸约束和网格对齐。
+\cs_new_protected:Npn \__ri_crop:nnnn #1#2#3#4
+  {
+    \fp_compare:nF {0<=#1<#3<=1 && 0<=#2<#4<=1}
+      { \__ri_error:n {Invalid~crop.~Use~0<=left<right<=1,~0<=bottom<top<=1.} }
+    \dim_set:Nn \l__ri_w_dim {\box_wd:N \l__ri_raw_box}
+    \dim_set:Nn \l__ri_h_dim {\box_ht:N \l__ri_raw_box}
+    \box_set_trim:Nnnnn \l__ri_raw_box
+      {\fp_to_dim:n {#1*\l__ri_w_dim}}{\fp_to_dim:n {#2*\l__ri_h_dim}}
+      {\fp_to_dim:n {(1-#3)*\l__ri_w_dim}}{\fp_to_dim:n {(1-#4)*\l__ri_h_dim}}
+    \box_set_clipped:N \l__ri_raw_box
+  }
+\cs_new_protected:Npn \__ri_read_picture:
+  {
+    \hbox_set:Nn \l__ri_raw_box
+      {
+        \bool_if:NTF \l__ri_draft_bool
+          { \ifdefined\ReportReleaseCheck\typeout{REPORT-FAIL: draft-image}\fi
+            \includegraphics[draft]{\l__ri_path_tl} }
+          { \includegraphics{\l__ri_path_tl} }
+      }
+    \clist_if_empty:NF \l__ri_crop_clist
+      {
+        \int_compare:nNnTF {\clist_count:N \l__ri_crop_clist} = {4}
+          { \use:e { \__ri_crop:nnnn
+            {\clist_item:Nn \l__ri_crop_clist {1}}{\clist_item:Nn \l__ri_crop_clist {2}}
+            {\clist_item:Nn \l__ri_crop_clist {3}}{\clist_item:Nn \l__ri_crop_clist {4}} } }
+          { \__ri_error:n {crop~expects~four~coordinates.} }
+      }
+    \box_use_drop:N \l__ri_raw_box
+  }
+\cs_new_protected:Npn \__ri_decorate:Nn #1#2
+  {
+    \dim_set:Nn \l__ri_w_dim {\box_wd:N #1}
+    \dim_set:Nn \l__ri_h_dim {\box_ht:N #1}
+    \bool_if:NTF \l__ri_draft_bool
+      { \hbox_set:Nn #1 { \report@draftbox{\l__ri_w_dim}{\l__ri_h_dim}
+          {\str_map_inline:nn {#2}{##1\allowbreak}} } }
+      {
+        \tl_if_empty:NF \l__ri_marks_tl
+          { \hbox_set:Nn #1 { \report@overlay{\l__ri_w_dim}{\l__ri_h_dim}
+              {\box_use:N #1}{\l__ri_marks_tl} } }
+      }
+  }
+\cs_generate_variant:Nn \__ri_decorate:Nn {c}
+
+% 两幅图共用一个文件。左图标出范围，右图按所选范围放大。
+\NewDocumentCommand \ReportZoomImage { O{} m m m m }
+  {
+    \begin{ReportImagePair}[allow-upscale=true,fit=contain,#1]{#4}{#5}
+      \ReportSubImage[marks={\ReportRegion{#3}}]{#2}{全图}{#5-full}
+      \ReportSubImage[crop={#3}]{#2}{局部放大}{#5-detail}
+    \end{ReportImagePair}
+  }
+
+% 每个分组最多排指定行数。续页不再写插图目录，沿用 caption 的子图计数。
+\cs_new_protected:Npn \__ri_series:nn #1#2
+  {
+    \int_compare:nNnF {\int_min:nn {\l__ri_cols_int}{\l__ri_perpage_int}} > {0}
+      { \__ri_error:n {columns~and~rows-per-page~must~be~positive.}
+        \int_set:Nn \l__ri_cols_int {1} \int_set:Nn \l__ri_perpage_int {1} }
+    \tl_set:Nn \l__ri_place_tl {here}
+    \int_zero:N \l__ri_part_int
+    \seq_set_eq:NN \l__ri_pending_seq \l__ri_items_seq
+    \bool_until_do:nn {\seq_if_empty_p:N \l__ri_pending_seq}
+      {
+        \int_incr:N \l__ri_part_int
+        \int_compare:nNnT {\l__ri_part_int} > {1} {\clearpage}
+        \seq_clear:N \l__ri_items_seq
+        \int_step_inline:nn
+          {\int_min:nn {\seq_count:N \l__ri_pending_seq}
+                       {\l__ri_cols_int*\l__ri_perpage_int}}
+          {
+            \seq_pop_left:NN \l__ri_pending_seq \l_tmpa_tl
+            \seq_put_right:NV \l__ri_items_seq \l_tmpa_tl
+          }
+        \__ri_place:nn {#1}{#2}
+      }
+  }
+\ExplSyntaxOff

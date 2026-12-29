@@ -19,7 +19,7 @@
 \K{\textbackslash{}docdate} & 固定更新日期，如 2026 年 12 月 28 日。\\
 }
 \Task{每章一个文件}
-在 \K{chapters/02-test.tex} 写章节内容。章号由 \K{main.tex} 的载入顺序决定。
+在 \K{chapters/04-test.tex} 写章节内容。章号由 \K{main.tex} 的载入顺序决定。
 \begin{lstlisting}[style=guide]
 % !TEX root = ../main.tex
 \chapter{验证方法}\label{chap:test}
@@ -29,8 +29,10 @@
 \end{lstlisting}
 在 \K{main.tex} 中，将章节放在 \K{\textbackslash{}ReportStart} 和 \K{\textbackslash{}ReportPrintReferences} 之间。附录前只写一次 \K{\textbackslash{}appendix}，每个附录仍以 \K{\textbackslash{}chapter} 起头。
 \begin{lstlisting}[style=guide]
-\input{chapters/01-main}
-\input{chapters/02-test}
+\input{chapters/01-overview}
+\input{chapters/02-design}
+\input{chapters/03-summary}
+\input{chapters/04-test}
 \appendix
 \input{chapters/appendix-data}
 \end{lstlisting}

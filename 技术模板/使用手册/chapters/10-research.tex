@@ -1,0 +1,69 @@
+% !TEX root = ../main.tex
+\chapter{研发对比与实验统计}\label{ch:research}
+\Task{同一参考值下比较三组数据}
+第一行写 \K{trial,ref,A,B,C}。方括号填参考列，随后依次填数据文件、测量列和组名。
+\begin{lstlisting}[style=guide]
+\ReportStudy[ref]{data/bench.csv}{A}{A}
+\ReportStudy[ref]{data/bench.csv}{B}{B}
+\ReportStudy[ref]{data/bench.csv}{C}{C}
+\begin{ReportBenchmarks}{测量误差}{tab:bench}{A,B,C}
+  \ReportRank[none][0]{样本数}{n}
+  \ReportRank{MAE（mm）}{mae}
+  \ReportRank{RMSE（mm）}{rmse}
+\end{ReportBenchmarks}
+\end{lstlisting}
+\ReportStudy[ref]{data/bench.csv}{A}{A}
+\ReportStudy[ref]{data/bench.csv}{B}{B}
+\ReportStudy[ref]{data/bench.csv}{C}{C}
+\begin{ReportBenchmarks}{测量误差}{tab:bench}{A,B,C}
+  \ReportRank[none][0]{样本数}{n}
+  \ReportRank{MAE（mm）}{mae}
+  \ReportRank{RMSE（mm）}{rmse}
+\end{ReportBenchmarks}
+\K{lower} 加粗最小值，\K{higher} 加粗最大值，\K{none} 关闭排名。第二个方括号设小数位。使用原值排名，支持并列。以上为模拟数据。
+\GuideTable{55mm}{指标名}{统计口径}{
+\K{n, min, max, mean, median} & 数量、极值、算术平均、中位数。\\
+\K{rms, var, sd, se} & 均方根、样本方差、样本标准差和均值标准误。后三项至少两个样本。\\
+\K{p90, p95, p99} & 最近秩分位数，向上取整。\\
+\K{mae, rmse} & 对参考列逐行计算平均绝对误差和均方根误差。省略参考列时不可用。\\
+}
+\Task{正文引用与均值置信区间}
+\begin{lstlisting}[style=guide]
+C 的均值为 \ReportValue[2]{C}{mean} mm。
+均值区间为 \ReportMeanCI[2]{C}{2.262} mm。
+\end{lstlisting}
+C 的均值为 \ReportValue[2]{C}{mean} mm。均值区间为 \ReportMeanCI[2]{C}{2.262} mm。假设 10 个独立正态样本，双侧 95\% 区间用自由度 9 的临界值。样本量或模型变化时须另选临界值。
+
+\clearpage
+\Task{关键日志行与外部配置}
+\begin{lstlisting}[style=guide]
+\CaseLogFile[2][4]{codes/replay.txt}[id=drive,mark={3}]
+\CaseLogRef{drive}{3}
+\CaseConfigFile[highlightlines={3-4}]{codes/replay.yaml}
+  {回放配置}{cfg:run}
+\CodeLineRef{cfg:run}{4}
+\end{lstlisting}
+\CaseLogFile[2][4]{codes/replay.txt}[id=drive,mark={3}]
+\CaseLogRef{drive}{3}跳回原文件行号。不同日志段使用不同标识，截取范围只影响 PDF。
+\Task{配置参数与测试计划}
+\begin{lstlisting}[style=guide]
+\begin{ReportParameters}{回放参数}{tab:replay}
+  \ReportParameter{周期}{tick_ms}{5 ms}{1 至 50 ms}{定时回放}
+\end{ReportParameters}
+\begin{ReportTests}{告警验收}{tab:alarm}
+  \ReportTest{重读}{年龄递增}{超限告警}{待补日志}{待测}
+\end{ReportTests}
+\end{lstlisting}
+\begin{ReportParameters}{回放参数}{tab:replay}
+  \ReportParameter{周期}{tick_ms}{5 ms}{1 至 50 ms}{定时回放}
+\end{ReportParameters}
+\Task{在 VS Code 中插入组件}
+在模板的 \K{examples/研发实验/main.pdf} 查看完整效果。新建文档时需自备数据。时序波形和统计表可直接用，曲线、拟合和网格图需设 \K{plots=true}。
+\GuideTable{75mm}{片段}{用途}{
+\K{mltiming, mlsignals, mlzoom} & 控制时序、同步信号、局部放大。\\
+\K{mlhist, mlfit, mldual, mlfield} & 直方图、线性拟合、双轴、热力图或曲面。\\
+\K{mlcompare, mldiff, mlmarklog} & 代码对比、补丁、日志标注。\\
+\K{mlstudy, mlstats, mlgain} & 多组排名、基线与候选对比、改善率。\\
+\K{mlparameters, mltests, mlconditions} & 参数映射、验收表、复现条件。\\
+\K{mlcalls, mltimeline, mlconfig} & 函数调用、故障经过、配置文件。\\
+}

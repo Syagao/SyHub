@@ -17,8 +17,9 @@ FOLDERS = {
     "frontmatter": {".tex"},
     "chapters": {".tex"},
     "figures": {".tex", ".tikz", ".pdf", ".png", ".jpg", ".jpeg", ".svg"},
-    "codes": {".py", ".c", ".h", ".cpp", ".hpp", ".rs", ".m", ".java", ".js", ".ts",
-              ".cs", ".go", ".sh", ".lua", ".sql", ".txt", ".yaml", ".yml", ".json"},
+    "codes": {".diff", ".patch", ".py", ".c", ".h", ".cpp", ".hpp", ".rs", ".m", ".java", ".js", ".ts",
+              ".cs", ".go", ".sh", ".lua", ".sql", ".txt", ".yaml", ".yml", ".json",
+              ".ini", ".toml", ".cfg", ".conf", ".xml"},
     "data": {".csv", ".tsv", ".dat", ".txt", ".json"},
 }
 

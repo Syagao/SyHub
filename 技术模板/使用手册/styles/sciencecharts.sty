@@ -1,0 +1,228 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/sciencecharts}[2026/12/29 Control systems, geometry and distributions]
+\RequirePackage{styles/statistics}
+\usetikzlibrary{matrix,backgrounds,3d}
+\usepgfplotslibrary{polar,groupplots}
+
+\tikzset{
+  report transfer/.style={report node,minimum width=22mm,minimum height=10mm},
+  report sum/.style={circle,draw=ReportBaseline,fill=white,minimum size=7mm,inner sep=0pt},
+  report tap/.style={circle,inner sep=0pt,minimum size=1.6mm,fill=ReportBaseline},
+  report space/.style={x={(1cm,-.28cm)},y={(.21cm,.70cm)},z={(0cm,1cm)}},
+  report matrix/.style={matrix of math nodes,left delimiter={[},right delimiter={]},
+    ampersand replacement=\&,nodes={minimum width=7mm,minimum height=6mm,inner sep=1pt},
+    row sep=1.5mm,column sep=2mm},
+  report block/.style={draw=ReportPrimary,fill=ReportPrimary!9,rounded corners=1pt,inner sep=.55mm}
+}
+% 负反馈单环的三个方块。需要更多求和点时直接复用节点样式。
+\NewDocumentCommand{\ReportControlLoop}{m m m}{%
+  \node[report sum] (sum) {$\Sigma$};
+  \node[report transfer,report focus,right=16mm of sum] (controller) {#1};
+  \node[report transfer,right=16mm of controller] (plant) {#2};
+  \node[report tap,right=9mm of plant] (tap) {};
+  \node[report transfer,below=9mm of controller] (sensor) {#3};
+  \draw[report arrow] (-1.65,0) node[left] {$r$} -- node[above,pos=.8] {$+$} (sum);
+  \draw[report arrow] (sum) -- node[above] {$e$} (controller);
+  \draw[report arrow] (controller) -- node[above] {$u$} (plant);
+  \draw[report arrow] (plant) -- (tap.center) -- ++(1.2,0) node[right] {$y$};
+  \draw[report arrow] (tap) |- (sensor);
+  \draw[report arrow] (sensor) -| node[left,pos=.9] {$-$} (sum);}
+
+% Rz(yaw) Ry(pitch) Rx(roll)，使用三个列向量作为投影基。角度单位为度。
+\NewDocumentCommand{\ReportFrameXYZ}{O{report axis} m m m m m}{%
+  \begin{scope}[shift={(#2)}]
+    \pgfmathsetmacro{\cyaw}{cos(#4)}\pgfmathsetmacro{\syaw}{sin(#4)}
+    \pgfmathsetmacro{\cpitch}{cos(#5)}\pgfmathsetmacro{\spitch}{sin(#5)}
+    \pgfmathsetmacro{\croll}{cos(#6)}\pgfmathsetmacro{\sroll}{sin(#6)}
+    \draw[#1,->] (0,0,0) -- ({#3*\cyaw*\cpitch},{#3*\syaw*\cpitch},{-#3*\spitch})
+        coordinate (#2-x) node[right] {$x_{#2}$};
+    \draw[#1,->] (0,0,0) -- ({#3*(\cyaw*\spitch*\sroll-\syaw*\croll)},
+        {#3*(\syaw*\spitch*\sroll+\cyaw*\croll)},{#3*\cpitch*\sroll})
+        coordinate (#2-y) node[above right] {$y_{#2}$};
+    \draw[#1,->] (0,0,0) -- ({#3*(\cyaw*\spitch*\croll+\syaw*\sroll)},
+        {#3*(\syaw*\spitch*\croll-\cyaw*\sroll)},{#3*\cpitch*\croll})
+        coordinate (#2-z) node[above] {$z_{#2}$};
+  \end{scope}}
+\NewDocumentCommand{\ReportMatrixBlock}{O{} m m m}{%
+  \begin{scope}[on background layer]
+    \node[report block,fit=(#2-#3)(#2-#4),#1] {};
+  \end{scope}}
+\newcommand{\ReportGroupHead}[2]{\multicolumn{#1}{c}{\color{ReportAccent}\CoverKai #2}}
+\newcommand{\ReportCell}[1]{\begingroup\setlength{\fboxsep}{2pt}%
+  \colorbox{ReportPrimary!10}{\color{ReportAccent}\strut #1}\endgroup}
+\newcommand{\ReportRowHead}[2]{\multirow{#1}{*}{\CoverKai #2}}
+
+\pgfplotsset{
+  report panel/.style={report chart,width=.47\linewidth,height=52mm,
+    title style={font=\ReportDiagramFont,text=ReportAccent,yshift=-1mm}},
+  report spectrum/.style={report chart,xmode=log,width=.89\linewidth,height=52mm,
+    enlarge x limits=false,minor x tick num=8},
+  report nyquist/.style={report chart,axis lines=middle,axis equal image,
+    xlabel={$\mathrm{Re}$},ylabel={$\mathrm{Im}$},height=76mm,
+    xlabel style={anchor=west,at={(axis description cs:1,.5)}},
+    ylabel style={anchor=south,at={(axis description cs:.5,1)}}},
+  report radar/.style={width=.56\linewidth,grid=major,major grid style={report grid},
+    tick label style={font=\ReportSmall},xtick distance=45,ymin=0},
+  report distribution/.style={report chart,ymin=0,ymax=1,ytick distance=.2},
+  report violins/.style={report chart,xmajorgrids=false,enlarge x limits=.15},
+  report trajectory/.style={report chart,axis lines=box,view={38}{24},height=86mm,
+    ylabel style={rotate=-90}},
+  report vector field/.style={report chart,axis equal image,axis lines=box,view={0}{90},
+    hide z axis,zmin=-1,zmax=1},
+  report contour/.style={report axis,no marks,solid},
+  report flow/.style={ReportAuxiliary,thin,-stealth},
+  report interval/.style={report main,only marks,mark=*,mark size=1.8pt,
+    error bars/y dir=both,error bars/y explicit,error bars/error bar style={line width=.85pt}}
+}
+\NewDocumentCommand{\ReportErrors}{O{} m m m m}{%
+  \addplot[report interval,#1] table[x=#3,y=#4,y error=#5]{#2};}
+\NewDocumentCommand{\ReportVectorField}{O{} m m}{%
+  \addplot3[report flow,quiver={u={#2},v={#3},w=0,scale arrows=.13},#1] {0};}
+\NewDocumentCommand{\ReportContour}{O{} m m}{%
+  \addplot[report contour,domain=0:360,samples=81,samples y=1,#1] ({#2},{#3});}
+\NewDocumentCommand{\ReportRadar}{O{} m m m}{%
+  \addplot[report main,mark=*,mark size=1.2pt,#1] table[x=#3,y=#4]{#2};}
+\NewDocumentCommand{\ReportTrajectory}{O{} m m m m}{%
+  \addplot3[report main,no marks,#1] table[x=#3,y=#4,z=#5]{#2};}
+
+\ExplSyntaxOn
+% 单次按对数频率取样。幅值、连续相位和复平面坐标均来自同一组复数。
+\tl_new:N \l__sci_mag_tl
+\tl_new:N \l__sci_phase_tl
+\tl_new:N \l__sci_pos_tl
+\tl_new:N \l__sci_neg_tl
+\fp_new:N \l__sci_real_fp
+\fp_new:N \l__sci_imag_fp
+\fp_new:N \l__sci_angle_fp
+\fp_new:N \l__sci_last_fp
+\cs_new_protected:Npn \__sci_error:n #1
+  {\PackageError{styles/science}{#1}{Check~the~parameters~of~the~plot.}}
+\NewDocumentCommand \ReportResponse {O{100} m m m m}
+  {
+    \fp_compare:nF {0 < (#2) < (#3) && (#1) >= 2 && trunc(#1)=(#1)}
+      {\__sci_error:n {Expected~0~<~min~<~max~and~at~least~two~intervals}}
+    \tl_clear:N \l__sci_mag_tl
+    \tl_clear:N \l__sci_phase_tl
+    \tl_clear:N \l__sci_pos_tl
+    \tl_clear:N \l__sci_neg_tl
+    \fp_zero:N \l__sci_last_fp
+    \int_step_inline:nnn {0}{#1}
+      {
+        \cs_set:Npe \ReportOmega {\fp_eval:n { (#2)*((#3)/(#2))^(##1/(#1)) }}
+        \fp_set:Nn \l__sci_real_fp {#4}
+        \fp_set:Nn \l__sci_imag_fp {#5}
+        \fp_compare:nT { \l__sci_real_fp = 0 && \l__sci_imag_fp = 0 }
+          {\__sci_error:n {Zero~magnitude~at~omega=\ReportOmega}}
+        \fp_set:Nn \l__sci_angle_fp {atand(\l__sci_imag_fp,\l__sci_real_fp)}
+        \int_compare:nNnT {##1}>{0}
+          { \fp_add:Nn \l__sci_angle_fp
+              {360*round((\l__sci_last_fp-\l__sci_angle_fp)/360,0)} }
+        \fp_set_eq:NN \l__sci_last_fp \l__sci_angle_fp
+        \tl_put_right:Ne \l__sci_mag_tl
+          {(\ReportOmega,\fp_eval:n {10*ln(\l__sci_real_fp^2+\l__sci_imag_fp^2)/ln(10)})}
+        \tl_put_right:Ne \l__sci_phase_tl
+          {(\ReportOmega,\fp_use:N \l__sci_angle_fp)}
+        \tl_put_right:Ne \l__sci_pos_tl
+          {(\fp_use:N \l__sci_real_fp,\fp_use:N \l__sci_imag_fp)}
+        \tl_put_left:Ne \l__sci_neg_tl
+          {(\fp_use:N \l__sci_real_fp,\fp_eval:n {-\l__sci_imag_fp})}
+      }
+    \cs_undefine:N \ReportOmega
+  }
+\NewDocumentCommand \ReportLowPass {O{100} m m m m m}
+  {
+    \fp_compare:nF { (#2)>0 && (#3)>0 && (#4)>0 }
+      {\__sci_error:n {Gain,~natural~frequency~and~damping~must~be~positive}}
+    \cs_set:Npn \sciA {(1-(\ReportOmega/(#3))^2)}
+    \cs_set:Npn \sciB {(2*(#4)*\ReportOmega/(#3))}
+    \ReportResponse[#1]{#5}{#6}
+      {(#2)*\sciA/(\sciA^2+\sciB^2)}
+      {-(#2)*\sciB/(\sciA^2+\sciB^2)}
+  }
+\cs_new_protected:Npn \__sci_plot:nN #1#2
+  {
+    \tl_if_empty:NT #2 {\__sci_error:n {Missing~plot~data.~Call~ReportResponse~first}}
+    \use:e {\exp_not:N \addplot [\exp_not:n {#1}]~coordinates~{\tl_use:N #2};}
+  }
+\NewDocumentCommand \ReportMagnitude {O{report~main}}
+  {\__sci_plot:nN {#1}\l__sci_mag_tl}
+\NewDocumentCommand \ReportPhase {O{report~auxiliary}}
+  {\__sci_plot:nN {#1}\l__sci_phase_tl}
+\NewDocumentCommand \ReportNyquist {O{report~main}}
+  {\__sci_plot:nN {#1}\l__sci_pos_tl}
+\NewDocumentCommand \ReportMirror {O{report~compare}}
+  {\__sci_plot:nN {#1}\l__sci_neg_tl}
+
+% 单列读入沿用统计表对 CSV 的检查，排序后重复样本计入同一跃升。
+\tl_new:N \l__sci_coords_tl
+\cs_new_protected:Npn \__sci_read:nn #1#2
+  {
+    \__casestats_load:nnn {#1}{#2}{}
+    \__casestats_stats:NN \l__casestats_base_seq \l__casestats_base_prop
+    \tl_clear:N \l__sci_coords_tl
+  }
+\NewDocumentCommand \ReportECDF {O{report~main} m m m m}
+  {
+    \__sci_read:nn {#2}{#3}
+    \fp_compare:nF { (#4) <= \seq_item:Nn \l__casestats_base_seq {1}
+           && (#5) >= \seq_item:Nn \l__casestats_base_seq {-1} && (#4)<(#5) }
+      {\__sci_error:n {ECDF~limits~must~cover~the~sample~range}}
+    \tl_put_right:Ne \l__sci_coords_tl {(#4,0)}
+    \seq_map_indexed_inline:Nn \l__casestats_base_seq
+      {
+        \tl_put_right:Ne \l__sci_coords_tl
+          {(##2,\fp_eval:n {##1/\seq_count:N \l__casestats_base_seq})}
+      }
+    \tl_put_right:Ne \l__sci_coords_tl {(#5,1)}
+    \__sci_plot:nN {const~plot,no~marks,#1}\l__sci_coords_tl
+  }
+% 固定带宽高斯核，按各组峰值归一化。左右镜像使用同一组采样点。
+\fp_new:N \l__sci_y_fp
+\fp_new:N \l__sci_sum_fp
+\fp_new:N \l__sci_peak_fp
+\seq_new:N \l__sci_kde_seq
+\cs_new_protected:Npn \__sci_density:nn #1#2
+  {
+    \fp_zero:N \l__sci_sum_fp
+    \seq_map_inline:Nn \l__casestats_base_seq
+      {\fp_add:Nn \l__sci_sum_fp {exp(-0.5*((#1-(##1))/(#2))^2)}}
+    \fp_set:Nn \l__sci_peak_fp {max(\l__sci_peak_fp,\l__sci_sum_fp)}
+    \seq_put_right:Ne \l__sci_kde_seq
+      {{\fp_use:N \l__sci_sum_fp}{\fp_use:N #1}}
+  }
+\cs_new_protected:Npn \__sci_pair:nnn #1#2#3
+  {
+    \tl_put_right:Ne \l__sci_coords_tl
+      {(\fp_eval:n {(#1)+.36*(#2)/\l__sci_peak_fp},#3)}
+    \tl_put_left:Ne \l__sci_coords_tl
+      {(\fp_eval:n {(#1)-.36*(#2)/\l__sci_peak_fp},#3)}
+  }
+\NewDocumentCommand \ReportViolin {O{} m m m m}
+  {
+    \fp_compare:nF {(#5)>0}{\__sci_error:n {Expected~a~positive~KDE~bandwidth}}
+    \__sci_read:nn {#2}{#3}
+    \seq_clear:N \l__sci_kde_seq
+    \fp_zero:N \l__sci_peak_fp
+    \fp_set:Nn \l_tmpa_fp {\seq_item:Nn \l__casestats_base_seq {1}-3*(#5)}
+    \fp_set:Nn \l_tmpb_fp {\seq_item:Nn \l__casestats_base_seq {-1}+3*(#5)}
+    \int_step_inline:nnn {0}{60}
+      {
+        \fp_set:Nn \l__sci_y_fp {\l_tmpa_fp+(\l_tmpb_fp-\l_tmpa_fp)*##1/60}
+        \__sci_density:nn \l__sci_y_fp {#5}
+      }
+    \seq_map_inline:Nn \l__sci_kde_seq {\__sci_pair:nnn {#4}##1}
+    \use:e {\exp_not:N \addplot [draw=ReportPrimary,fill=ReportPrimary!14,
+      no~marks,\exp_not:n {#1}]~coordinates~{\l__sci_coords_tl}~\exp_not:N \closedcycle;}
+  }
+\ExplSyntaxOff
+
+\NewDocumentCommand{\ReportBode}{O{}}{%
+  \begin{groupplot}[report spectrum,group style={group size=1 by 2,
+    vertical sep=7mm,x descriptions at=edge bottom},#1]
+    \nextgroupplot[ylabel={幅值（dB）}]
+    \ReportMagnitude
+    \nextgroupplot[ylabel={相位（度）},xlabel={角频率 $\omega$（rad/s）}]
+    \ReportPhase
+  \end{groupplot}}
+\NewDocumentCommand{\ReportCDF}{O{} m}{%
+  \addplot[report auxiliary,no marks,samples=100,#1] {#2};}

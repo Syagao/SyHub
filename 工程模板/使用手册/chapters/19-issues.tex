@@ -1,0 +1,26 @@
+% !TEX root = ../main.tex
+\chapter{故障排查与图片工具}\label{ch:issues}
+\Task{按现象排查}
+\GuideTable{43mm}{现象}{检查或修改}{
+找不到 XeLaTeX & 终端运行 \K{xelatex --version}。核对 MiKTeX 安装路径，安装后重开终端。\\
+编译了错误的文件 & 核对章节第一行 \K{\% !TEX root = ../main.tex} 和当前工作区。\\
+提示找不到 .build & 先建输出目录。将目录参数整体加引号，见\Go{sec:build}{编译命令}。\\
+引用为问号、页码旧 & 在同一输出目录编译两至三遍。仍有问号则检查标签重名或缺失。文献引用先查 Biber 日志。\\
+切换模式后设置没变 & 清空 \K{\textbackslash{}ReportOverrides}，再检查 \K{\textbackslash{}ReportModeOptions} 中当前模式的配置。\\
+目录为空 & 检查 \K{toc}、前置页入口和题注。辅助列表需有对应条目，详见\Go{sec:nav}{目录开关}。\\
+图片跳页或留白 & \K{placement=here} 固定顺序。放不下时调小 \K{height} 或减少每页行数。\\
+图片只剩图框 & 核对路径、后缀和 \K{draft=false}。SVG 需先转换。\\
+单页仍显示页码 & \K{page-number=auto} 按整份 PDF 计算，含封面和目录。改动后编译两至三遍。\\
+文本或公式越界 & 在 \K{.build/main.log} 搜索 \K{Overfull}。路径用 \K{\textbackslash{}ReportInline\{...\}}，公式用 \K{aligned} 分行。\\
+PDF 没更新 & 检查首条编译错误。终端编译后复制预览稿，或用 \K{--draft --pdf} 检查并更新成稿。\\
+}
+
+\Task{SVG 转换与位图清晰度}
+\begin{lstlisting}[style=guide]
+python -m pip install --target .build/image-tools pymupdf
+python tools/images.py svg
+python tools/images.py check main.pdf --min-ppi 200
+\end{lstlisting}
+第一条安装本地依赖。第二条转换 \K{figures/} 中的 SVG，改图后重新运行。插图写 \K{\textbackslash{}ReportImage[svg=true]\{track.svg\}\{轨迹\}\{fig:track\}}。
+
+第三条按成稿尺寸列出低于 200 ppi 的位图，不检查矢量路径。

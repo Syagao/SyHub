@@ -1,0 +1,22 @@
+% 用 XeLaTeX 编译两遍，生成目录、书签和引用。
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+
+\input{metadata}
+\input{styles/packages}
+
+\begin{document}
+\ifReportStandaloneCover
+  \pagenumbering{Roman}
+  \input{frontmatter/cover}
+\fi
+\input{frontmatter/contents}
+\ReportBodyStyle
+\ReportStart
+
+% 每章一文件，按阅读顺序载入。
+\input{chapters/01-overview}
+\input{chapters/02-design}
+\input{chapters/03-summary}
+
+\ReportPrintReferences
+\end{document}

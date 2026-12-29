@@ -1,0 +1,29 @@
+% !TEX root = ../main.tex
+\chapter{配置索引与常用组合}\label{app:settings}
+\Task{按文件查找}
+\GuideTable{53mm}{位置}{用途}{
+\K{metadata.tex} & 改已有定义。空白副标题、项目、编号和日期隐藏。\\
+\K{main.tex} & 在 \K{\textbackslash CaseStart} 后按顺序载入各章。\\
+\K{chapters/}、\K{frontmatter/} & 正文章节与前置页。每章一文件。\\
+\K{figures/}、\K{codes/}、\K{data/} & 图片、代码及配置、数据。路径相对文章目录。\\
+\K{.build/} & 辅助文件、日志、预览 PDF。\\
+}
+\Task{按配置名查找}
+\GuideTable{54mm}{命令}{参数与效果}{
+\K{\textbackslash CaseLead} & 首页无标签引言。带标签导读用 \K{\textbackslash docabstract} 和 \K{\textbackslash docconclusion}。\\
+\K{\textbackslash CaseReviewOptions} & \K{evolution} 和 \K{diagnosis} 默认关闭。见\Go{ch:review}{回顾表}。\\
+\K{\textbackslash ReportNavigation} & \K{toc-depth} 控制纸面目录，\K{bookmarks-depth} 控制书签，\K{bookmarks-open-level} 控制展开层级。\\
+\K{\textbackslash ReportBody} & \K{chapter-mode=newpage} 使第二章起另页。问题标题防孤悬用 \K{section-lines=11}。\\
+\K{\textbackslash ReportOverrides} & \K{header=full} 显示题名与章名。\K{page-number=auto} 在全文仅一页时隐藏页码。此处优先于模式预设。\\
+\K{\textbackslash ReportImageSettings} & \K{placement=here}，图后留 \K{follow-lines=2} 行。\\
+\K{\textbackslash ReportFeatures} & \K{plots}、\K{science}、\K{robotics}、\K{bibliography} 默认均关闭，按需改为 \K{true}。\\
+\K{\textbackslash ReportInteraction} & \K{interactive} 开图层，\K{print} 展开送印。\\
+}
+\Task{给长篇报告加附录与插图目录}
+\begin{lstlisting}[style=guide]
+% 在 ReportNavigation 中追加 list-figures=true,list-tables=true
+% 在 main.tex 中的 CaseReviews 之后
+\appendix
+\input{chapters/appendix-data}
+\end{lstlisting}
+附录文件仍用 \K{\textbackslash chapter} 开头。整篇只写一次 \K{\textbackslash appendix}。

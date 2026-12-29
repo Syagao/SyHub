@@ -1,0 +1,12 @@
+% !TEX root = ../../main.tex
+\CaseQuestion[读的是新帧吗？]{frame}{同样的速度，怎么判断是不是新帧？}
+  [比较帧号与采样时刻。]
+15 ms 收到第 4 帧，20 ms 读到的仍是第 4 帧。
+\CasePoint{读取次数和收到的帧数要分开记录。}
+\CaseChange{V1}{把帧号写入日志。}
+\CaseResult{20 ms 读到了旧帧。}
+\CaseTransition{帧号能认出旧帧。这一帧已经有多旧了？}
+\CaseQuestion[旧帧有多旧？]{age}{为什么过了十毫秒，数据年龄仍为零？}
+  [核对时间戳的来源。]
+\CaseChange{V2}{保留采样时刻，另记读取时刻。}
+\CaseResult{25 ms 读取时，数据年龄为 10 ms。}

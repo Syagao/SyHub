@@ -1,0 +1,110 @@
+% !TEX root = main.tex
+% 文档模式。technical 正式技术文档，report 日常汇报，note 轻量技术笔记。
+% 通常只改下面这一行。三种模式共用章节、图表编号、交叉引用和 PDF 书签。
+\newcommand{\ReportMode}{technical}
+
+% 首页导读。填入内容即显示，两项可独立留空。正式模式放在正文第一页。
+\newcommand{\docabstract}{}
+\newcommand{\docconclusion}{}
+
+% 各模式独立设置。可追加 toc=true、chapter-mode=newpage、cover=false、
+% header=none、abstract=false、conclusion=false 等，未填写项沿用现有设置。
+% title-size 是主标题起始字号，margin 是正文四边页边距。
+\newcommand{\ReportModeOptions}{
+  technical = {title-size=27.5bp, margin=25mm},
+  report    = {title-size=22bp,   margin=25mm},
+  note      = {title-size=18bp,   margin=25mm}
+}
+% 本文临时覆盖，优先级最高。例如 {margin=22mm, page-number=show}。
+% page-number 可用 auto（单页自动隐藏）、show、hide。
+\newcommand{\ReportOverrides}{}
+
+% 副标题和下方的封面字段留空时自动隐藏。
+\newcommand{\doctitle}{移动机器人直线运动的速度规划}
+% 默认按题宽自动排版。如需指定断行，仅在这里填写带 \\ 的封面标题。
+\newcommand{\doccovertitle}{}
+\newcommand{\docshorttitle}{移动机器人直线运动的速度规划}
+\newcommand{\docsubtitle}{梯形与三角形速度曲线的计算及采样}
+
+% 默认手填版本和更新日期。启用 sync-revision 后取末条修订记录的值。
+% 文档编号、项目名称和作者为示例，使用时请替换或留空。
+\newcommand{\docnumber}{ALG-TR-2026-001}
+\newcommand{\doctype}{技术报告}
+\newcommand{\projectname}{移动机器人运动控制}
+\newcommand{\docauthor}{Syagao}
+\newcommand{\docversion}{V0.1}
+\newcommand{\docstatus}{示例稿} % 示例稿、草稿、评审稿、正式发布、已废弃，留空隐藏
+\newcommand{\docdate}{2026 年 12 月 28 日}
+
+% 文档管理。修订记录按从旧到新填写在 frontmatter/revisions.tex。
+\newcommand{\ReportManagement}{
+  revisions = false,       % 有记录时在主目录前排修订页，自动生成书签
+  sync-revision = false,   % 取最后一条记录的版本、日期，独立于修订页开关
+  watermark = off          % off、auto、draft（草稿）、internal（内部资料）
+}
+\newcommand{\docclassification}{} % 文档密级，例如 内部资料。留空不显示
+\newcommand{\docsoftware}{}       % 适用软件版本，例如 MotionControl 2.4
+\newcommand{\doccommit}{}         % 所述软件的 Git 提交号，建议用 12 位十六进制
+
+% 目录与 PDF 导航。0 = 章，1 = 节，2 = 小节，3 = 小小节（如 3.2.1.1）。
+\newcommand{\ReportNavigation}{
+  toc = auto,              % auto 仅正式模式显示主目录，true / false 强制开关
+  toc-depth = 2,           % 纸面目录显示到哪一级（0～2）
+  list-figures = false,    % 自动插图目录，使用正文中的图题
+  list-tables = false,     % 自动表格目录，使用正文中的表题
+  list-listings = false,   % 代码清单目录，使用带题注的代码块
+  list-algorithms = false, % 算法目录，按章编号
+  list-symbols = false,    % 数学符号表，见 frontmatter/symbols.tex
+  list-acronyms = false,   % 缩略语表，见 frontmatter/acronyms.tex
+  bookmarks-depth = 3,     % PDF 书签收录到哪一级（0～3）
+  bookmarks-open-level = 0,% 打开 PDF 时可见的最深层级（0～3）
+  header-links = true      % 页眉左侧返回目录，右侧返回所示章节
+}
+
+% 正文版式。省略某项时沿用模板默认值。附录始终另起一页。
+\newcommand{\ReportBody}{
+  chapter-mode = continuous, % continuous 连续排版，newpage 从第二章起另起一页
+  chapter-lines = 12,        % 页尾不足这些正文行时，章标题移到下一页
+  section-lines = 5,         % 节及下级标题预留行数
+  chapter-tracking = .04em,  % 章标题中文字间距
+  line-spread = 1.23,        % 正文行距倍率
+  indent = 2,                % 首行缩进的汉字数
+  paragraph-skip = .25em,    % 段间距
+  list-skip = .30em,         % 列表上下的附加间距
+  item-skip = .15em,         % 列表项间距
+  display-skip = .60em,      % 独立公式上下间距
+  per-mode = symbol          % 复合单位用斜线，reciprocal 改用负指数
+}
+
+% 外部图片与原生绘图共用位置、宽高上限和页末缩放。裁剪、草稿等仅用于外部图片。
+\newcommand{\ReportImageSettings}{
+  placement = near,           % near 就近、auto 浮动、here 原位、page 竖页、landscape 横页
+  chapter-barrier = true,     % 开章前排完上一章的浮动体
+  max-width = .90\linewidth,  % 单图和上下双图的宽度上限
+  max-height = .45\textheight,% 单图高度上限
+  pair-height = .30\textheight,
+  grid-height = .25\textheight,
+  column-gap = .03\linewidth, % 相邻两列的间距
+  row-gap = 9pt,              % 相邻两行的间距
+  fit = contain,              % contain 完整显示、height 等高、cover 居中裁剪
+  allow-upscale = false,      % 默认不超过文件的自然排版尺寸
+  auto-shrink = true,         % near、here 检查页末空间
+  min-scale = .90,            % 页末额外缩小最多 10%
+  missing = placeholder,      % 开发时保留占位框，发布时可改为 error
+  paths = {figures,figures/experiment,figures/comparison}, % 优先使用原路径
+  svg = false,                % 使用预转换的 .svg.pdf，见 tools/images.py
+  draft = false,              % 只留图框、文件名、图号和题注
+  rows-per-page = 2,          % ReportImageSeries 每页最多几行
+  image-examples = false      % 追加插图示例章，见 chapters/09-images.tex
+}
+
+% 可选的专业功能。默认仍只需 XeLaTeX 两遍。
+\newcommand{\ReportFeatures}{
+  math-font = classic,    % classic 原数学字体，stix 试用 STIX Two Math
+  plots = false,          % 加载 PGFPlots、CSV 读表与绘图功能
+  science = false,        % 控制、空间图、矩阵、统计分布等，自动启用 plots
+  robotics = false,       % 机器人几何、导航与数字通信时序
+  diagram-examples = false, % 追加技术绘图示例，自动加载 PGFPlots
+  bibliography = false,   % 使用 references.bib，选择 XeLaTeX + Biber 编译链
+  examples = false        % 附加示例页，演示数学符号、横表及已启用的绘图功能
+}

@@ -4,7 +4,7 @@
 \GuideTable{43mm}{当前目录}{操作}{
 仓库根目录 & VS Code 命令面板选“任务：运行任务”，执行“LaTeX 新建文档”。或运行下方第一条命令。\\
 仓库内的“技术模板” & 运行第二条命令，输出到当前目录的 \K{文档/}。\\
-只有模板文件夹 & 解压 \K{examples/} 下的“空白技术文档.zip”“日常汇报.zip”或“技术笔记.zip”，修改作者和日期。\\
+只有模板文件夹 & 解压 \K{examples/起始包/} 下的“空白技术文档.zip”“日常汇报.zip”或“技术笔记.zip”，修改作者和日期。\\
 }
 \begin{lstlisting}[style=guide]
 python tools/new_document.py "算法设计" --mode technical
@@ -14,7 +14,7 @@ python ../tools/new_document.py "联调周报" --mode report --output 文档
 可选参数有 \K{--title}、\K{--author}、\K{--project}、\K{--number}。同名目录不覆盖。
 
 \Task{最小正文}
-打开新稿目录，改 \K{metadata.tex} 中的 \K{\textbackslash{}doctitle} 和 \K{\textbackslash{}docauthor}。将以下内容写入 \K{chapters/01-main.tex}。
+在 \K{metadata.tex} 填题名、作者和日期。正式报告从 \K{chapters/01-overview.tex} 起写，汇报和笔记从 \K{chapters/01-main.tex} 起写。
 \begin{lstlisting}[style=guide]
 % !TEX root = ../main.tex
 \chapter{采样间距}

@@ -1,0 +1,9 @@
+% !TEX root = ../../main.tex
+\begin{CaseZoom}[xlabel={时间（ms）},ylabel={开度差（度）},
+  ymin=0,ymax=17,ytick distance=5]
+  {data/trace.csv}{ms}{20}{45}
+  {峰值所在区间的三版对照}{fig:detail}[xtick distance=5]
+  \CaseTrace[report auxiliary,mark=square*]{base}{V1}
+  \CaseTrace[report compare,mark=triangle*]{v2}{V2}
+  \CaseTrace[report main,mark=*]{v3}{V3}
+\end{CaseZoom}

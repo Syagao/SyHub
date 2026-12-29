@@ -1,0 +1,33 @@
+% !TEX root = ../main.tex
+\chapter{修订、水印与交付}\label{ch:delivery}
+\section{修订记录与版本同步}\label{sec:rev}
+在 \K{frontmatter/revisions.tex} 追加记录，在 \K{metadata.tex} 修改管理开关。
+\begin{lstlisting}[style=guide]
+\ReportRevision{V0.2}{2026 年 12 月 28 日}{Syagao}{补充边界条件。}
+\end{lstlisting}
+\begin{lstlisting}[style=guide]
+\newcommand{\ReportManagement}{
+  revisions=true,sync-revision=true,watermark=auto
+}
+\end{lstlisting}
+\GuideTable{51mm}{选项}{效果}{
+\K{revisions=true} & 有记录时，在主目录前显示修订页和对应书签。\\
+\K{sync-revision=true} & 以末条记录的版本和日期更新封面。可单独开启。\\
+\K{watermark=auto} & 状态为“草稿”或密级为“内部资料”时加水印。\K{off} 关闭，\K{draft} 或 \K{internal} 强制显示。\\
+\K{\textbackslash{}docstatus} & 草稿、评审稿、正式发布、已废弃。\\
+\K{\textbackslash{}docclassification} & 文档密级，如“内部资料”。水印不限制访问。\\
+\K{\textbackslash{}docsoftware}、\K{\textbackslash{}doccommit} & 适用的软件版本与 Git 提交号。手动填入实际值。\\
+}
+\section{检查与打包}\label{sec:tools}
+\begin{lstlisting}[style=guide]
+python tools/check_release.py --draft --pdf
+python tools/check_release.py
+python tools/export_document.py --output "评审材料.zip"
+python tools/export_document.py --release --output "发布材料.zip"
+\end{lstlisting}
+\GuideTable{43mm}{参数}{结果}{
+\K{--draft --pdf} & 允许草稿，检查缺图、缺字、越界和未解析引用，通过后更新 \K{main.pdf}。\\
+无参数、\K{--pdf} & 正式检查。仅带 \K{--pdf} 时更新成稿。需“正式发布”状态、题名、作者、日期和版本。\\
+\K{--output}、\K{--release} & 独立重编并导出源码和 PDF。加 \K{--release} 执行正式检查。同名包不覆盖。\\
+}
+发送前检查 ZIP 中的完整日志、未引用的文件、设备标识与密钥。

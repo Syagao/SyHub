@@ -1,0 +1,16 @@
+% !TEX root = ../main.tex
+\chapter{故障时间线与排查图}\label{ch:debug}
+\Task{按证据排列事件}
+\TryCase{timeline}
+按录入顺序绘制，纵向间距不代表时长。需要比较持续时间时用\Go{ch:signals}{控制时序图}。
+\Task{从日志回到代码}
+\TryCase{calls}
+节点参数依次为定位选项、标识、函数名。箭头从调用者指向被调用者。调用关系由作者填写，需有源码或运行记录支持。
+\clearpage
+\section{记录版本变化与检查分支}
+\Task{演进图按版本、改动、原因填写}
+\TryCase{evolution}
+这张图按输入顺序展示。若要从全文的问题自动取数，使用\Go{ch:review}{方案演进汇总表}。
+\Task{排查图按问题、右分支条件、右侧动作、向下条件填写}
+\TryCase{diagnosis}
+每条 \K{\textbackslash CaseCheck} 增加一道判断。用 \K{\textbackslash CaseFinish} 收尾。长流程按阶段拆图，避免整张缩小后文字难读。

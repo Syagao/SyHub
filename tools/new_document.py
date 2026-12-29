@@ -32,7 +32,7 @@ def populate(dest, values):
         (dest / folder).mkdir()
     for style in (TEMPLATE / "styles").glob("*.sty"):
         shutil.copyfile(style, dest / "styles" / style.name)
-    for name in ("frontmatter/cover.tex", "frontmatter/contents.tex", "tools/images.py",
+    for name in ("styles/packages.tex", "frontmatter/cover.tex", "frontmatter/contents.tex", "tools/images.py",
                  "tools/check_release.py", "tools/export_document.py", "速查手册.md"):
         shutil.copyfile(TEMPLATE / name, dest / name)
     for name, hint in {
@@ -43,19 +43,21 @@ def populate(dest, values):
         write(dest / "frontmatter" / (name + ".tex"), "% !TEX root = ../main.tex\n% " + hint + "\n")
     write(dest / "references.bib", "")
     write(dest / ".gitignore", ".build/\n__pycache__/\n")
-    write(dest / "README.md", (STARTERS / "使用说明.md").read_text(encoding="utf-8"))
-    # 只共享入口的加载顺序。新文档不保留示例章、示例附录和相应条件分支。
-    prefix, marker, _ = (TEMPLATE / "main.tex").read_text(encoding="utf-8").partition("\\ReportStart\n")
-    if not marker:
-        raise ValueError("主模板缺少 ReportStart，请检查生成入口")
-    write(dest / "main.tex", prefix + marker + r"""
-\input{chapters/01-main}
-% 新章节从这里继续载入
-
-\ReportPrintReferences
-\end{document}
-""")
-    shutil.copyfile(STARTERS / (values["mode"] + ".tex"), dest / "chapters/01-main.tex")
+    # 母版可能已被直接用于写作，新建时只取未填内容的骨架。
+    main = (STARTERS / "main.tex.in").read_text(encoding="utf-8")
+    guide = (STARTERS / "使用说明.md").read_text(encoding="utf-8")
+    if values["mode"] == "technical":
+        chapters = {"01-overview": "technical", "02-design": "02-design", "03-summary": "03-summary"}
+    else:
+        chapters = {"01-main": values["mode"]}
+        main = main[:main.index(r"\input{chapters/")] + r"\input{chapters/01-main}" + "\n\n" + main[main.index(r"\ReportPrintReferences"):]
+        guide = guide.replace("01-overview.tex", "01-main.tex")
+    for target, template in chapters.items():
+        shutil.copyfile(STARTERS / (template + ".tex"), dest / f"chapters/{target}.tex")
+    write(dest / "README.md", guide)
+    write(dest / "main.tex", main)
+    skill = Path(".agents/skills/write-mylatex-report")
+    shutil.copytree(TEMPLATE / skill, dest / skill, copy_function=shutil.copyfile)
     meta = (STARTERS / "metadata.tex.in").read_text(encoding="utf-8")
     write(dest / "metadata.tex", re.sub(r"@([a-z]+)@", lambda m: literal(values[m[1]]), meta))
     settings = json.loads((ROOT / ".vscode/settings.json").read_text(encoding="utf-8-sig"))
@@ -105,4 +107,5 @@ if __name__ == "__main__":
         doc = create(**vars(parser.parse_args()))
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"文档已创建  {doc}\n正文入口    {doc / 'chapters/01-main.tex'}")
+    first_chapter = next((doc / "chapters").glob("01-*.tex"))
+    print(f"文档已创建  {doc}\n正文入口    {first_chapter}")

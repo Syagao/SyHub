@@ -1,0 +1,8 @@
+% !TEX root = ../../main.tex
+\begin{CaseSignals}{data/trace.csv}{ms}{0}{80}{10}
+  {缓存读数与数据年龄，横轴单位为 ms}{fig:signals}
+  \CaseSignal[ymin=0,ymax=20]{速度（度/s）}{
+    \CaseTrace[report main,mark=*]{speed}{}\CaseEvent{25}{首次告警}}
+  \CaseSignal[ymin=0,ymax=22]{年龄（ms）}{
+    \CaseTrace[report auxiliary,mark=*]{age}{}\CaseEvent{25}{}}
+\end{CaseSignals}

@@ -2,19 +2,7 @@
 \documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
 
 \input{metadata}
-\usepackage{styles/modes}
-\usepackage{styles/theme}
-\usepackage{amsmath,booktabs,tabularx,longtable,listings,tikz}
-\usepackage{styles/features}
-\usepackage{styles/body}
-\usepackage{styles/layout}
-\usepackage{styles/technical}
-\usepackage{styles/images}
-\usepackage{styles/diagrams}
-\usepackage{styles/cover}
-\usepackage{styles/contents}
-\usepackage{styles/references}
-\usepackage{styles/management}
+\input{styles/packages}
 
 \begin{document}
 \ifReportStandaloneCover
@@ -22,30 +10,13 @@
   \input{frontmatter/cover}
 \fi
 \input{frontmatter/contents}
-
 \ReportBodyStyle
 \ReportStart
-% 章节顺序由此处决定。删减章节时一并检查正文中的跨章引用。
+
+% 每章一文件，按阅读顺序载入。
 \input{chapters/01-overview}
 \input{chapters/02-design}
-\input{chapters/03-algorithm}
-\input{chapters/04-implementation}
-\input{chapters/05-usage}
-\input{chapters/06-testing}
-\input{chapters/07-limitations}
-\input{chapters/08-summary}
-\ifReportImageExamples
-  \input{chapters/09-images}
-\fi
-\ifReportDiagramExamples
-  \input{chapters/10-diagrams}
-\fi
+\input{chapters/03-summary}
 
-% 示例附录由 metadata.tex 控制。正式写作时可将条件块替换为自己的附录。
-\ifReportExamples
-  \appendix
-  \input{chapters/appendix-sampling}
-  \input{chapters/appendix-analysis}
-\fi
 \ReportPrintReferences
 \end{document}

@@ -1,0 +1,42 @@
+% !TEX root = ../main.tex
+\chapter{技术绘图与数据曲线}\label{ch:drawing}
+\Task{流程图与节点样式}
+\begin{lstlisting}[style=guide]
+\begin{ReportDiagram}[placement=here]{采样流程}{fig:flow}
+  \node[report io] (a) {时间戳};
+  \node[report process,right=30mm of a] (b) {计算间隔};
+  \draw[report arrow] (a) -- (b);
+\end{ReportDiagram}
+\end{lstlisting}
+\begin{ReportDiagram}[placement=here]{采样流程}{fig:flow}
+  \node[report io] (a) {时间戳};
+  \node[report process,right=30mm of a] (b) {计算间隔};
+  \draw[report arrow] (a) -- (b);
+\end{ReportDiagram}
+\GuideTable{34mm}{图形}{在 ReportDiagram 内使用}{
+判断、模块、状态 & \K{report decision}、\K{report module}、\K{report state}\\
+数据流 & \K{report entity}、\K{report transform}、\K{report store}\\
+时序图 & \K{\textbackslash{}ReportParticipant}、\K{\textbackslash{}ReportMessage}、\K{\textbackslash{}ReportReply}\\
+坐标、向量、角度 & \K{\textbackslash{}ReportFrame}、\K{\textbackslash{}ReportVector}、\K{\textbackslash{}ReportAngle}\\
+}
+\Task{CSV 多曲线对比}
+在 \K{\textbackslash{}ReportFeatures} 设 \K{plots=true}。CSV 列名为 \K{period,slow,fast}。
+\begin{lstlisting}[style=guide]
+\ReportReadCSV{data/pitch.csv}{\Pitch}
+\begin{ReportDiagram}{理论采样间距}{fig:pitch}
+  \begin{axis}[report curves,xlabel={周期（ms）},ylabel={间距（mm）}]
+    \addplot+ table[x=period,y=slow]{\Pitch}; \addlegendentry{1 m/s}
+    \addplot+ table[x=period,y=fast]{\Pitch}; \addlegendentry{2 m/s}
+  \end{axis}
+\end{ReportDiagram}
+\end{lstlisting}
+\ReportReadCSV{data/pitch.csv}{\Pitch}
+\begin{ReportDiagram}[placement=here]{理论采样间距}{fig:pitch}
+\begin{axis}[report curves,height=43mm,xtick={5,10,15,20},
+  xlabel={周期（ms）},ylabel={间距（mm）},legend pos=north west]
+  \addplot+ table[x=period,y=slow]{\Pitch}; \addlegendentry{1 m/s}
+  \addplot+ table[x=period,y=fast]{\Pitch}; \addlegendentry{2 m/s}
+\end{axis}
+\end{ReportDiagram}
+柱状图用 \K{report bars}，箱线图用 \K{report boxes}。\par
+区间带用 \K{\textbackslash{}ReportBand\{\textbackslash{}Samples\}\{time\}\{lower\}\{upper\}}，上下界由数据表提供。

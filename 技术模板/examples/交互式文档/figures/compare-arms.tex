@@ -1,0 +1,23 @@
+% 从交互式文档示例目录用 XeLaTeX 编译，默认生成 40° / 25° 的示意。
+\documentclass[tikz,border=3pt]{standalone}
+\providecommand{\RightAngle}{25}
+\definecolor{LeftArm}{HTML}{B84D72}
+\definecolor{RightArm}{HTML}{526E87}
+\begin{document}
+\begin{tikzpicture}[line cap=round,line join=round,>=stealth]
+  \useasboundingbox (-3.5,-.75) rectangle (3.5,2.22);
+  \filldraw[rounded corners=3pt,fill=black!4,draw=black!32] (-3.35,-.63) rectangle (3.35,0);
+  \draw[gray,densely dashed] (-2.82,0) -- (2.82,0);
+  \foreach \side/\ang/\ink in {1/40/LeftArm,-1/\RightAngle/RightArm}{
+    \begin{scope}[shift={({-2.82*\side},0)},xscale=\side]
+      \draw[\ink,line width=6pt] (0,0) -- (\ang:2.53);
+      \draw[draw=\ink,fill=white,thick] (0,0) circle (.13);
+      \fill[\ink] (0,0) circle (.052);
+      \draw[\ink,->] (1.24,0) arc[start angle=0,end angle=\ang,radius=1.24];
+      \node[text=\ink,inner sep=0pt] at ({.5*\ang}:1.99) {\(\ang^\circ\)};
+      \draw[gray] (0,-.36) -- (.58,-.36);
+    \end{scope}
+  }
+  \node at (0,-.32) {\small \(\Delta\theta=\the\numexpr40-\RightAngle\relax^\circ\)};
+\end{tikzpicture}
+\end{document}

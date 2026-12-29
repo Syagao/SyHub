@@ -1,0 +1,111 @@
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+% 在本示例目录编译。章节和素材就地读取，样式来自本模板。
+\makeatletter
+\def\input@path{{../../}}
+\makeatother
+\input{metadata}
+\input{styles/packages}
+\begin{document}
+\ReportBodyStyle
+\CaseStart
+
+\chapter{读了五次，收到了几帧？}
+每隔 5 ms 读一次缓存。第 15 ms 收到一帧，下一帧直到第 40 ms 才到。两次接收之间，程序照常读了四次。
+\begin{CaseTiming}{50}{0,5,...,50}{前 50 ms 的控制时序，脉冲宽度表示任务占用时间}{fig:ticks}
+  \CaseTicks{新帧到达}{0,5,10,15,40,45,50}
+  \CasePulses{控制任务}{0/2,5/7,10/12,15/17,20/22,25/27,30/32,35/37,40/42,45/47}
+  \CasePulses[report compare,solid]{沿用旧帧}{20/22,25/27,30/32,35/37}
+  \CaseInstant{25}{数据年龄达到 10 ms}
+\end{CaseTiming}
+
+\section{速度不变时，数据年龄还在增加吗？}
+\begin{CaseSignals}{data/trace.csv}{ms}{0}{80}{10}
+  {同一时间轴上的缓存读数与数据年龄，横坐标单位为 ms}{fig:aligned}
+  \CaseSignal[ymin=0,ymax=20,ytick distance=5]{速度（度/s）}{
+    \CaseTrace[report main,mark=*,mark size=1.2pt]{speed}{}
+    \CaseEvent{25}{首次告警}
+    \CaseEvent{40}{收到新帧}}
+  \CaseSignal[ymin=0,ymax=22,ytick distance=5]{年龄（ms）}{
+    \CaseTrace[report auxiliary,mark=square*,mark size=1.2pt]{age}{}
+    \CaseEvent{25}{}\CaseEvent{40}{}}
+\end{CaseSignals}
+第 40 ms 速度跳到每秒 14 度，数据年龄同时归零。中间少了几帧，不能从连线还原这段时间里的真实速度。
+
+\clearpage
+\chapter{三条曲线，差距出现在什么时候？}
+换一个问题。假设三版程序都输出了两臂的开度差绝对值。下面把同一组模拟时间点对齐，看看峰值附近的差异。每个点代表一个样本。
+
+\begin{CaseZoom}[xlabel={时间（ms）},ylabel={开度差（度）},ymin=0,ymax=17,ytick distance=5]
+  {data/trace.csv}{ms}{20}{45}
+  {三个版本的开度差。上图阴影区间在下图沿时间轴展开}{fig:detail}[xtick distance=5]
+  \CaseTrace[report auxiliary,mark=square*,mark size=1.5pt]{base}{V1}
+  \CaseTrace[report compare,mark=triangle*,mark size=2pt]{v2}{V2}
+  \CaseTrace[report main,mark=*,mark size=1.6pt]{v3}{V3}
+\end{CaseZoom}
+
+\section{峰值降低，整段误差也变小了吗？}
+\renewcommand{\CaseBeforeName}{V1}
+\renewcommand{\CaseAfterName}{V3}
+\CaseCSVStats{data/trace.csv}{base}{v3}{度}{整段回放的开度差绝对值}{tab:stats}
+
+P95 采用最近秩法。17 个样本升序排列后，取第 17 个，因此本例的 P95 恰好等于最大值。改善率按未舍入的数值计算。
+
+\clearpage
+\chapter{版本之间改了什么？}
+\CaseReadMetric{data/trace.csv}{base}{max}{\PeakA}
+\CaseReadMetric{data/trace.csv}{v2}{max}{\PeakB}
+\CaseReadMetric{data/trace.csv}{v3}{max}{\PeakC}
+\begin{CaseVersions}[峰值（度）]{三个候选实现的模拟对照}{tab:versions}
+  \CaseVersion{V1}{两侧独立记录}{\PeakA}{缺少共同参考}
+  \CaseVersion{V2}{统一起始时刻}{\PeakB}{需同步时钟}
+  \CaseVersion{V3}{增加共同开度参考}{\PeakC}{需记录参考轨迹}
+\end{CaseVersions}
+从 V1 到 V3，模拟峰值改善率为 \CaseGain{\PeakA}{\PeakC}。实际收益还需要在相同负载下复验。
+
+\section{回放工具怎样识别旧帧？}
+\begin{CaseParameters}{回放工具的参数变更}{tab:settings}
+  \CaseParameter{读取周期（ms）}{10}{5}{离线回放时保留更多采样点}
+  \CaseParameter{告警年龄（ms）}{20}{10}{达到阈值时记录告警}
+  \CaseParameter{保存原始时刻}{关}{开}{区分采样时刻与读取时刻}
+\end{CaseParameters}
+\CaseConfigFile[highlightlines={3-4}]{codes/replay.yaml}{本轮回放配置}{cfg:replay}
+\CodeLineRef{cfg:replay}{4}规定何时记日志。这个数值只用于模拟回放，不作为设备超时限值。
+
+\begin{CaseCalls}[follow-lines=0]{回放程序的调用关系示意，箭头从调用者指向被调用者}{fig:calls}
+  \CaseFunction[report focus]{tick}{replay_tick()}
+  \CaseFunction[right=22mm of tick]{read}{read_cache()}
+  \CaseFunction[right=22mm of read]{age}{sample_age()}
+  \CaseFunction[below=10mm of read]{warn}{log_warning()}
+  \CaseCall{tick}{read}
+  \CaseCall{read}{age}
+  \CaseCall{tick}{warn}
+\end{CaseCalls}
+
+\clearpage
+\chapter{告警能解释这段平线吗？}
+回到第一次告警。把日志里的帧号与原始采样时刻一起保留下来，再去核对图中的转折。
+\begin{CaseMarkedLog}{id=clock,mark={3,6}}
+15 ms  INFO  frame=4  source=15  age=0
+20 ms  INFO  frame=4  source=15  age=5
+25 ms  WARN  frame=4  source=15  age=10
+30 ms  WARN  frame=4  source=15  age=15
+35 ms  WARN  frame=4  source=15  age=20
+40 ms  INFO  frame=5  source=40  age=0
+\end{CaseMarkedLog}
+\CaseLogRef{clock}{3}首次出现告警。一直到\CaseLogRef{clock}{6}，帧号才从 4 变成 5。
+
+\section{把现场按先后顺序排一遍}
+\begin{CaseTimeline}{一次告警的经过，纵向间距不表示时长}{fig:events}
+  \CaseMoment{15 ms}{接收第 4 帧}{采样时间与当前回放时间一致。}
+  \CaseMoment{20 ms}{第一次重读}{帧号没变，数据年龄增加到 5 ms。}
+  \CaseMoment{25 ms}{首次告警}{达到配置中的告警年龄 10 ms。}
+  \CaseMoment{35 ms}{连续第四次重读}{数据年龄为 20 ms，速度读数仍未变。}
+  \CaseMoment{40 ms}{恢复更新}{第 5 帧到达，数据年龄归零。}
+\end{CaseTimeline}
+
+\section{另一份日志里也有同样的告警吗？}
+下面从另一份模拟日志截取原文件第 2 至 4 行。这个文件使用独立的时钟，不能把两次回放的时间直接拼在一起。
+\CaseLogFile[2][4]{codes/replay.txt}[id=other,mark={3}]
+\CaseLogRef{other}{3}同样出现了重复帧。下一行又出现时间倒退的报错，需要单独核对来源时钟。
+\CasePoint{这些记录能确认缓存被重复读取。要判断电机在此期间怎样运动，还缺一份独立的角度记录。}
+\end{document}

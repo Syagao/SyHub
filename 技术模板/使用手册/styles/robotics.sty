@@ -1,0 +1,309 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/robotics}[2026/12/29 Planar robots and digital timing]
+% 由 diagrams.sty 按需加载。坐标使用同一长度单位，角度逆时针为正。
+\newcommand{\rb@error}[1]{\PackageError{styles/robotics}{#1}{Check the drawing parameters.}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \rb@check #1#2
+  { \fp_compare:nF {#1} {\rb@error{#2}} }
+\ExplSyntaxOff
+\tikzset{
+  rb shell/.style={draw=ReportAuxiliary,fill=ReportAuxiliary!7,line width=.8pt,rounded corners=3pt},
+  rb wheel/.style={fill=ReportBaseline,rounded corners=.8pt},
+  rb link/.style={draw=ReportAuxiliary,line cap=round,line width=5pt},
+  rb joint/.style={circle,draw=ReportAuxiliary,line width=.9pt,fill=white,inner sep=2.5pt},
+  rb obstacle/.style={draw=ReportBaseline,fill=ReportBaseline!78},
+  rb route/.style={report main,->,line width=1.35pt},
+  rb beam/.style={draw=ReportAuxiliary!52,line width=.35pt},
+  rb signal/.style={draw=ReportPrimary,line width=1pt,line cap=rect},
+  rb sample/.style={draw=ReportCompare,densely dashed,line width=.55pt}
+}
+
+% 原点是后轴中点，前后悬等长。转角为自行车模型的等效前轮角。
+\NewDocumentCommand{\ReportChassis}{O{0} m m m m m m m}{%
+  \rb@check{(#5)>=(#7) && (#7)>0 && (#6)>0 && (#8)>0 && abs(#1)<90}
+    {Invalid chassis dimensions or steering angle}%
+  \rb@check{abs(tand(#1))*(#8)<2*(#7)}{Turn centre must lie outside the axle}%
+  \begin{scope}[shift={#3},rotate=#4]
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-front) at (#7,0);
+    \coordinate (#2-nose) at ({(#5+#7)/2},0);
+    \coordinate (#2-right) at ({(#5+#7)/2},{-#6/2});
+    \coordinate (#2-left) at ({(#5+#7)/2},{#6/2});
+    \draw[rb shell] ({(#7-#5)/2},{-#6/2}) rectangle ({(#7+#5)/2},{#6/2});
+    \foreach \side in {-1,1}{
+      \pgfmathsetmacro{\steer}{atan(tan(#1)/(1-\side*(#8)*tan(#1)/(2*(#7))))}
+      \foreach \axle/\delta in {0/0,#7/\steer}{
+        \begin{scope}[shift={(\axle,{\side*(#8)/2})},rotate=\delta]
+          \fill[rb wheel] ({-.095*(#5)},{-.065*(#6)}) rectangle ({.095*(#5)},{.065*(#6)});
+        \end{scope}
+      }
+    }
+    \draw[report projection] (0,{-#8/2}) -- (0,{#8/2}) (#7,{-#8/2}) -- (#7,{#8/2});
+    \draw[report vector] (0,0) -- ({.81*(#7)},0);
+    \node[report point] at (0,0) {};
+  \end{scope}}
+
+% 车体初始后轴中心、航向、轴距、转角、行驶弧长。零转角为直线。
+\NewDocumentCommand{\ReportTurn}{O{} m m m m m m}{%
+  \rb@check{(#5)>0 && abs(#6)<90}{Invalid wheelbase or steering angle}%
+  \begin{scope}[shift={#3},rotate=#4]
+    \ifdim\fpeval{abs(#6)}pt=0pt
+      \draw[rb route,#1] (0,0) -- (#7,0) coordinate (#2-end);
+    \else
+      \edef\rb@radius{\fpeval{(#5)/tand(#6)}}%
+      \edef\rb@angle{\fpeval{180*(#7)/(pi*\rb@radius)}}%
+      \coordinate (#2-center) at (0,\rb@radius);
+      \draw[report projection] (0,0) -- (#2-center);
+      \node[report point] at (#2-center) {};
+      \draw[rb route,#1] plot[domain=0:\rb@angle,samples=64,variable=\t]
+        ({\rb@radius*sin(\t)},{\rb@radius*(1-cos(\t))}) coordinate (#2-end);
+      \draw[report projection] (#2-end) -- (#2-center);
+    \fi
+  \end{scope}}
+% 以转心为原点，将车体任意锚点旋转指定角度。
+\NewDocumentCommand{\ReportSweep}{O{report compare} m m m}{%
+  \draw[#1] let \p1=($(#3)-(#2)$),\n1={veclen(\x1,\y1)},\n2={atan2(\y1,\x1)}
+    in (#3) arc[start angle=\n2,delta angle=#4,radius=\n1];}
+% 串联平面臂。每项是长度/相对角，关节锚点为 name-0、name-1 等。
+\NewDocumentCommand{\ReportArm}{O{} m m m m}{%
+  \coordinate (#2-0) at #3;
+  \coordinate (#2-tip) at #3;
+  \foreach \len/\joint [count=\idx,evaluate=\joint as \ang using \prior+\joint,
+    remember=\ang as \prior (initially #4)] in {#5}{
+    \rb@check{(\len)>0}{Link length must be positive}%
+    \draw[rb link,#1] (#2-tip) -- ++(\ang:\len) coordinate (#2-\idx);
+    \node[rb joint] at (#2-tip) {};
+    \coordinate (#2-tip) at (#2-\idx);
+  }
+  \node[report point] at (#2-tip) {};}
+
+% 雷达给出径向量程，相机给出光轴方向的深度。
+\NewDocumentCommand{\ReportLidar}{O{12} m m m m m}{%
+  \rb@check{1<=(#1) && trunc(#1)=(#1) && 0<(#4)<=360 && 0<=(#5)<(#6)}
+    {Invalid lidar intervals, aperture or range}%
+  \begin{scope}[shift={#2},rotate=#3]
+    \path[draw=ReportAuxiliary,fill=ReportAuxiliary!10,fill opacity=.7]
+      ({-#4/2}:#5) -- ({-#4/2}:#6) arc ({-#4/2}:{#4/2}:#6)
+      -- ({#4/2}:#5) arc ({#4/2}:{-#4/2}:#5) -- cycle;
+    \foreach \i in {0,...,#1}{
+      \draw[rb beam] ({#4*(\i/#1-.5)}:#5) -- ({#4*(\i/#1-.5)}:#6);}
+    \node[rb joint] at (0,0) {};
+  \end{scope}}
+\NewDocumentCommand{\ReportCamera}{O{} m m m m m}{%
+  \rb@check{0<(#4)<180 && 0<=(#5)<(#6)}{Invalid camera aperture or depth}%
+  \begin{scope}[shift={#2},rotate=#3]
+    \pgfmathsetmacro{\slope}{tan(#4/2)}
+    \path[draw=ReportPrimary,fill=ReportPrimary!15,fill opacity=.6,line width=.8pt,#1]
+      (#5,{-#5*\slope}) -- (#6,{-#6*\slope}) -- (#6,{#6*\slope}) -- (#5,{#5*\slope}) -- cycle;
+    \draw[report projection] (0,0) -- (#6,0);
+    \node[report point] at (0,0) {};
+  \end{scope}}
+
+% 栅格原点在左下，所有坐标均为地图单位。代价取每个格心的标量值。
+\NewDocumentCommand{\ReportMap}{O{1} m m}{%
+  \draw[report grid,step=#1] (0,0) grid (#2,#3);
+  \draw[report axis] (0,0) rectangle (#2,#3);}
+\NewDocumentCommand{\ReportObstacle}{O{} m m}{\path[rb obstacle,#1] #2 rectangle #3;}
+\NewDocumentCommand{\ReportRoute}{O{} m}{\draw[rb route,#1] plot coordinates {#2};}
+\NewDocumentCommand{\ReportCostMap}{O{ReportPrimary} m m m m}{%
+  \rb@check{(#2)>=1 && (#3)>=1 && trunc(#2)=(#2) && trunc(#3)=(#3) && (#4)>0}
+    {Expected integer grid dimensions and positive cell size}%
+  \foreach \i in {1,...,#2}{
+    \foreach \j in {1,...,#3}{
+      \pgfmathsetmacro{\MapX}{(\i-.5)*(#4)}
+      \pgfmathsetmacro{\MapY}{(\j-.5)*(#4)}
+      \pgfmathtruncatemacro{\shadevalue}{round(max(0,min(100,#5)))}
+      \fill[#1!\shadevalue] ({(\i-1)*(#4)},{(\j-1)*(#4)}) rectangle ++(#4,#4);
+    }
+  }}
+% 输入势函数 U(x,y)，中心差分计算负梯度，箭头按方向归一。
+\NewDocumentCommand{\ReportPotential}{O{.30} m m m m}{%
+  \rb@check{(#4)>0 && (#1)>0}{Grid spacing and arrow length must be positive}%
+  \begin{scope}
+    \def\rb@eval##1##2##3{%
+      \pgfmathsetmacro{\MapX}{\px+(##1)*(#4)/20}%
+      \pgfmathsetmacro{\MapY}{\py+(##2)*(#4)/20}%
+      \pgfmathsetmacro{##3}{#5}}%
+    \foreach \px in {#2}{
+      \foreach \py in {#3}{
+        \rb@eval{-1}{0}{\westU}\rb@eval{1}{0}{\eastU}
+        \rb@eval{0}{-1}{\southU}\rb@eval{0}{1}{\northU}
+        \pgfmathsetmacro{\gx}{\westU-\eastU}
+        \pgfmathsetmacro{\gy}{\southU-\northU}
+        \pgfmathparse{abs(\gx)+abs(\gy)>.0001}
+        \ifnum\pgfmathresult=1
+          \draw[thin,ReportAuxiliary,-stealth] (\px,\py) -- ++({atan2(\gy,\gx)}:#1);
+        \fi
+      }
+    }
+  \end{scope}}
+
+% 一格表示一个离散时间单元。波形行可在同一 ReportDiagram 里叠加标记。
+\newcount\rb@row
+\NewDocumentEnvironment{ReportLogic}{m}{%
+  \edef\rb@steps{#1}%
+  \rb@check{(\rb@steps)>0 && trunc(\rb@steps)=(\rb@steps)}{Invalid time grid}%
+  \rb@row=0
+  \begin{scope}[x=\dimexpr.76\linewidth/\rb@steps\relax,y=10mm,
+    every node/.append style={font=\ReportDiagramLabelFont}]
+}{\end{scope}}
+\newcommand{\rb@track}[2]{%
+  \advance\rb@row by 1
+  \edef\rb@base{-\the\rb@row}%
+  \node[anchor=east,text=ReportBaseline] at (0,{\rb@base+.22}) {#1};
+  \foreach \tick in {0,...,\rb@steps}{
+    \draw[report grid] (\tick,{\rb@base-.12}) -- (\tick,{\rb@base+.56});}
+  \begin{scope}[shift={(0,\rb@base)},rb signal,#2]
+}
+\newcommand{\rb@segment}[3]{%
+  \ifx#2z
+    \draw[report baseline] (#1,.22) -- ++(1,0);
+  \else
+    \ifx#3z\else
+      \ifnum#2=#3\else\draw (#1,{.44*#3}) -- (#1,{.44*#2});\fi
+    \fi
+    \draw (#1,{.44*#2}) -- ++(1,0);
+  \fi}
+\NewDocumentCommand{\ReportSample}{O{} m}{%
+  \draw[rb sample,#1] (#2,-.3) -- (#2,{-\the\rb@row-.15});}
+\NewDocumentCommand{\ReportBitLabel}{m m}{%
+  \node[text=ReportMuted] at (#1,0) {#2};}
+
+\ExplSyntaxOn
+\tl_new:N \l__rb_bits_tl
+\tl_new:N \l__rb_prev_tl
+\NewDocumentCommand \ReportSignal {O{} m m}
+  {
+    \tl_set:Ne \l__rb_bits_tl {#3}
+    \exp_args:NnV \regex_match:nnF {\A [01z]+ \Z} \l__rb_bits_tl
+      {\rb@error{Expected~a~string~of~0,~1~or~z}}
+    \int_compare:nNnF {\tl_count:N \l__rb_bits_tl}={\rb@steps}
+      {\rb@error{Waveform~length~does~not~match~time~grid}}
+    \rb@track{#2}{#1}
+    \tl_set:Nn \l__rb_prev_tl {z}
+    \int_step_inline:nn {\rb@steps}
+      {
+        \use:e {\exp_not:N \rb@segment {\int_eval:n {##1-1}}
+          {\tl_item:Nn \l__rb_bits_tl {##1}}{\l__rb_prev_tl}}
+        \tl_set:Ne \l__rb_prev_tl {\tl_item:Nn \l__rb_bits_tl {##1}}
+      }
+    \end{scope}
+  }
+% 输入无符号整数，按给定位宽在高位补零。
+\cs_new:Npn \__rb_binary:nn #1#2
+  { \prg_replicate:nn {#2-\tl_count:e {\int_to_bin:n {#1}}}{0} \int_to_bin:n {#1} }
+\cs_new_protected:Npn \__rb_uint:nn #1#2
+  {\int_compare:nF {0 <= #1 <= #2} {\rb@error{Unsigned~value~out~of~range}}}
+\tl_new:N \l__rb_tx_tl
+\tl_new:N \l__rb_rx_tl
+\tl_new:N \l__rb_clock_tl
+\NewDocumentCommand \ReportUART {O{TX} m}
+  {
+    \__rb_uint:nn {#2}{255}
+    \tl_set:Ne \l__rb_tx_tl {\__rb_binary:nn {#2}{8}}
+    \tl_reverse:N \l__rb_tx_tl
+    \begin{ReportLogic}{12}
+      \ReportBitLabel{.5}{空闲}\ReportBitLabel{1.5}{起始}
+      \ReportBitLabel{10.5}{停止}\ReportBitLabel{11.5}{空闲}
+      \ReportSignal{#1}{10\l__rb_tx_tl 11}
+      \int_step_inline:nn {8}
+        {
+          \ReportBitLabel{##1+1.5}{$D\sb{\int_eval:n {##1-1}}$}
+          \ReportSample{##1+1.5}
+          \node at ({##1+1.5},-1.38) {\tl_item:Nn \l__rb_tx_tl {##1}};
+        }
+    \end{ReportLogic}
+  }
+% 四种 SPI 模式。第 3、5、...、17 格边界是前沿，后沿各晚半个周期。
+\cs_new_protected:Npn \__rb_spi_data:nnN #1#2#3
+  {
+    \__rb_uint:nn {#1}{255}
+    \tl_set:Ne \l_tmpa_tl {\__rb_binary:nn {#1}{8}}
+    \tl_set:Ne #3 {\prg_replicate:nn {2+#2}{z}}
+    \tl_map_inline:Nn \l_tmpa_tl {\tl_put_right:Nn #3 {##1##1}}
+    \tl_put_right:Ne #3 {\prg_replicate:nn {3-#2}{z}}
+  }
+\NewDocumentCommand \ReportSPI {O{0} m m}
+  {
+    \__rb_uint:nn {#1}{3}
+    \__rb_spi_data:nnN {#2}{\int_mod:nn {#1}{2}}\l__rb_tx_tl
+    \__rb_spi_data:nnN {#3}{\int_mod:nn {#1}{2}}\l__rb_rx_tl
+    \tl_set:Ne \l__rb_clock_tl
+      {\int_compare:nNnTF {#1}<{2}
+        {00\prg_replicate:nn {8}{01}000}
+        {11\prg_replicate:nn {8}{10}111}}
+    \begin{ReportLogic}{21}
+      \ReportSignal[ReportBaseline]{$\overline{\mathrm{CS}}$}{1\prg_replicate:nn {19}{0}1}
+      \ReportSignal[ReportAuxiliary]{SCLK}{\l__rb_clock_tl}
+      \ReportSignal{MOSI}{\l__rb_tx_tl}
+      \ReportSignal[ReportAuxiliary]{MISO}{\l__rb_rx_tl}
+      \int_step_inline:nnn {0}{7}
+        {
+          \edef\rb@edge{\int_eval:n {3+2*##1+\int_mod:nn {#1}{2}}}
+          \ReportBitLabel{\rb@edge}{$D\sb{\int_eval:n {7-##1}}$}
+          \ReportSample{\rb@edge}
+        }
+    \end{ReportLogic}
+  }
+
+% 经典 CAN 标准数据帧，从 SOF 到 ID0。失去仲裁的节点从下一位起不再驱动。
+\tl_new:N \l__rb_bus_tl
+\tl_new:N \l__rb_labels_tl
+\tl_new:N \l__rb_a_tl
+\tl_new:N \l__rb_b_tl
+\int_new:N \l__rb_lost_int
+\int_new:N \l__rb_run_int
+\int_new:N \l__rb_win_int
+\cs_new_protected:Npn \__rb_can_bit:nnn #1#2#3
+  {
+    \tl_put_right:Ne \l__rb_tx_tl {\int_compare:nNnTF {\l__rb_win_int}={2}{z}{#1}}
+    \tl_put_right:Ne \l__rb_rx_tl {\int_compare:nNnTF {\l__rb_win_int}={1}{z}{#2}}
+    \tl_put_right:Nn \l__rb_labels_tl {{#3}}
+    \bool_if:nT {\int_compare_p:n {\l__rb_win_int=0} && \int_compare_p:n {#1 != #2}}
+      {
+        \int_set:Nn \l__rb_lost_int {\tl_count:N \l__rb_tx_tl}
+        \int_set:Nn \l__rb_win_int {1+#1}
+      }
+    \tl_set:Ne \l_tmpa_tl {\int_compare:nNnTF {\l__rb_win_int}={2}{#2}{#1}}
+    \tl_put_right:NV \l__rb_bus_tl \l_tmpa_tl
+    \tl_if_eq:NNTF \l__rb_prev_tl \l_tmpa_tl
+      {\int_incr:N \l__rb_run_int}{\int_set:Nn \l__rb_run_int {1}}
+    \tl_set_eq:NN \l__rb_prev_tl \l_tmpa_tl
+    \int_compare:nNnT {\l__rb_run_int}={5}
+      {
+        \use:e {\exp_not:N \__rb_can_bit:nnn
+          {\int_eval:n {1-\l_tmpa_tl}}{\int_eval:n {1-\l_tmpa_tl}}{F}}
+      }
+  }
+\cs_new_protected:Npn \__rb_can:nn #1#2
+  {
+    \__rb_uint:nn {#1}{2047}\__rb_uint:nn {#2}{2047}
+    \tl_set:Ne \l__rb_a_tl {0\__rb_binary:nn {#1}{11}}
+    \tl_set:Ne \l__rb_b_tl {0\__rb_binary:nn {#2}{11}}
+    \tl_clear:N \l__rb_tx_tl \tl_clear:N \l__rb_rx_tl \tl_clear:N \l__rb_bus_tl
+    \tl_clear:N \l__rb_labels_tl \tl_clear:N \l__rb_prev_tl
+    \int_zero:N \l__rb_lost_int \int_zero:N \l__rb_win_int \int_zero:N \l__rb_run_int
+    \int_step_inline:nn {12}
+      {
+        \use:e {\exp_not:N \__rb_can_bit:nnn
+          {\tl_item:Nn \l__rb_a_tl {##1}}{\tl_item:Nn \l__rb_b_tl {##1}}
+          {\int_compare:nNnTF {##1}={1}{S}{\int_eval:n {12-##1}}}}
+      }
+  }
+\NewDocumentCommand \ReportCAN {m m}
+  {
+    \__rb_can:nn {#1}{#2}
+    \begin{ReportLogic}{\tl_count:N \l__rb_bus_tl}
+      \ReportSignal[ReportAuxiliary]{A}{\l__rb_tx_tl}
+      \ReportSignal[ReportCompare]{B}{\l__rb_rx_tl}
+      \ReportSignal{CAN}{\l__rb_bus_tl}
+      \int_step_inline:nn {\rb@steps}
+        {
+          \ReportBitLabel{##1-.5}{\tl_item:Nn \l__rb_labels_tl {##1}}
+          \node at ({##1-.5},-3.4) {\tl_item:Nn \l__rb_bus_tl {##1}};
+        }
+      \int_compare:nNnT {\l__rb_lost_int}>{0}
+        {\ReportSample[ReportAccent,thick]{\int_use:N \l__rb_lost_int-.5}}
+    \end{ReportLogic}
+  }
+\ExplSyntaxOff

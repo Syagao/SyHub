@@ -1,0 +1,10 @@
+% !TEX root = ../../main.tex
+\begin{CaseCodePair}[stack][原来的写法][保留采样时刻]
+\begin{lstlisting}[language=C++]
+const auto age = now - now;
+\end{lstlisting}
+\CaseAfter
+\begin{lstlisting}[language=C++,highlightlines={1}]
+const auto age = now - frame.time;
+\end{lstlisting}
+\end{CaseCodePair}

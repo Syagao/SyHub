@@ -107,3 +107,9 @@
     \addplot[draw=none,forget plot,name path=reportUpper] table[x=#3,y=#5]{#2};
     \addplot[report band,#1] fill between[of=reportLower and reportUpper];}
 \fi
+\ifReportScience
+  \RequirePackage{styles/sciencecharts}
+\fi
+\ifReportRobotics
+  \RequirePackage{styles/robotics}
+\fi

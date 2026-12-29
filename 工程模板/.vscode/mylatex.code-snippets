@@ -1,0 +1,591 @@
+{
+  "交互 图片切换": {
+    "prefix": "mlswitch",
+    "scope": "latex",
+    "body": [
+      "\\begin{ReportImageSwitch}{${1:开度对比}}{${2:fig:states}}",
+      "  \\ReportImageState{改进前}{${3:before}}",
+      "  \\ReportImageState{改进后}{${4:after}}",
+      "\\end{ReportImageSwitch}"
+    ]
+  },
+  "交互 图层控制": {
+    "prefix": "mllayer",
+    "scope": "latex",
+    "body": [
+      "\\begin{ReportLayerDiagram}{${1:控制通路}}{${2:fig:layers}}",
+      "  {\\ReportToggle{${3:feed}}{${4:反馈}}}",
+      "  \\node[report module] (c) at (0,0) {控制器};",
+      "  \\node[report module] (m) at (5,0) {电机};",
+      "  \\draw[report arrow] (c) -- (m);",
+      "  \\begin{ReportLayer}{$3}{$4}",
+      "    \\draw[report feedback] (m) -- ++(0,-1.3) -| (c);",
+      "  \\end{ReportLayer}",
+      "\\end{ReportLayerDiagram}"
+    ]
+  },
+  "交互 推导与返回": {
+    "prefix": "mlproof",
+    "scope": "latex",
+    "body": [
+      "\\ReportDerivation{${1:tip}}",
+      "% 将下面一行移至推导起点",
+      "\\ReportReturn{$1}"
+    ]
+  },
+  "工程研发 控制时序图": {
+    "prefix": "mltiming",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseTiming}[ms]{40}{0,10,...,40}{${1:控制时序}}{${2:fig:timing}}",
+      "  \\CaseTicks{反馈}{0,10,30,40}",
+      "  \\CasePulses{任务}{0/2,10/12,20/22,30/32}",
+      "  \\CaseInstant{20}{缺帧}",
+      "\\end{CaseTiming}"
+    ]
+  },
+  "工程研发 多信号与事件": {
+    "prefix": "mlsignals",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseSignals}{${1:data/trace.csv}}{${2:ms}}{0}{80}{10}{信号对齐（ms）}{${5:fig:signals}}",
+      "  \\CaseSignal{速度}{\\CaseTrace{${3:speed}}{}\\CaseEvent{25}{告警}}",
+      "  \\CaseSignal{年龄}{\\CaseTrace[report auxiliary]{${4:age}}{}\\CaseEvent{25}{}}",
+      "\\end{CaseSignals}"
+    ]
+  },
+  "工程研发 曲线局部放大": {
+    "prefix": "mlzoom",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseZoom}[xlabel={时间（ms）}]{${1:data/trace.csv}}{${2:ms}}{20}{45}{局部放大}{${5:fig:zoom}}[xtick distance=5]",
+      "  \\CaseTrace[report auxiliary]{${3:base}}{基线}",
+      "  \\CaseTrace{${4:v3}}{候选}",
+      "\\end{CaseZoom}"
+    ]
+  },
+  "工程研发 CSV 性能指标": {
+    "prefix": "mlstats",
+    "scope": "latex",
+    "body": [
+      "\\CaseCSVStats[${1:lower}][2]{${2:data/trace.csv}}{${3:base}}{${4:v3}}{${5:度}}{${6:开度差}}{${7:tab:stats}}"
+    ]
+  },
+  "工程研发 读取单项指标": {
+    "prefix": "mlmetricvalue",
+    "scope": "latex",
+    "body": [
+      "\\CaseReadMetric{${1:data/trace.csv}}{${2:base}}{${3:max}}{\\PeakBase}"
+    ]
+  },
+  "工程研发 改善率": {
+    "prefix": "mlgain",
+    "scope": "latex",
+    "body": [
+      "\\CaseGain[${1:lower}][1]{${2:15}}{${3:6}}"
+    ]
+  },
+  "工程研发 参数调整": {
+    "prefix": "mlparams",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseParameters}{${1:参数变更}}{${2:tab:params}}",
+      "  \\CaseParameter{${3:读取周期（ms）}}{${4:10}}{${5:5}}{${6:增加采样点}}",
+      "\\end{CaseParameters}"
+    ]
+  },
+  "工程研发 多版本对比": {
+    "prefix": "mlversions",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseVersions}[${1:峰值（度）}]{${2:版本差异}}{${3:tab:versions}}",
+      "  \\CaseVersion{V1}{原有记录}{15}{基线}",
+      "  \\CaseVersion{V2}{统一时间}{9}{需要同步}",
+      "  \\CaseVersion{V3}{共同参考}{6}{需要轨迹}",
+      "\\end{CaseVersions}"
+    ]
+  },
+  "工程研发 调用关系": {
+    "prefix": "mlcalls",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseCalls}{${1:函数调用关系}}{${2:fig:calls}}",
+      "  \\CaseFunction{tick}{${3:tick()}}",
+      "  \\CaseFunction[right=20mm of tick]{read}{${4:read_cache()}}",
+      "  \\CaseCall{tick}{read}",
+      "\\end{CaseCalls}"
+    ]
+  },
+  "工程研发 故障时间线": {
+    "prefix": "mltimeline",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseTimeline}{${1:故障经过}}{${2:fig:timeline}}",
+      "  \\CaseMoment{20 ms}{${3:重读}}{${4:帧号未变。}}",
+      "  \\CaseMoment{25 ms}{告警}{达到告警阈值。}",
+      "\\end{CaseTimeline}"
+    ]
+  },
+  "工程研发 日志标注与引用": {
+    "prefix": "mlmarklog",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseMarkedLog}{id=${1:run},mark={2}}",
+      "10 ms INFO frame=1",
+      "20 ms WARN frame=1",
+      "\\end{CaseMarkedLog}",
+      "\\CaseLogRef{$1}{2}"
+    ]
+  },
+  "工程研发 外部配置": {
+    "prefix": "mlconfig",
+    "scope": "latex",
+    "body": [
+      "\\CaseConfigFile[highlightlines={3-4}]{${1:codes/replay.yaml}}{${2:回放配置}}{${3:cfg:replay}}"
+    ]
+  },
+  "工程案例 复现条件": {
+    "prefix": "mlconditions",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseConditions}{tab:${1:conditions}}",
+      "  \\CaseCondition{测试环境}{${2:设备与软件版本}}",
+      "  \\CaseCondition{复现步骤}{${3:初始状态与输入顺序}}",
+      "  \\CaseCondition{预期结果}{${4:判断依据}}",
+      "\\end{CaseConditions}"
+    ]
+  },
+  "工程案例 排查记录": {
+    "prefix": "mlfindings",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseInvestigation}{tab:${1:findings}}",
+      "  \\CaseFinding{${2:检查项}}{${3:观察与证据}}{${4:判断或下一步}}",
+      "\\end{CaseInvestigation}"
+    ]
+  },
+  "工程案例 证据状态": {
+    "prefix": "mlevidence",
+    "scope": "latex",
+    "body": [
+      "\\\\${1|CaseFact,CaseHypothesis,CasePending|}{${2:记录内容}}"
+    ]
+  },
+  "工程案例 方案改动": {
+    "prefix": "mlchange",
+    "scope": "latex",
+    "body": [
+      "\\CaseChange{${1:V1}}{${2:本次改动}}"
+    ]
+  },
+  "工程案例 复验结果": {
+    "prefix": "mlresult",
+    "scope": "latex",
+    "body": [
+      "\\CaseResult{${1:结果或进度}}"
+    ]
+  },
+  "工程案例 最终方案": {
+    "prefix": "mlfinal",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseFinal}",
+      "${1:方案、适用条件与验证结果}",
+      "\\end{CaseFinal}"
+    ]
+  },
+  "工程案例 遗留问题": {
+    "prefix": "mlissue",
+    "scope": "latex",
+    "body": [
+      "\\CaseOpenIssue{${1:尚缺的证据与下一步}}"
+    ]
+  },
+  "工程案例 代码前后对比": {
+    "prefix": "mlcompare",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseCodePair}[${1|stack,side|}]",
+      "\\begin{lstlisting}[language=${2:C++}]",
+      "${3:before();}",
+      "\\end{lstlisting}",
+      "\\CaseAfter",
+      "\\begin{lstlisting}[language=$2,highlightlines={${4:1}}]",
+      "${5:after();}",
+      "\\end{lstlisting}",
+      "\\end{CaseCodePair}"
+    ]
+  },
+  "工程案例 补丁": {
+    "prefix": "mldiff",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseDiff}",
+      "-${1:before();}",
+      "+${2:after();}",
+      "\\end{CaseDiff}"
+    ]
+  },
+  "工程案例 运行日志": {
+    "prefix": "mllog",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseLog}",
+      "${1:00:00:00.000 [INFO] Ready}",
+      "\\end{CaseLog}"
+    ]
+  },
+  "工程案例 前后图片": {
+    "prefix": "mlphotos",
+    "scope": "latex",
+    "body": [
+      "\\CaseCompareImages{${1:figures/before.pdf}}{${2:figures/after.pdf}}",
+      "  {${3:同一时刻的开度}}{fig:${4:pair}}"
+    ]
+  },
+  "工程案例 CSV 曲线对比": {
+    "prefix": "mlcurvepair",
+    "scope": "latex",
+    "body": [
+      "\\CaseCompareCurves[xlabel={${1:时间（s）}},ylabel={${2:开度差（度）}}]",
+      "  {${3:data/arm-error.csv}}{${4:sec}}{${5:baseline}}{${6:candidate}}",
+      "  {${7:开度差对比}}{fig:${8:curves}}"
+    ]
+  },
+  "工程案例 性能指标表": {
+    "prefix": "mlmetrics",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseMetrics}{${1:性能对比}}{tab:${2:metrics}}",
+      "  \\CaseMetric{${3:指标（单位）}}{${4:待测}}{${5:待测}}{${6:测试条件}}",
+      "\\end{CaseMetrics}"
+    ]
+  },
+  "工程案例 方案演进": {
+    "prefix": "mlevolution",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseEvolution}{${1:方案演进}}{fig:${2:history}}",
+      "  \\CaseStage{V1}{${3:初始方案}}{${4:局限}}",
+      "  \\CaseStage{V2}{${5:改动}}{${6:原因}}",
+      "\\end{CaseEvolution}"
+    ]
+  },
+  "工程案例 故障排查": {
+    "prefix": "mlcheck",
+    "scope": "latex",
+    "body": [
+      "\\begin{CaseDiagnosis}{${1:排查顺序}}{fig:${2:diagnosis}}",
+      "  \\CaseCheck{${3:时间一致吗？}}{否}{${4:核对时钟}}{是}",
+      "  \\CaseFinish{${5:比较开度}}",
+      "\\end{CaseDiagnosis}"
+    ]
+  },
+  "工程案例 问题小节": {
+    "scope": "latex",
+    "prefix": "mlquestion",
+    "body": [
+      "\\CaseQuestion[${1:目录短题}]{${2:key}}{${3:这一节要回答什么问题？}}",
+      "  [${4:一句检查要点}]",
+      "",
+      "$0"
+    ]
+  },
+  "工程案例 过渡语": {
+    "scope": "latex",
+    "prefix": "mltransition",
+    "body": [
+      "\\CaseTransition{${1:引出下一问}}",
+      "$0"
+    ]
+  },
+  "工程案例 关键观点": {
+    "scope": "latex",
+    "prefix": "mlpoint",
+    "body": [
+      "\\CasePoint{${1:关键观点}}",
+      "$0"
+    ]
+  },
+  "工程案例 工程经验": {
+    "scope": "latex",
+    "prefix": "mlexperience",
+    "body": [
+      "\\begin{CaseExperience}",
+      "  ${1:复用这条经验的条件和做法}",
+      "\\end{CaseExperience}",
+      "$0"
+    ]
+  },
+  "工程案例 踩坑记录": {
+    "scope": "latex",
+    "prefix": "mlpitfall",
+    "body": [
+      "\\begin{CasePitfall}",
+      "  ${1:容易误判的现象和原因}",
+      "\\end{CasePitfall}",
+      "$0"
+    ]
+  },
+  "研发文档 原生技术图": {
+    "scope": "latex",
+    "prefix": "mldiagram",
+    "body": [
+      "\\begin{ReportDiagram}[placement=${1|here,near,auto,page,landscape|}]{${2:图题}}{fig:${3:key}}",
+      "  \\input{figures/${4:diagram}}",
+      "\\end{ReportDiagram}"
+    ],
+    "description": "原生技术图"
+  },
+  "研发文档 算法流程": {
+    "scope": "latex",
+    "prefix": "mlflow",
+    "body": [
+      "\\begin{ReportDiagram}{${1:计算流程}}{fig:${2:flow}}",
+      "  \\node[report io] (a) {${3:输入}};",
+      "  \\node[report process,right=of a] (b) {${4:处理}};",
+      "  \\node[report terminal,right=of b] (c) {${5:结束}};",
+      "  \\draw[report arrow] (a) -- (b);",
+      "  \\draw[report arrow] (b) -- (c);",
+      "\\end{ReportDiagram}"
+    ],
+    "description": "算法流程"
+  },
+  "研发文档 时序图": {
+    "scope": "latex",
+    "prefix": "mlseq",
+    "body": [
+      "\\begin{ReportDiagram}{${1:调用顺序}}{fig:${2:seq}}",
+      "  \\ReportParticipant{a}{0}{${3:调用方}}{3}",
+      "  \\ReportParticipant{b}{6}{${4:服务端}}{3}",
+      "  \\ReportMessage{a}{b}{1.4}{${5:请求}}",
+      "  \\ReportReply{b}{a}{2.5}{${6:响应}}",
+      "\\end{ReportDiagram}"
+    ],
+    "description": "时序图"
+  },
+  "研发文档 曲线对比（需 plots=true）": {
+    "scope": "latex",
+    "prefix": "mlcurves",
+    "body": [
+      "\\begin{ReportDiagram}{${1:曲线对比}}{fig:${2:curves}}",
+      "  \\begin{axis}[report curves,xlabel={${3:时间（s）}},ylabel={${4:速度（m/s）}}]",
+      "    \\addplot+ coordinates {${5:(0,0) (1,1) (2,0)}};",
+      "    \\addlegendentry{${6:基准}}",
+      "    \\addplot+ coordinates {${7:(0,0) (1,0.5) (2,0)}};",
+      "    \\addlegendentry{${8:对照}}",
+      "  \\end{axis}",
+      "\\end{ReportDiagram}"
+    ],
+    "description": "曲线对比（需 plots=true）"
+  },
+  "研发文档 章": {
+    "scope": "latex",
+    "prefix": "mlchap",
+    "body": [
+      "\\chapter{${1:章标题}}\\label{chap:${2:key}}",
+      "$0"
+    ],
+    "description": "章"
+  },
+  "研发文档 节": {
+    "scope": "latex",
+    "prefix": "mlsec",
+    "body": [
+      "\\section{${1:节标题}}\\label{sec:${2:key}}",
+      "$0"
+    ],
+    "description": "节"
+  },
+  "研发文档 插入章节": {
+    "scope": "latex",
+    "prefix": "mlinput",
+    "body": [
+      "\\input{chapters/${1:02-method}}$0"
+    ],
+    "description": "插入章节"
+  },
+  "研发文档 单图": {
+    "scope": "latex",
+    "prefix": "mlfig",
+    "body": [
+      "\\ReportImage[placement=${1|here,near,auto,page,landscape|}]{${2:figures/plot.pdf}}{${3:图题}}{fig:${4:key}}",
+      "$0"
+    ],
+    "description": "单图"
+  },
+  "研发文档 双图": {
+    "scope": "latex",
+    "prefix": "mlpair",
+    "body": [
+      "\\begin{ReportImagePair}[columns=${1|2,1|}]{${2:对比}}{fig:${3:pair}}",
+      "  \\ReportSubImage{${4:figures/a.pdf}}{${5:方案一}}{fig:$3-a}",
+      "  \\ReportSubImage{${6:figures/b.pdf}}{${7:方案二}}{fig:$3-b}",
+      "\\end{ReportImagePair}",
+      "$0"
+    ],
+    "description": "双图"
+  },
+  "研发文档 四宫格": {
+    "scope": "latex",
+    "prefix": "mlgrid",
+    "body": [
+      "\\begin{ReportImageGrid}[columns=2]{${1:图组}}{fig:${2:grid}}",
+      "  \\ReportSubImage{${3:figures/a.pdf}}{${4:图一}}{fig:$2-a}",
+      "  \\ReportSubImage{${5:figures/b.pdf}}{${6:图二}}{fig:$2-b}",
+      "  \\ReportSubImage{${7:figures/c.pdf}}{${8:图三}}{fig:$2-c}",
+      "  \\ReportSubImage{${9:figures/d.pdf}}{${10:图四}}{fig:$2-d}",
+      "\\end{ReportImageGrid}",
+      "$0"
+    ],
+    "description": "四宫格"
+  },
+  "研发文档 三线表": {
+    "scope": "latex",
+    "prefix": "mltab",
+    "body": [
+      "\\begin{ReportTabular}{${1:表题}}{tab:${2:key}}{ll}{${3:项目} & ${4:取值}}",
+      "  ${5:名称} & ${6:数值} \\\\\\\\",
+      "\\end{ReportTabular}",
+      "$0"
+    ],
+    "description": "三线表"
+  },
+  "研发文档 跨页表": {
+    "scope": "latex",
+    "prefix": "mllong",
+    "body": [
+      "\\begin{ReportLongTable}{${1:表题}}{tab:${2:key}}{ll}{${3:项目} & ${4:说明}}",
+      "  ${5:名称} & ${6:内容} \\\\\\\\",
+      "\\end{ReportLongTable}",
+      "$0"
+    ],
+    "description": "跨页表"
+  },
+  "研发文档 公式": {
+    "scope": "latex",
+    "prefix": "mleq",
+    "body": [
+      "\\begin{equation}\\label{eq:${1:key}}",
+      "  ${2:s = vt}",
+      "\\end{equation}",
+      "$0"
+    ],
+    "description": "公式"
+  },
+  "研发文档 变量说明": {
+    "scope": "latex",
+    "prefix": "mlvar",
+    "body": [
+      "\\begin{ReportVariables}",
+      "  \\ReportVar{${1:v}}{${2:速度}}{${3:\\metre\\per\\second}}",
+      "\\end{ReportVariables}",
+      "$0"
+    ],
+    "description": "变量说明"
+  },
+  "研发文档 物理量": {
+    "scope": "latex",
+    "prefix": "mlqty",
+    "body": [
+      "\\qty{${1:1}}{${2:\\second}}$0"
+    ],
+    "description": "物理量"
+  },
+  "研发文档 代码": {
+    "scope": "latex",
+    "prefix": "mlcode",
+    "body": [
+      "\\ReportCode[language=${1:Python}]{${2:codes/main.py}}{${3:代码标题}}{lst:${4:key}}$0"
+    ],
+    "description": "代码"
+  },
+  "研发文档 算法": {
+    "scope": "latex",
+    "prefix": "mlalg",
+    "body": [
+      "\\begin{ReportAlgorithm}{${1:算法名称}}{alg:${2:key}}",
+      "  \\Require ${3:输入}",
+      "  \\Ensure ${4:输出}",
+      "  \\State ${5:计算结果}\\AlgStepLabel{step:$2}",
+      "\\end{ReportAlgorithm}",
+      "$0"
+    ],
+    "description": "算法"
+  },
+  "研发文档 提示或结论": {
+    "scope": "latex",
+    "prefix": "mlnote",
+    "body": [
+      "\\begin{Report${1|Note,Caution,Definition,Conclusion|}}",
+      "  ${2:内容}",
+      "\\end{Report$1}",
+      "$0"
+    ],
+    "description": "提示或结论"
+  },
+  "研发文档 修订记录": {
+    "scope": "latex",
+    "prefix": "mlrev",
+    "body": [
+      "\\ReportRevision{${1:V0.1}}{$CURRENT_YEAR 年 $CURRENT_MONTH 月 $CURRENT_DATE 日}{${2:Syagao}}{${3:修订说明}}$0"
+    ],
+    "description": "修订记录"
+  },
+  "研发文档 符号条目": {
+    "scope": "latex",
+    "prefix": "mlsymbol",
+    "body": [
+      "\\ReportSymbol{${1:v}}{${2:速度}}{${3:m/s}}{${4:speed}}$0"
+    ],
+    "description": "符号条目"
+  },
+  "研发文档 图引用": {
+    "scope": "latex",
+    "prefix": "mlfigref",
+    "body": [
+      "\\FigRef{fig:${1:key}}$0"
+    ],
+    "description": "图引用"
+  },
+  "研发文档 表引用": {
+    "scope": "latex",
+    "prefix": "mltabref",
+    "body": [
+      "\\TabRef{tab:${1:key}}$0"
+    ],
+    "description": "表引用"
+  },
+  "研发文档 公式引用": {
+    "scope": "latex",
+    "prefix": "mleqref",
+    "body": [
+      "\\EqRef{eq:${1:key}}$0"
+    ],
+    "description": "公式引用"
+  },
+  "研发文档 算法步骤引用": {
+    "scope": "latex",
+    "prefix": "mlstep",
+    "body": [
+      "\\AlgStepRef{alg:${1:key}}{step:$1}$0"
+    ],
+    "description": "算法步骤引用"
+  },
+  "研发文档 代码行引用": {
+    "scope": "latex",
+    "prefix": "mlline",
+    "body": [
+      "\\CodeLineRef{lst:${1:key}}{${2:1}}$0"
+    ],
+    "description": "代码行引用"
+  },
+  "研发文档 文献引用": {
+    "scope": "latex",
+    "prefix": "mlcite",
+    "body": [
+      "\\cite{${1:key}}$0"
+    ],
+    "description": "文献引用"
+  }
+}

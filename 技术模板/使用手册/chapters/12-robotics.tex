@@ -1,0 +1,55 @@
+% !TEX root = ../main.tex
+\chapter{机器人与嵌入式绘图}\label{ch:robotics}
+在 \K{\textbackslash ReportFeatures} 中加入 \K{robotics=true}。以下命令写在 \K{ReportDiagram} 中。角度逆时针为正。见 \K{examples/机器人与嵌入式绘图/main.tex}。
+\Task{画出车体和右前角的扫掠轨迹}
+\begin{lstlisting}[style=guide]
+\begin{ReportDiagram}{转弯范围}{fig:turn}
+  \ReportTurn{t}{(0,0)}{0}{2}{30}{5.4414}
+  \ReportChassis[30]{c}{(0,0)}{0}{3}{1.6}{2}{1.4}
+  \ReportSweep{t-center}{c-right}{90}
+\end{ReportDiagram}
+\end{lstlisting}
+\GuideTable{52mm}{命令}{参数，方括号可省略}{
+\K{\textbackslash ReportTurn} & 名称、后轴中点、航向、轴距、转角、弧长。直行无转心。\\
+\K{\textbackslash ReportChassis} & [转角]、名称、后轴中点、航向、车长、车宽、轴距、轮距。\\
+\K{\textbackslash ReportSweep} & 转心名、起始点名、扫角。右转用负角度。\\
+\K{\textbackslash ReportArm} & 名称、基座、朝向、连杆列表，如 \K{2/40,1.5/-60}。\\
+\K{\textbackslash ReportLidar} & [等分数]、位置、朝向、扫描角、最小与最大量程。\\
+\K{\textbackslash ReportCamera} & 位置、朝向、水平视角、近端与远端光轴深度。\\
+\K{\textbackslash ReportMap} & [网格间距]、宽、高。障碍用 \K{\textbackslash ReportObstacle} 指定矩形两角，路径用 \K{\textbackslash ReportRoute} 连接坐标。\\
+\K{\textbackslash ReportCostMap} & 列数、行数、格宽、代价表达式，色阶为 0 至 100。\\
+\K{\textbackslash ReportPotential} & 横坐标列表、纵坐标列表、网格间距、势函数。自变量均为 \K{\textbackslash MapX} 和 \K{\textbackslash MapY}。\\
+}
+\begin{ReportDiagram}[placement=here,follow-lines=0]{后轴中点与右前角的轨迹}{fig:guide-turn}
+  \begin{scope}[scale=.68]
+    \ReportTurn{t}{(0,0)}{0}{2}{30}{5.4414}
+    \ReportChassis[30]{c}{(0,0)}{0}{3}{1.6}{2}{1.4}
+    \ReportSweep{t-center}{c-right}{90}
+  \end{scope}
+\end{ReportDiagram}
+\clearpage
+\Task{画逻辑电平与通信时序}
+\begin{lstlisting}[style=guide]
+\begin{ReportDiagram}{采样窗口}{fig:read}
+  \begin{ReportLogic}{6}
+    \ReportSignal{VALID}{001100}
+    \ReportSignal{DATA}{zz11zz}
+    \ReportSample{2.5}
+  \end{ReportLogic}
+\end{ReportDiagram}
+\end{lstlisting}
+每个字符占一格，\K{z} 画点线。下表各命令单独成图，数值用十进制整数。
+\GuideTable{61mm}{调用}{绘制内容}{
+\K{\textbackslash ReportUART\{83\}} & 8N1 单字节，最低位先发。\\
+\K{\textbackslash ReportSPI[0]\{150\}\{53\}} & [模式 0 至 3]、主发字节、从发字节，最高位先发。\\
+\K{\textbackslash ReportCAN\{256\}\{264\}} & 两个 11 位标识符的仲裁，S 表示起始，F 表示填充。\\
+}
+\begin{ReportDiagram}[placement=here,follow-lines=0]{UART 数据位中心与位值}{fig:guide-uart}
+  \ReportUART{83}
+\end{ReportDiagram}
+\begin{ReportDiagram}[placement=here,follow-lines=0]{SPI 模式 0，虚线标出上升沿采样位置}{fig:guide-spi}
+  \ReportSPI[0]{150}{53}
+\end{ReportDiagram}
+\begin{ReportDiagram}[placement=here,follow-lines=0]{CAN 标识符仲裁，B 在第 3 位失去仲裁}{fig:guide-can}
+  \ReportCAN{256}{264}
+\end{ReportDiagram}

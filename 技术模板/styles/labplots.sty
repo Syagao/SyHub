@@ -1,0 +1,111 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/labplots}[2026/12/29 CSV charts for laboratory reports]
+\usepgfplotslibrary{statistics}
+\pgfplotsset{
+  report field/.style={report chart,grid=none,axis lines=box,
+    colormap={report rose}{color(0cm)=(ReportAuxiliary);color(1cm)=(ReportTint);color(2cm)=(ReportPrimary)},
+    colorbar,colorbar style={tick label style={font=\ReportDiagramLabelFont}}}}
+% 线性坐标轴内的阈值与区间，x 方向自动覆盖当前可见窗口。
+\NewDocumentCommand{\ReportLimit}{O{ReportCautionColor} m m}{%
+  \coordinate (limitY) at (axis cs:0,#2);
+  \draw[draw=#1,densely dashed] (current axis.west |- limitY) --
+    (current axis.east |- limitY) node[report event,anchor=south east,text=#1]{#3};}
+\NewDocumentCommand{\ReportZone}{O{ReportAuxiliary} m m}{%
+  \coordinate (zoneLo) at (axis cs:0,#2);
+  \coordinate (zoneHi) at (axis cs:0,#3);
+  \fill[#1,opacity=.11] (current axis.west |- zoneLo) rectangle (current axis.east |- zoneHi);}
+\NewDocumentCommand{\ReportMark}{O{above} m m m}{%
+  \node[report point] at (axis cs:#2,#3) {};
+  \node[report event,text=ReportAccent,#1] at (axis cs:#2,#3) {#4};}
+\ExplSyntaxOn
+\fp_new:N \l__study_hi_fp
+\fp_new:N \l__study_lo_fp
+\tl_new:N \l__study_hi_tl
+\tl_new:N \l__study_lo_tl
+\cs_new_protected:Npn \__study_peak:nn #1#2
+  {
+    \fp_compare:nNnT {#2}>{\l__study_hi_fp}
+      {\fp_set:Nn \l__study_hi_fp {#2}\tl_set:Nn \l__study_hi_tl {#1}}
+    \fp_compare:nNnT {#2}<{\l__study_lo_fp}
+      {\fp_set:Nn \l__study_lo_fp {#2}\tl_set:Nn \l__study_lo_tl {#1}}
+  }
+\NewDocumentCommand{\ReportExtrema}{O{above} O{below} m m m}
+  {
+    \__casestats_load:nnn {#3}{#4}{#5}
+    \fp_set:Nn \l__study_hi_fp {-inf}
+    \fp_set:Nn \l__study_lo_fp {inf}
+    \seq_map_pairwise_function:NNN \l__casestats_base_seq \l__casestats_test_seq \__study_peak:nn
+    \use:e
+      {
+        \exp_not:N \ReportMark [#1]{\l__study_hi_tl}{\fp_to_decimal:N \l__study_hi_fp}
+          {最大~\fp_to_decimal:N \l__study_hi_fp}
+        \exp_not:N \ReportMark [#2]{\l__study_lo_tl}{\fp_to_decimal:N \l__study_lo_fp}
+          {最小~\fp_to_decimal:N \l__study_lo_fp}
+      }
+  }
+\ExplSyntaxOff
+\NewDocumentCommand{\ReportHistogram}{O{} m m m m m}{%
+  \ReportReadCSV{#2}{\report@labdata}%
+  \begin{ReportDiagram}{#5}{#6}
+    \begin{axis}[report chart,ymin=0,ylabel={样本数},ymajorgrids=true,xmajorgrids=false,
+       ytick distance=1,area legend,#1]
+      \addplot[hist={bins=#4},fill=ReportPrimary!35,draw=ReportAccent]
+        table[y=#3]{\report@labdata};
+    \end{axis}
+  \end{ReportDiagram}}
+\NewDocumentCommand{\ReportFit}{O{} m m m m m}{%
+  \ReportReadCSV{#2}{\report@labdata}%
+  \begin{ReportDiagram}{#5}{#6}
+    \begin{axis}[report chart,legend pos=north west,#1]
+      \addplot[only marks,mark=*,ReportAuxiliary] table[x=#3,y=#4]{\report@labdata};
+      \addlegendentry{样本}
+      \addplot[report main,no marks] table[x=#3,y={create col/linear regression={x=#3,y=#4}}]{\report@labdata};
+      \addlegendentry{线性拟合}
+    \end{axis}
+  \end{ReportDiagram}}
+% 轴框重合，共用时间列和 x 范围。左右各自保留单位和颜色。
+\NewDocumentCommand{\ReportDualAxis}{O{} m m m m m m m m}{%
+  \ReportReadCSV{#2}{\report@labdata}%
+  \begin{ReportDiagram}{#8}{#9}
+    \begin{axis}[report chart,scale only axis,width=108mm,height=43mm,axis y line*=left,
+      ylabel={#5},ylabel style={text=ReportAccent},#1]
+      \addplot[report main,mark=*] table[x=#3,y=#4]{\report@labdata};
+    \end{axis}
+    \begin{axis}[report chart,scale only axis,width=108mm,height=43mm,#1,
+      axis y line*=right,axis x line=none,xlabel={},grid=none,
+      ylabel={#7},ylabel style={text=ReportAuxiliary}]
+      \addplot[report auxiliary,mark=square*] table[x=#3,y=#6]{\report@labdata};
+    \end{axis}
+  \end{ReportDiagram}}
+% 等间距网格的外边界比首末中心各多半格，避免 PGFPlots 在边缘裁掉半个单元。
+\newcommand{\report@fieldlimits}[4]{%
+  \pgfplotstablegetelem{0}{#1}\of\report@labdata
+  \let\report@first\pgfplotsretval
+  \pgfplotstablegetelem{\the\numexpr\report@rows-1\relax}{#1}\of\report@labdata
+  \edef\report@half{\fpeval{abs((\pgfplotsretval)-(\report@first))/(2*(#2-1))}}%
+  \edef#3{\fpeval{min(\pgfplotsretval,\report@first)-\report@half}}%
+  \edef#4{\fpeval{max(\pgfplotsretval,\report@first)+\report@half}}}
+\NewDocumentCommand{\ReportField}{O{} m m m m m m m m}{%
+  \ReportReadCSV{#3}{\report@labdata}%
+  \pgfplotstablegetrowsof{\report@labdata}%
+  \edef\report@rows{\pgfplotsretval}%
+  \ifnum#7<2 \PackageError{styles/labplots}{At least two columns required}{}\fi
+  \ifnum\report@rows<\numexpr2*#7\relax
+    \PackageError{styles/labplots}{At least two rows required}{}\fi
+  \ifnum\report@rows=\numexpr(\report@rows/#7)*#7\relax\else
+    \PackageError{styles/labplots}{Incomplete grid in #3}{Check mesh column count.}\fi
+  \report@fieldlimits{#4}{#7}{\report@xmin}{\report@xmax}%
+  \report@fieldlimits{#5}{\report@rows/#7}{\report@ymin}{\report@ymax}%
+  \begin{ReportDiagram}{#8}{#9}
+    \ifstrequal{#2}{heat}{%
+      \begin{axis}[report field,view={0}{90},axis on top,
+        xmin=\report@xmin,xmax=\report@xmax,ymin=\report@ymin,ymax=\report@ymax,#1]
+        \addplot3[matrix plot*,mesh/cols=#7] table[x=#4,y=#5,z=#6]{\report@labdata};
+      \end{axis}
+    }{\ifstrequal{#2}{surface}{%
+      \begin{axis}[report field,view={40}{28},axis lines=left,#1]
+        \addplot3[surf,mesh/cols=#7,shader=faceted interp,faceted color=ReportLine]
+          table[x=#4,y=#5,z=#6]{\report@labdata};
+      \end{axis}
+    }{\PackageError{styles/labplots}{Expected heat or surface}{}}}
+  \end{ReportDiagram}}

@@ -27,6 +27,13 @@ class Documents(unittest.TestCase):
         for mode in ("technical", "report", "note"):
             with self.subTest(mode=mode):
                 doc = create("文档 " + mode, mode, self.root, title="A_B & 50% 的方案")
+                self.assertTrue((doc / ".agents/skills/write-mylatex-report/SKILL.md").is_file())
+                self.assertFalse((doc / "examples").exists())
+                for folder in ("data", "figures", "codes"):
+                    self.assertFalse(list((doc / folder).iterdir()))
+                files = sorted(p.stem for p in (doc / "chapters").glob("*.tex"))
+                self.assertEqual(files, ["01-overview", "02-design", "03-summary"]
+                                 if mode == "technical" else ["01-main"])
                 self.assertNotIn("移动机器人", (doc / "metadata.tex").read_text("utf-8"))
                 with self.assertRaises(FileExistsError):
                     create(doc.name, output=self.root)
@@ -39,7 +46,7 @@ class Documents(unittest.TestCase):
 
     def test_failures(self):
         doc = create("检查", output=self.root)
-        chapter = doc / "chapters/01-main.tex"
+        chapter = doc / "chapters/01-overview.tex"
         chapter.write_text(r"""\chapter{核对}
 待填写。见\ref{bad-ref}。
 \ReportImage{missing-figure.pdf}{缺失图}{fig:missing}
@@ -61,8 +68,11 @@ class Documents(unittest.TestCase):
                         .replace("bibliography=false", "bibliography=true"), encoding="utf-8")
         (doc / "references.bib").write_text(
             "@book{test,author={Test, A.},title={Reference},year={2025}}", encoding="utf-8")
-        (doc / "chapters/01-main.tex").write_text(
+        (doc / "chapters/01-overview.tex").write_text(
             r"\chapter{方法}\label{chap:test}见第~\ref{chap:test}~章和文献\cite{test}。", encoding="utf-8")
+        for key in ("02-design", "03-summary"):
+            with (doc / f"chapters/{key}.tex").open("a", encoding="utf-8") as out:
+                out.write("已完成验证。\n")
         (doc / ".env").write_text("exclude", encoding="utf-8")
         (doc / "main.pdf").write_bytes(b"previous")
         self.tool(doc, "export_document", "--release", "--output", "out.zip")

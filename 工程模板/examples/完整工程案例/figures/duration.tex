@@ -1,0 +1,18 @@
+% !TEX root = ../main.tex
+\begin{ReportDiagram}[placement=here]{同样是三秒，等待、运动和到位确认各占多久？（示意）}{fig:duration}
+  \begin{scope}[x=4cm]
+    \foreach \y/\name/\stop/\motion/\confirm in
+      {1/甲/2.8/2.5/0.2,0/乙/1.5/1.0/1.5}{
+      \pgfmathsetmacro{\start}{\stop-\motion}
+      \node[left] at (-.04,\y) {\name};
+      \fill[ReportGrid] (0,\y-.33) rectangle (\start,\y+.33);
+      \fill[ReportAccent] (\start,\y-.33) rectangle (\stop,\y+.33);
+      \fill[ReportAuxiliary!22] (\stop,\y-.33) rectangle (3,\y+.33);
+      \node[font=\ReportDiagramLabelFont] at ({.5*\start},\y) {\pgfmathprintnumber{\start}};
+      \node[white] at ({.5*(\start+\stop)},\y) {运动 \motion\,s};
+      \node[font=\ReportDiagramLabelFont] at ({.5*(\stop+3)},\y) {\confirm};
+    }
+    \node[below right,font=\ReportDiagramLabelFont] at (0,-.39) {等待（s）};
+    \node[below left,font=\ReportDiagramLabelFont] at (3,-.39) {到位确认（s）};
+  \end{scope}
+\end{ReportDiagram}

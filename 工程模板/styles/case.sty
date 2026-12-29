@@ -1,0 +1,101 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/case}[2026/12/29 Question-led engineering cases]
+
+% 引言保留文章语气，不加摘要标签。普通段落可以换页。
+\providecommand{\CaseLead}{}
+\ExplSyntaxOn
+\newcommand{\case@lead}{%
+  \tl_if_blank:VF \CaseLead
+    {
+      \par\addvspace{15pt}
+      \begingroup
+        \leftskip=1.5\ccwd \rightskip=1.5\ccwd
+        \ReportBodyFont\fontsize{11.5bp}{16bp}\selectfont
+        \color{ReportMuted}\CaseLead\par
+      \endgroup
+    }
+}
+\ExplSyntaxOff
+
+% 无独立封面时让题名和目录共用首页。关闭目录时保留原来的文章式开头。
+\newcommand{\CaseStart}{%
+  \ifReportStandaloneCover\else
+    \ifReportTOC\vspace*{15mm}\fi
+  \fi
+  \ReportStart
+  \case@lead
+  % 保留 CTeX 的编号悬挂缩进，以弹性行末空间平衡长标题两行的长度。
+  \ctexset{section={
+    hang=true,format={\report@heading\color{ReportAccent}%
+      \ifReportTechnical\fontsize{15bp}{20bp}\else
+        \ifReportNoteMode\fontsize{13bp}{17bp}\else\fontsize{14bp}{18bp}\fi
+      \fi\selectfont
+      \linepenalty=60\rightskip=0pt plus .8\linewidth\parfillskip=0pt plus .22\linewidth},
+    beforeskip=12pt,afterskip=4pt}}%
+  \ifReportStandaloneCover\else
+    \ifReportTOC
+      \par\addvspace{29pt}\Needspace{6\baselineskip}%
+      \begingroup
+        \ReportContentsStyle
+        \thispagestyle{reportcontents}%
+        \ReportRecordOutline{front}{contents.0}%
+        \pdfbookmark[0]{目录}{contents}%
+        {\centering\CoverKai\fontsize{18bp}{22bp}\selectfont
+          \color{ReportAccent}目\hspace{.55em}录\par}\nobreak
+        \renewcommand{\@dotsep}{3.6}%
+        \colorlet{ContentsDots}{black!32}%
+        \renewcommand{\l@chapter}[2]{%
+          \report@tocline{0}{0pt}{8mm}{17pt}{\fontsize{13bp}{17bp}\selectfont\CoverKai}{##1}{##2}\nobreak}%
+        \renewcommand{\l@section}{%
+          \report@tocline{1}{8mm}{10mm}{10pt}{\normalsize\CoverFang}}%
+        \@starttoc{toc}%
+        \clearpage
+      \endgroup
+    \fi
+  \fi}
+
+% 前置可选参数是导航短题；末尾仍是原有的回顾语。编号与锚点由标准节生成。
+\ExplSyntaxOn
+\tl_new:N \l__case_heading_tl
+\NewDocumentCommand{\CaseQuestion}{O{} m m o}
+  {
+    \tl_if_blank:nTF {#1}
+      { \__case_question:nnnn {#3}{#2}{#3}{#4} }
+      { \__case_question:nnnn {#1}{#2}{#3}{#4} }
+  }
+\cs_new_protected:Npn \__case_question:nnnn #1#2#3#4
+  {
+    % 只在印刷标题中优先从逗号处换行。额外一行的代价仍高于断句奖励。
+    \tl_set:Nn \l__case_heading_tl {#3}
+    \tl_replace_all:Nnn \l__case_heading_tl {，} {，\penalty-45\relax}
+    \section[#1]{\l__case_heading_tl}\label{case:#2}
+    \IfValueTF{#4}
+      {\__case_record:nnn {#2}{#1}{#4}}
+      {\__case_record:nnn {#2}{#1}{}}
+  }
+\ExplSyntaxOff
+
+% 过渡语与下一问一起预留空间，正文仍可自然跨页。
+\NewDocumentCommand{\CaseTransition}{m}{%
+  \IfBlankF{#1}{%
+    \par\Needspace{\dimexpr\report@sectionlines\baselineskip+3\baselineskip\relax}%
+    \begingroup\color{ReportMuted}\interlinepenalty=5000 #1\par\endgroup\nobreak}}
+
+% 重点句单独成段。留出上下间距，长句不拆成两页。
+\NewDocumentCommand{\CasePoint}{m}{%
+  \IfBlankF{#1}{%
+    \par\addpenalty{5000}\addvspace{5pt}\begingroup
+      \leftskip=2\ccwd\rightskip=1\ccwd plus 1fil\interlinepenalty=10000
+      \noindent\CoverKai\color{ReportAccent}#1\par
+    \endgroup\addvspace{5pt}}}
+
+% 短注只在标签左侧画一条细线，长注沿用普通段落分页。
+\newcommand{\case@aside}[3]{%
+  \IfBlankF{#3}{%
+    \par\Needspace{3\baselineskip}\addvspace{6pt}%
+    \ReportSmall\color{ReportMuted}%
+    \leftskip=1.5\ccwd\rightskip=1\ccwd\parindent=0pt
+    \noindent{\CoverKai\color{#1}\llap{\rule[-.14em]{1pt}{.98em}\hspace{.65em}}#2}%
+    \nobreak\hspace{.8em}\ignorespaces#3\par\addvspace{6pt}}}
+\NewDocumentEnvironment{CaseExperience}{+b}{\case@aside{ReportAccent}{工程经验}{#1}}{}
+\NewDocumentEnvironment{CasePitfall}{+b}{\case@aside{ReportCautionColor}{踩坑记录}{#1}}{}

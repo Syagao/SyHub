@@ -1,0 +1,170 @@
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+% 在本示例目录编译。章节和素材就地读取，样式来自本模板。
+\makeatletter
+\def\input@path{{../../}}
+\makeatother
+\input{metadata}
+\input{styles/packages}
+\begin{document}
+\ReportBodyStyle
+\CaseStart
+
+\chapter{先断开反馈，单看电机模型会怎样？}
+\begin{ReportDiagram}{单环负反馈。取 $C=H=1$，开环传递函数为 $L=G$}{fig:loop}
+  \ReportControlLoop{$C(s)$}{$G(s)$}{$H(s)$}
+\end{ReportDiagram}
+断开反馈，在 $u$ 处注入信号，测量 $y$。取二阶低通模型，自然角频率为
+$10\,\mathrm{rad/s}$，阻尼比为 $0.4$，直流增益为 1。
+\[
+ L(s)=\frac{100}{s^2+8s+100},\qquad
+ L(\mathrm j10)=-1.25\,\mathrm j .
+\]
+\ReportLowPass{1}{10}{0.4}{0.1}{1000}
+\begin{ReportDiagram}{开环 Bode 图。两幅图按角频率对齐}{fig:bode}
+  \ReportBode
+\end{ReportDiagram}
+在 $10\,\mathrm{rad/s}$ 处，幅值为 $20\log_{10}1.25\approx1.94$ dB，
+相位为 $-90^\circ$。这就解释了 1.25 倍的输出。接回反馈后，应另算闭环响应。
+
+\clearpage
+\chapter{接回反馈前，能从曲线上读出什么？}
+将图~\ref{fig:bode} 的每个采样点写成实部和虚部，就能在复平面上观察频响。虚线由实系数系统的共轭对称性得到。
+\begin{ReportDiagram}{Nyquist 曲线。实线沿正频率从低到高，虚线为负频率分支}{fig:nyq}
+  \begin{axis}[report nyquist,height=94mm,xmin=-1.5,xmax=1.7,ymin=-1.65,ymax=1.65,
+    xtick distance=.5,ytick distance=.5]
+    \ReportNyquist
+    \ReportMirror
+    \addplot[only marks,mark=x,mark size=3pt,very thick] coordinates {(-1,0)};
+    \draw[report arrow] (axis cs:.84,-1.38) -- (axis cs:.04,-1.25);
+    \node[right] at (axis cs:.84,-1.38) {$\omega=10$};
+  \end{axis}
+\end{ReportDiagram}
+\section{这一个点能说明系统稳定吗？}
+在 $\omega=10$ 处，曲线穿过负虚轴，离临界点的距离为
+$\sqrt{1+1.25^2}\approx1.60$。这是单点距离。寻找最小距离需要检查整个频段。
+
+这里仅绘制 $0.1$ 至 $1000\,\mathrm{rad/s}$ 的 101 个对数采样点及其镜像。
+判断闭环稳定性还需要完整围线及开环右半平面极点数。
+
+\clearpage
+\chapter{传感器朝左偏了，读数该怎么换算？}
+传感器安装在车体前方 3 m、左侧 2 m、高 1 m 处，绕竖直轴逆时针转过 $30^\circ$。
+设车体系为 $B$，传感器系为 $S$。下图为斜投影，箭头长度仅供示意。
+\begin{ReportDiagram}{坐标系的相对位置与朝向}{fig:frames}
+  \begin{scope}[report space,scale=1.23]
+    \coordinate (B) at (0,0,0);
+    \coordinate (S) at (3,2,1);
+    \ReportFrameXYZ{B}{2.2}{0}{0}{0}
+    \ReportFrameXYZ[report main]{S}{1.9}{30}{0}{0}
+    \draw[report projection] (B) -- (3,0,0) -- (3,2,0) -- (S);
+    \draw[report arrow] (B) -- node[above,sloped] {$t$} (S);
+    \node[left] at (B) {$B$};
+    \node[below right] at (S) {$S$};
+  \end{scope}
+\end{ReportDiagram}
+\section{旋转和平移各占哪几列？}
+对齐次列向量左乘变换矩阵。设 $c=\cos 30^\circ$，$s=\sin 30^\circ$。
+\begin{ReportDiagram}{左上角为旋转块，末列的前三项为平移量，单位为 m}{fig:matrix}
+  \matrix[report matrix] (T) {
+    c \& -s \& 0 \& 3 \\
+    s \&  c \& 0 \& 2 \\
+    0 \&  0 \& 1 \& 1 \\
+    0 \&  0 \& 0 \& 1 \\
+  };
+  \ReportMatrixBlock{T}{1-1}{3-3}
+  \ReportMatrixBlock[draw=ReportAuxiliary,fill=ReportAuxiliary!10]{T}{1-4}{3-4}
+  \node[left=4mm of T] {$T_{BS}=$};
+  \node[right=5mm of T] {$=\begin{bmatrix}R&t\\0&1\end{bmatrix}$};
+\end{ReportDiagram}
+\begin{ReportTabular}[.92\linewidth]{同一变换下的两个校验点}{tab:transform}
+  {lrrrrrr}{\ReportRowHead{2}{位置} & \ReportGroupHead{3}{传感器系（m）}
+    & \ReportGroupHead{3}{车体系（m）}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    & $x_S$ & $y_S$ & $z_S$ & $x_B$ & $y_B$ & $z_B$}
+  原点 & 0 & 0 & 0 & 3.000 & 2.000 & 1.000\\
+  前方一点 & 2 & 0 & 0 & \ReportCell{4.732} & 3.000 & 1.000\\
+\end{ReportTabular}
+
+\clearpage
+\chapter{平面扫描和空间运动怎么对应？}
+先看一个时刻的水平扫描。以传感器正前方为 $0^\circ$，逆时针为正。
+极径表示距离，单位为 m。相邻方向之间的连线仅用于引导视线。
+\ReportReadCSV{data/sweep.csv}\Sweep
+\begin{ReportDiagram}{模拟扫描。最近的回波出现在左前方 $45^\circ$，距离 1.2 m}{fig:radar}
+  \begin{polaraxis}[report radar,width=71mm,ymax=5,ytick={2,4},
+    yticklabel style={below,inner sep=1pt},xticklabel={$\pgfmathprintnumber{\tick}^\circ$}]
+    \ReportRadar{\Sweep}{deg}{range}
+    \addplot[report compare,no marks] coordinates {(45,0)(45,1.2)};
+  \end{polaraxis}
+\end{ReportDiagram}
+\section{从俯视图能分清两圈轨迹吗？}
+再看传感器随升降台运动的过程。每转一圈，高度增加 1 m。轨迹在水平面上完全重合，侧向观察才能辨别两圈。
+\ReportReadCSV{data/helix.csv}\PathData
+\begin{ReportDiagram}{模拟螺旋轨迹。沿采样顺序连接，起点高度为 0 m}{fig:trajectory}
+  \begin{axis}[report trajectory,height=78mm,width=.76\linewidth,
+    xlabel={$x$（m）},ylabel={$y$（m）},zlabel={$z$（m）}]
+    \ReportTrajectory{\PathData}{x}{y}{z}
+    \addplot3[report projection,no marks] table[x=x,y=y,z expr=0]{\PathData};
+  \end{axis}
+\end{ReportDiagram}
+
+\clearpage
+\chapter{平均只差 0.2 ms，超时次数差多少？}
+模拟两套采样程序，各独立运行 10 次，记录单次耗时。先看经验分布函数，横坐标给定时间预算，纵坐标表示在预算内完成的比例。
+\begin{ReportDiagram}{样本的经验分布与参考分布。两套程序使用同一横轴}{fig:ecdf}
+  \begin{axis}[report distribution,xmin=6,xmax=15,legend pos=north west,
+    xlabel={耗时（ms）},ylabel={累计比例},height=65mm]
+    \ReportECDF{data/latency.csv}{A}{6}{15}
+    \addlegendentry{程序 A}
+    \ReportECDF[report compare]{data/latency.csv}{B}{6}{15}
+    \addlegendentry{程序 B}
+    \ReportCDF[domain=6:15]{min(1,max(0,(x-8)/5))}
+    \addlegendentry{均匀分布 $U(8,13)$}
+  \end{axis}
+\end{ReportDiagram}
+预算为 11 ms 时，A 有 7 次按时完成，B 有 10 次。A 恰好等于 11 ms 的三次也计入。参考分布仅用于展示理论 CDF。
+\section{哪些耗时最集中？}
+\begin{ReportDiagram}{小提琴图。高斯核带宽为 0.45 ms，圆点为原始观测值}{fig:violin}
+  \begin{axis}[report violins,width=.74\linewidth,height=66mm,
+    xtick={1,2},xticklabels={程序 A,程序 B},ylabel={耗时（ms）}]
+    \ReportViolin{data/latency.csv}{A}{1}{.45}
+    \ReportViolin[draw=ReportAuxiliary,fill=ReportAuxiliary!14]{data/latency.csv}{B}{2}{.45}
+    \addplot[only marks,mark=*,mark size=1.4pt,ReportAccent] table[col sep=comma,x expr=1,y=A]{data/latency.csv};
+    \addplot[only marks,mark=*,mark size=1.4pt,ReportAuxiliary] table[col sep=comma,x expr=2,y=B]{data/latency.csv};
+  \end{axis}
+\end{ReportDiagram}
+两组分别按峰值归一化。图形越宽，附近的估计密度越高。核平滑会延伸到样本范围之外，相同观测点会重叠。
+
+\clearpage
+\chapter{怎样比较两种误差模型的收敛方向？}
+同一点处，等高线越密集，沿法向移动时目标函数变化越快。下图将负梯度按相同比例缩放。两幅图的坐标范围和等值级别保持一致。
+\begin{ReportDiagram}{等高线由内向外对应 $V=0.25,1,2.25$，箭头指向局部下降方向}{fig:field}
+  \begin{groupplot}[report vector field,report panel,axis lines=box,group style={group size=2 by 1,
+    horizontal sep=14mm},width=.47\linewidth,height=.47\linewidth,
+    xmin=-2,xmax=2,ymin=-2,ymax=2,xtick distance=1,ytick distance=1,
+    domain=-1.5:1.5,y domain=-1.5:1.5,samples=7,grid=none]
+    \nextgroupplot[title={（a）$V=x^2+y^2$}]
+      \ReportVectorField{-2*x}{-2*y}
+      \ReportContour{.5*cos(x)}{.5*sin(x)}
+      \ReportContour{cos(x)}{sin(x)}
+      \ReportContour[report main]{1.5*cos(x)}{1.5*sin(x)}
+    \nextgroupplot[title={（b）$V=x^2+2y^2$}]
+      \ReportVectorField{-2*x}{-4*y}
+      \ReportContour{.5*cos(x)}{.5*sin(x)/sqrt(2)}
+      \ReportContour{cos(x)}{sin(x)/sqrt(2)}
+      \ReportContour[report main]{1.5*cos(x)}{1.5*sin(x)/sqrt(2)}
+  \end{groupplot}
+\end{ReportDiagram}
+右图加倍了 $y$ 方向的误差权重。在 $(1,1)$ 处，下降方向由 $(-2,-2)$ 变成 $(-2,-4)$。
+
+\section{均值相近时，估计有多精确？}
+回到图~\ref{fig:ecdf} 的两组模拟耗时。假定各组内样本独立同分布且近似正态，均值的双侧 95\% 置信区间为 $\bar x\pm 2.262\,s/\sqrt{10}$，其中 $s$ 为样本标准差。
+\ReportReadCSV{data/latency-ci.csv}\Intervals
+\begin{ReportDiagram}{点表示样本均值，误差棒表示各组均值的 95\% 置信区间}{fig:ci}
+  \begin{axis}[report chart,width=.75\linewidth,height=54mm,xmin=.4,xmax=2.6,ymin=8.9,ymax=12,
+    xtick={1,2},xticklabels={程序 A,程序 B},ylabel={耗时（ms）}]
+    \ReportErrors{\Intervals}{id}{mean}{half}
+  \end{axis}
+\end{ReportDiagram}
+程序 B 的区间更窄。要判断均值差异，还需直接分析两组之差。
+\end{document}

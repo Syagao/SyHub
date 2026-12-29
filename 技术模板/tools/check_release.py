@@ -34,7 +34,7 @@ PROBLEMS = re.compile(r"Missing character:|Overfull \\[hv]box|"
 
 PLACEHOLDERS = re.compile(
     r"ALG-TR-2026-001|移动机器人直线运动的速度规划|梯形与三角形速度曲线的计算及采样|"
-    r"移动机器人运动控制|示例稿|张三|待填写|待替换|请在此填写|"
+    r"技术文档标题|移动机器人运动控制|示例稿|张三|待填写|待替换|请在此填写|"
     r"\b(?:TODO|FIXME|XXXX+|CODEX[A-Z]+)\b|\{\{[A-Z][A-Z0-9_]{2,39}\}\}")
 
 
@@ -59,7 +59,7 @@ def scan_sources(root, recorder):
                 yield f"{rel}:{n}  请核对示例或占位内容 {match[0]}"
             if re.sub(r"\\(?:chapter|section|label)\*?\{[^{}]*\}", "", text).strip():
                 has_body = True
-        if rel.as_posix() == "chapters/01-main.tex" and not has_body:
+        if rel.parent == Path("chapters") and not has_body:
             yield f"{rel}  起始章节尚未填写正文"
 
 

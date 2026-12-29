@@ -2,7 +2,35 @@
 
 [使用手册（PDF）](使用手册/main.pdf) · [手册源码](使用手册/main.tex) · [独立源码包](技术模板使用手册-源码.zip)
 
-三份样稿共用同一套直线运动速度规划算例。每章独立成文件，切换版式时无需改动章节、图表或引用。
+根目录 [main.tex](main.tex) 是三章写作骨架。先在 [metadata.tex](metadata.tex) 改题名和日期，再写 [概述](chapters/01-overview.tex)、[技术方案](chapters/02-design.tex) 和 [总结](chapters/03-summary.tex)。
+
+[完整技术报告](examples/完整技术报告/main.pdf) · [八章源码](examples/完整技术报告/main.tex) · [示例索引](examples/README.md)
+
+进入每个示例自己的目录编译 `main.tex`。示例引用同一模板的样式，示例数据与写作目录分开。
+
+## PDF 交互与打印
+
+[多图切换、曲线与分层图](examples/交互式文档/main.pdf) · [打印效果](examples/交互式文档/打印版.pdf) · [示例源码](examples/交互式文档/main.tex) · [调用方式](速查手册.md#pdf-图层与打印)
+
+在 metadata.tex 修改 `\ReportInteraction`。默认 standard，交互稿用 interactive，送印前用 print 重新编译。与文档模式独立。
+
+## 机器人与嵌入式绘图
+
+[五页样稿](examples/机器人与嵌入式绘图/main.pdf) · [示例源码](examples/机器人与嵌入式绘图/main.tex) · [参数速查](速查手册.md#机器人与嵌入式绘图)
+
+在 `metadata.tex` 中设 `robotics = true`，可画车体与扫掠轨迹、平面机械臂、雷达与相机范围、路径和代价地图、势场方向、数字波形与 UART、SPI、CAN 时序。单独编译 `examples/机器人与嵌入式绘图/main.tex` 已自动开启该选项。
+
+## 高级科研与算法排版
+
+[六页样稿](examples/高级科研绘图/main.pdf) · [示例源码](examples/高级科研绘图/main.tex) · [参数速查](速查手册.md#高级科研与算法排版)
+
+在 `metadata.tex` 中设 `science = true`，即可画控制框图、Bode 与 Nyquist 频响、三维坐标与轨迹、极坐标、统计分布、矢量场及误差棒，也可标记矩阵和分组表头。单独编译 `examples/高级科研绘图/main.tex` 已自动开启该选项。示例采用模拟数据。
+
+## 研发对比与实验统计
+
+[七页示例](examples/研发实验/main.pdf) · [独立入口](examples/研发实验/main.tex) · [示例章节](examples/研发实验/chapters/11-research.tex) · [命令与统计口径](速查手册.md#研发对比与实验统计)
+
+三种文档模式共用 `styles/research.sty`。时序、对比、参数、验收表和统计可直接使用。曲线与参数网格在 `metadata.tex` 的 `\ReportFeatures` 设置 `plots=true`。进入 `examples/研发实验/`，用 XeLaTeX 编译 `main.tex` 两遍。所有实验值均为模拟数据。
 
 ## 从空白文档开始
 
@@ -24,13 +52,13 @@ python tools/new_document.py "采样笔记" --mode note
 | `--author`、`--project`、`--number` | 默认作者为 Syagao，项目和编号留空。参数写普通文本，生成器负责转义 LaTeX 特殊字符 |
 | `--output` | 目标父目录，默认是仓库下的 `文档/`。相对路径从执行命令的位置计算 |
 
-新文档使用创建当天的固定日期，初始版本为 V0.1，状态为草稿。`chapters/01-main.tex` 是写作起点。随文档复制独立样式、前置页、检查和导出工具、VS Code 配置及[速查手册](速查手册.md)。图表资源、代码、参考文献与修订记录从空白开始。
+新文档使用创建当天的固定日期，初始版本为 V0.1，状态为草稿。正式稿从 `chapters/01-overview.tex` 起写，汇报和笔记从 `chapters/01-main.tex` 起写。随文档复制独立样式、前置页、检查和导出工具、VS Code 配置及[速查手册](速查手册.md)。图表资源、代码、参考文献与修订记录从空白开始。
 
-需要免安装生成器的起点时，可解压[空白技术文档](examples/空白技术文档.zip)、[最小日常汇报](examples/日常汇报.zip)或[最小技术笔记](examples/技术笔记.zip)。解压后请修改 `metadata.tex` 中的题名、作者和日期。压缩包是固定版本的源文件快照，日常新建建议优先使用生成器。
+需要免安装生成器的起点时，可解压[空白技术文档](examples/起始包/空白技术文档.zip)、[最小日常汇报](examples/起始包/日常汇报.zip)或[最小技术笔记](examples/起始包/技术笔记.zip)。解压后请修改 `metadata.tex` 中的题名、作者和日期。压缩包是固定版本的源文件快照，日常新建建议优先使用生成器。
 
 ### 写作辅助
 
-- [26 个 VS Code 片段](../.vscode/mylatex.code-snippets)仅对 LaTeX 文件生效。输入 `ml` 后按 `Ctrl+Space`，选择片段并按 `Tab` 跳转到下一字段。
+- [57 个 VS Code 片段](.vscode/mylatex.code-snippets)仅对 LaTeX 文件生效。输入 `ml` 后按 `Ctrl+Space`，选择片段并按 `Tab` 跳转到下一字段。
 - 用 VS Code 打开 `技术模板/`，在该目录的 Codex 会话里调用 [`$write-mylatex-report`](.agents/skills/write-mylatex-report/SKILL.md)。例如“用 `$write-mylatex-report` 把本次联调记录写成日常汇报，按实测和待验证分别整理，输出 PDF”。从模板目录使用时，新稿默认放在本目录的 `文档/<名称>/`，保留原有示例。
 - 若从仓库根目录工作，可直接指定 `技术模板/.agents/skills/write-mylatex-report/SKILL.md`。只复制模板到其他电脑时，请一并保留 `.agents/` 和 `examples/`，没有上级生成器时可用随附的起始包新建文档。
 
@@ -48,7 +76,7 @@ python tools/export_document.py --release --output "研发文档-正式稿.zip"
 1. 草稿检查允许草稿状态，对示例残留给出文件名和行号提示。检查通过且使用 `--pdf` 才更新 `main.pdf`。普通编译仍由 LaTeX Workshop 负责。
 2. 正式检查增加[发布条件](#正式发布检查)。检查器结合 XeLaTeX 最终日志和实际读取的 TeX 文件检查缺图、缺失输入、未解析引用、排版越界、缺字、空起始章、示例题名及编号、TODO 等。示例匹配是启发式检查，代码片段中的同名文本也可能命中。PDF 的图表遮挡、错误的业务含义仍需人工核对。
 3. 导出器在独立临时目录用打包的源码重新编译，生成包含新 PDF 的 ZIP。默认按草稿检查，`--release` 需要通过正式检查。目标文件已存在时停止，避免覆盖旧交付。
-4. 导出包含主文件、元数据、文献库、速查手册、工具、代码片段和六个资源目录中符合[文件类型清单](tools/export_document.py)的文件。包括未引用的章节、图片、代码和数据。发送前请检查内容。默认排除示例 PDF 目录、Git 记录、工作区设置和编译缓存，仅按需带上 SVG 的转换副本。收件人可用 XeLaTeX 或随包的 Python 脚本编译。
+4. 导出包含主文件、元数据、文献库、速查手册、工具、代码片段和六个资源目录中符合[文件类型清单](tools/export_document.py)的文件。包括未引用的章节、图片、代码和数据。发送前请检查内容。默认排除 `examples/` 和 `starters/`、Git 记录、工作区设置和编译缓存，仅按需带上 SVG 的转换副本。收件人可用 XeLaTeX 或随包的 Python 脚本编译。
 
 ## 切换文档模式
 
@@ -61,8 +89,8 @@ python tools/export_document.py --release --output "研发文档-正式稿.zip"
 | 模式 | 样稿 | 首页与主目录 | 章标题与正文页眉 |
 | --- | --- | --- | --- |
 | `technical`（默认） | [正式技术文档](main.pdf) | 独立封面，自动生成主目录 | 第 1 章，页眉显示短题名和章名 |
-| `report` | [日常汇报](examples/日常汇报示例.pdf) | 居中题名、副标题、作者和日期，下接正文，默认无目录 | 数字章号，从正文第 2 页起显示短题名 |
-| `note` | [轻量技术笔记](examples/轻量笔记示例.pdf) | 左对齐题名，保留作者和日期，下接正文，默认无目录 | 数字章号，无正文页眉 |
+| `report` | [日常汇报](examples/版式预览/日常汇报示例.pdf) | 居中题名、副标题、作者和日期，下接正文，默认无目录 | 数字章号，从正文第 2 页起显示短题名 |
+| `note` | [轻量技术笔记](examples/版式预览/轻量笔记示例.pdf) | 左对齐题名，保留作者和日期，下接正文，默认无目录 | 数字章号，无正文页眉 |
 
 可选信息留空时自动隐藏。正文从第 1 页开始，多页文档页码居中，整份 PDF 只有一页时默认隐藏页码。默认 `chapter-mode = continuous` 允许短章接排，改成 `newpage` 可让第二章及以后的各章另起一页。首章可与题名、摘要和结论接排，附录始终另起一页。
 
@@ -70,7 +98,7 @@ python tools/export_document.py --release --output "研发文档-正式稿.zip"
 
 ### 首页摘要和主要结论
 
-在 [metadata.tex](metadata.tex) 中填写已有的两个字段。两项均可单独使用，留空或只填空格时不显示标签，也不预留高度。使用独立封面时，导读在目录之后的正文首页。使用简洁题名时，导读紧跟题名区。参考[单页汇报示例](examples/单页汇报示例.pdf)。
+在 [metadata.tex](metadata.tex) 中填写已有的两个字段。两项均可单独使用，留空或只填空格时不显示标签，也不预留高度。使用独立封面时，导读在目录之后的正文首页。使用简洁题名时，导读紧跟题名区。参考[单页汇报示例](examples/版式预览/单页汇报示例.pdf)。
 
 ```text
 \newcommand{\docabstract}{比较 2 m 和 6 m 两段直线行程的速度曲线，确定机器人何时开始制动。}
@@ -108,23 +136,23 @@ report = {title-size=21bp, margin=22mm, toc=true},
 
 ## 开始写作
 
-1. 在 [metadata.tex](metadata.tex) 填写题名和页眉短标题。封面默认显示文档编号、文档类型、所属项目、作者、文档版本、文档状态和更新日期。副标题和各信息行留空时自动隐藏。版本与日期可手填或从[修订记录](#修订记录与发布管理)同步。
+1. 在 [metadata.tex](metadata.tex) 填写题名和页眉短标题。封面预填文档类型、作者、版本与草稿状态。编号、所属项目与日期先留空。副标题和各信息行留空时自动隐藏。版本与日期可手填或从[修订记录](#修订记录与发布管理)同步。
 2. 打开 [main.tex](main.tex) 调整章节顺序。正文放在 [chapters/](chapters/)，一个文件对应一章。文件名前缀只用于排序，编号由 LaTeX 生成。
 3. 在 VS Code 中以项目根目录打开工作区，保存正文后查看预览。按 Ctrl+Alt+B 可手动编译，Ctrl+Alt+V 打开支持跳转的 PDF。
 
-新增章节时可从下面三行开始。将它保存为 `chapters/09-example.tex`，并在主文件的附录部分之前加入 `\input{chapters/09-example}`。
+新增章节时可从下面三行开始。将它保存为 `chapters/04-example.tex`，并在主文件的 `\ReportPrintReferences` 之前加入 `\input{chapters/04-example}`。
 
-```latex
+```text
 % !TEX root = ../main.tex
 \chapter{新章节标题}\label{chap:example}
 \section{本章目标}
 ```
 
-长章名可写成 `\chapter[简短章名]{完整章名}`，短名用于目录和页眉。引用章节时用 `第~\ref{chap:example}~章`。精简示例时也要清理被删除章节的引用，特别是第 3 章的公式和第 6 章的测试引用。
+长章名可写成 `\chapter[简短章名]{完整章名}`，短名用于目录和页眉。引用章节时用 `第~\ref{chap:example}~章`。精简完整技术报告示例时也要清理被删除章节的引用，特别是第 3 章的公式和第 6 章的测试引用。
 
 ## 修订记录与发布管理
 
-默认沿用手填版本和日期。修订页、版本同步、密级、水印、适用软件和 Git 提交号均可独立选择。先看[文档管理样稿](examples/文档管理示例.pdf)的前三页。样稿中的修订说明、软件版本及提交号仅演示排版。
+默认沿用手填版本和日期。修订页、版本同步、密级、水印、适用软件和 Git 提交号均可独立选择。先看[文档管理样稿](examples/版式预览/文档管理示例.pdf)的前三页。样稿中的修订说明、软件版本及提交号仅演示排版。
 
 ### 启用修订记录
 
@@ -186,7 +214,7 @@ python tools/check_release.py
 
 可在 [metadata.tex](metadata.tex) 中替换对应定义，例如
 
-```latex
+```text
 \newcommand{\doctitle}{基于多传感器融合的移动机器人自主定位与路径规划}
 \newcommand{\doccovertitle}{基于多传感器融合的\\移动机器人自主定位与路径规划}
 \newcommand{\docshorttitle}{移动机器人定位与路径规划}
@@ -231,13 +259,13 @@ python tools/check_release.py
 
 插图和表格的编号、题名与页码由正文的 `\caption` 自动生成。点击题名或页码可跳转到正文题注。长题注可用方括号指定目录短题名，例如在 `figure` 环境里写
 
-```latex
+```text
 \caption[理论位移曲线]{6 m 算例的理论位移曲线，虚线标出两次切换时刻}
 ```
 
 代码块使用 `listings` 宏包。设置 `caption` 后，代码按章编号，开启代码清单目录后可从题名或页码跳转。设置 `nolol=true` 可将个别代码块排除在目录外。
 
-```latex
+```text
 \begin{lstlisting}[language=Python,caption={计算峰值速度},label={lst:peak}]
 peak_speed = min(speed_limit, (acceleration * distance) ** 0.5)
 \end{lstlisting}
@@ -252,7 +280,7 @@ peak_speed = min(speed_limit, (acceleration * distance) ** 0.5)
 
 在 [symbols.tex](frontmatter/symbols.tex) 和 [acronyms.tex](frontmatter/acronyms.tex) 中逐行维护定义，按填写顺序排版。符号直接写数学表达式，第四项为代码变量原文，可含下划线，未定义时写 `{}`。缩略语文件中的机器人术语为示例，请按实际报告替换。
 
-```latex
+```text
 % frontmatter/symbols.tex
 \ReportSymbol{v_p}{规划峰值速度}{m/s}{peakSpeed}
 \ReportSymbol{a}{加速度幅值}{m/s\(^2\)}{}
@@ -277,7 +305,7 @@ peak_speed = min(speed_limit, (acceleration * distance) ** 0.5)
 | `display-skip` | .60em | 独立公式上下间距，短行下方适当收紧 |
 | `per-mode` | `symbol` | 复合单位使用斜线。改用 `reciprocal` 时以负指数表示分母 |
 
-长章名可以像[第 4 章](chapters/04-implementation.tex)那样写成 `\chapter[短章名]{完整章名}`。短名用于目录、书签和页眉。页眉过长时自动省略末尾。
+长章名可以像[第 4 章](examples/完整技术报告/chapters/04-implementation.tex)那样写成 `\chapter[短章名]{完整章名}`。短名用于目录、书签和页眉。页眉过长时自动省略末尾。
 
 连续出现的标题自动收紧间距。用 `\ReportInline{Sample(profile, elapsed)}` 排印函数名和参数，长路径用 `\path{codes/planner.py}`，网址用 `\url{...}`。这些命令允许长串断行，正文里的 `\qty` 保持数值与单位同行。
 
@@ -303,7 +331,7 @@ peak_speed = min(speed_limit, (acceleration * distance) ** 0.5)
 由\EqRef{eq:uniform}求得位移。
 ```
 
-图表的 `\label` 紧接在 `\caption` 后。用 `\FigRef{fig:profiles}`、`\TabRef{tab:profile}`、`\EqRef{eq:threshold}` 引用时，名称和编号一起链接到对应位置，无需再手写“图”“表”“式”。示例见[第 3 章](chapters/03-algorithm.tex)和[第 5 章](chapters/05-usage.tex)。
+图表的 `\label` 紧接在 `\caption` 后。用 `\FigRef{fig:profiles}`、`\TabRef{tab:profile}`、`\EqRef{eq:threshold}` 引用时，名称和编号一起链接到对应位置，无需再手写“图”“表”“式”。示例见[第 3 章](examples/完整技术报告/chapters/03-algorithm.tex)和[第 5 章](examples/完整技术报告/chapters/05-usage.tex)。
 
 ## 图表、代码与算法
 
@@ -321,7 +349,7 @@ peak_speed = min(speed_limit, (acceleration * distance) ** 0.5)
 \end{ReportTabular}
 ```
 
-`F{2}{3}` 为两位整数预留空间，显示三位小数，自动舍入和补零。上例显示为 2.828 和 5.000。含负数时可用 `F{-2}{3}`。每列可单独设置精度，源数据保留原值。若只需要按小数点对齐并保留原有位数，可用 `S[table-format=2.3]`。数值列的文字表头用花括号包住。见[第 6 章](chapters/06-testing.tex)。
+`F{2}{3}` 为两位整数预留空间，显示三位小数，自动舍入和补零。上例显示为 2.828 和 5.000。含负数时可用 `F{-2}{3}`。每列可单独设置精度，源数据保留原值。若只需要按小数点对齐并保留原有位数，可用 `S[table-format=2.3]`。数值列的文字表头用花括号包住。见[第 6 章](examples/完整技术报告/chapters/06-testing.tex)。
 
 表头后的方括号可省略。`\ReportTableNote` 和 `\ReportSource` 可单独或一起使用，长表只在末页显示附注。图注和数据来源放在总图的 `\caption`、`\label` 之后，仍在 `figure` 内。它们不进入图表目录。
 
@@ -339,11 +367,11 @@ peak_speed = min(speed_limit, (acceleration * distance) ** 0.5)
 \end{ReportLongTable}
 ```
 
-长表直接放在正文中，按行自动分页，续页重复表头并在题名后标注“（续）”。表目录只收录一次。单行需能放在一页内，避免在长表外再套 `table` 或 `minipage`。实际用法见[第 7 章](chapters/07-limitations.tex)。
+长表直接放在正文中，按行自动分页，续页重复表头并在题名后标注“（续）”。表目录只收录一次。单行需能放在一页内，避免在长表外再套 `table` 或 `minipage`。实际用法见[第 7 章](examples/完整技术报告/chapters/07-limitations.tex)。
 
 ### 插入外部图片
 
-将图片放到 `figures/`。先查看[八页插图示例](examples/插图排版示例.pdf)，或在 [metadata.tex](metadata.tex) 的 `\ReportImageSettings` 中把 `image-examples` 改为 `true`，编译后查看[第 9 章](chapters/09-images.tex)。独立示例从第 1 章编号。第 1～3 页展示单图、双图、网格、等高与裁剪，第 4～5 页为横竖整页图，第 6 页展示标注、局部放大和数据来源，第 7～8 页展示连续组图。
+将图片放到 `figures/`。先查看[八页插图示例](examples/版式预览/插图排版示例.pdf)，或在[完整技术报告配置](examples/完整技术报告/metadata.tex)的 `\ReportImageSettings` 中把 `image-examples` 改为 `true`，编译后查看[第 9 章](examples/完整技术报告/chapters/09-images.tex)。独立示例从第 1 章编号。第 1～3 页展示单图、双图、网格、等高与裁剪，第 4～5 页为横竖整页图，第 6 页展示标注、局部放大和数据来源，第 7～8 页展示连续组图。
 
 **查找图片**。单图、子图和整页图先按原路径查找，再依次查找 `paths={figures,figures/experiment,figures/comparison}` 中的目录。可省略扩展名，目录内依次尝试 PDF、PNG、JPG、JPEG，SVG 在启用后排最后。路径相对 `main.tex`，不递归搜索。重名或文件名含多个点时建议明确写路径和扩展名。
 
@@ -503,13 +531,13 @@ python tools/images.py check main.pdf --min-ppi 200
 
 ### 子图与科研绘图
 
-图题在下，表题、代码和算法题名在上。短题注居中，长题注换行后与题名对齐。子图使用 `subfigure`，每个子图和总图都在各自的 `\caption` 后写 `\label`。例如，`\FigRef{fig:profiles}` 链接整图，`\FigRef{fig:triangle}` 链接图 1-1(b)。插图目录只显示总图。可直接参考[双图示例](figures/profiles.tex)。
+图题在下，表题、代码和算法题名在上。短题注居中，长题注换行后与题名对齐。子图使用 `subfigure`，每个子图和总图都在各自的 `\caption` 后写 `\label`。例如，`\FigRef{fig:profiles}` 链接整图，`\FigRef{fig:triangle}` 链接图 1-1(b)。插图目录只显示总图。可直接参考[双图示例](examples/完整技术报告/figures/profiles.tex)。
 
 在 `tikzpicture` 的选项里写 `report plot` 统一图中文字。坐标轴用 `report axis`，关键点和文字标注分别用 `report marker`、`report label`。坐标名称按“物理量、符号、单位”排列。`report main` 为玫瑰粉实线，`report compare` 为赭橙虚线，`report auxiliary` 为灰蓝点划线，`report baseline` 为深灰点线，`report grid` 为浅灰网格。用不同线型区分曲线，便于黑白打印。
 
 ### 直接绘制技术图
 
-先看[六页绘图样稿](examples/技术绘图示例.pdf)。模板的 `metadata.tex` 中把 `\ReportFeatures` 里的 `diagram-examples` 改为 `true`，即可将[示例章](chapters/10-diagrams.tex)附在正文之后，并自动加载统计绘图功能。首次同时开启多种目录及附录时，若日志仍提示标签变化，再编译一遍。
+先看[六页绘图样稿](examples/版式预览/技术绘图示例.pdf)。[完整技术报告配置](examples/完整技术报告/metadata.tex)中把 `\ReportFeatures` 里的 `diagram-examples` 改为 `true`，即可将[示例章](examples/完整技术报告/chapters/10-diagrams.tex)附在正文之后，并自动加载统计绘图功能。首次同时开启多种目录及附录时，若日志仍提示标签变化，再编译一遍。
 
 新建文档已加载 [styles/diagrams.sty](styles/diagrams.sty)，不附带示例章或数据。流程图、架构图等直接可用。需要 `axis` 或 CSV 时设置 `plots=true`。复用某幅图时，复制相应源文件及所需数据到新文档的相同相对路径。每个图文件只写绘制指令，章节负责图题、位置和标签。
 
@@ -524,16 +552,16 @@ python tools/images.py check main.pdf --min-ppi 200
 
 | 页 | 可复用的图源 | 关键样式或操作 |
 | --- | --- | --- |
-| 1 | [流程图](figures/diagrams/flow.tex)、[状态机](figures/diagrams/state.tex) | `report decision` 的左右锚点用于分支，`report initial` 与 `report final` 标出起止状态 |
-| 2 | [模块架构](figures/diagrams/architecture.tex)、[数据流](figures/diagrams/dataflow.tex) | 借鉴 arc42 分开呈现模块边界与运行关系。架构图按调用方向连线，数据流图在箭头旁写数据名 |
-| 3 | [时序](figures/diagrams/sequence.tex)、[坐标系](figures/diagrams/frames.tex) | 消息时刻向下增长，坐标系旋转角以度计 |
-| 4 | [向量与角度](figures/diagrams/vector.tex)、[圆弧几何](figures/diagrams/geometry.tex) | `report projection` 画辅助线，`\ReportAngle` 的三个点按起边、顶点、终边排列 |
-| 5 | [多曲线](figures/diagrams/curves.tex)、[区间带](figures/diagrams/interval.tex) | `\addplot+` 按线型与点型区分系列。`\ReportBand` 读取[上下界](data/interval.csv)，不估计统计参数 |
-| 6 | [分组柱状图](figures/diagrams/bars.tex)、[箱线图](figures/diagrams/boxes.tex) | 柱状图从零起算。箱线图示例显式给出须端、四分位数、中位数与离群点 |
+| 1 | [流程图](examples/完整技术报告/figures/diagrams/flow.tex)、[状态机](examples/完整技术报告/figures/diagrams/state.tex) | `report decision` 的左右锚点用于分支，`report initial` 与 `report final` 标出起止状态 |
+| 2 | [模块架构](examples/完整技术报告/figures/diagrams/architecture.tex)、[数据流](examples/完整技术报告/figures/diagrams/dataflow.tex) | 借鉴 arc42 分开呈现模块边界与运行关系。架构图按调用方向连线，数据流图在箭头旁写数据名 |
+| 3 | [时序](examples/完整技术报告/figures/diagrams/sequence.tex)、[坐标系](examples/完整技术报告/figures/diagrams/frames.tex) | 消息时刻向下增长，坐标系旋转角以度计 |
+| 4 | [向量与角度](examples/完整技术报告/figures/diagrams/vector.tex)、[圆弧几何](examples/完整技术报告/figures/diagrams/geometry.tex) | `report projection` 画辅助线，`\ReportAngle` 的三个点按起边、顶点、终边排列 |
+| 5 | [多曲线](examples/完整技术报告/figures/diagrams/curves.tex)、[区间带](examples/完整技术报告/figures/diagrams/interval.tex) | `\addplot+` 按线型与点型区分系列。`\ReportBand` 读取[上下界](examples/完整技术报告/data/interval.csv)，不估计统计参数 |
+| 6 | [分组柱状图](examples/完整技术报告/figures/diagrams/bars.tex)、[箱线图](examples/完整技术报告/figures/diagrams/boxes.tex) | 柱状图从零起算。箱线图示例显式给出须端、四分位数、中位数与离群点 |
 
 ### 引入外部源码
 
-内嵌 `lstlisting` 和外部文件共用配色、行号、自动换行及代码清单目录。`\ReportCode` 的文件路径相对主文件。编译只排印源码，示例文件为 [codes/planner.py](codes/planner.py)。
+内嵌 `lstlisting` 和外部文件共用配色、行号、自动换行及代码清单目录。`\ReportCode` 的文件路径相对主文件。编译只排印源码，示例文件为 [codes/planner.py](examples/完整技术报告/codes/planner.py)。
 
 ```text
 \ReportCode[language=Python,firstline=3,lastline=5,firstnumber=3]
@@ -558,15 +586,15 @@ python tools/images.py check main.pdf --min-ppi 200
 见\AlgStepRef{alg:peak}{step:peak}。
 ```
 
-在带编号的步骤末尾放 `\AlgStepLabel`，增删前面的步骤后，引用的步号自动更新。引用整段算法仍使用 `\AlgRef{alg:peak}`。实际用法见[第 2 章](chapters/02-design.tex)和[第 4 章](chapters/04-implementation.tex)。
+在带编号的步骤末尾放 `\AlgStepLabel`，增删前面的步骤后，引用的步号自动更新。引用整段算法仍使用 `\AlgRef{alg:peak}`。实际用法见[第 2 章](examples/完整技术报告/chapters/02-design.tex)和[第 4 章](examples/完整技术报告/chapters/04-implementation.tex)。
 
 ## 技术功能与试排
 
-在 [metadata.tex](metadata.tex) 中修改 `\ReportFeatures` 的对应值。默认用原数学字体，关闭绘图扩展、参考文献和示例附录。要复现[专业功能示例](examples/专业功能示例.pdf)，将 `plots`、`bibliography`、`examples` 和 `\ReportNavigation` 里的六个 `list-` 开关设为 `true`，按下文的 Biber 流程编译。
+在 [metadata.tex](metadata.tex) 中修改 `\ReportFeatures` 的对应值。默认用原数学字体，关闭绘图扩展、参考文献和示例附录。进入 `examples/完整技术报告/` 复现[专业功能示例](examples/版式预览/专业功能示例.pdf)，将 `plots`、`bibliography`、`examples` 和 `\ReportNavigation` 里的六个 `list-` 开关设为 `true`，按下文的 Biber 流程编译。
 
 ### 数学字体与符号
 
-[数学字体对比](examples/数学字体对比.pdf) 用相同公式展示 `math-font = classic` 和 `math-font = stix`。前者使用 Computer Modern 和 `amsfonts`。后者需要 `unicode-math` 及 MiKTeX 的 `stix2-otf` 字体包。切换后复查长公式和分页。
+[数学字体对比](examples/版式预览/数学字体对比.pdf) 用相同公式展示 `math-font = classic` 和 `math-font = stix`。前者使用 Computer Modern 和 `amsfonts`。后者需要 `unicode-math` 及 MiKTeX 的 `stix2-otf` 字体包。切换后复查长公式和分页。
 
 | 数学模式中的写法 | 用途 |
 | --- | --- |
@@ -596,7 +624,7 @@ python tools/images.py check main.pdf --min-ppi 200
 
 ### 从 CSV 生成曲线和表格
 
-设 `plots = true` 加载 PGFPlots 和 `pgfplotstable`。CSV 第一行写列名，列之间用英文逗号分隔。以下示例以 [profile.csv](data/profile.csv) 的时间和速度为横纵坐标。
+设 `plots = true` 加载 PGFPlots 和 `pgfplotstable`。CSV 第一行写列名，列之间用英文逗号分隔。以下示例以 [profile.csv](examples/完整技术报告/data/profile.csv) 的时间和速度为横纵坐标。
 
 ```text
 \ReportReadCSV{data/profile.csv}{\ProfileData}
@@ -607,17 +635,17 @@ python tools/images.py check main.pdf --min-ppi 200
 \end{tikzpicture}
 ```
 
-[附录 B](chapters/appendix-analysis.tex) 用 `\pgfplotstabletypeset` 把同一批数据排成横表，按列设置小数位数。要查看这组示例需同时启用 `examples` 和 `plots`。数据为理论计算值。
+[附录 B](examples/完整技术报告/chapters/appendix-analysis.tex) 用 `\pgfplotstabletypeset` 把同一批数据排成横表，按列设置小数位数。要查看这组示例需同时启用 `examples` 和 `plots`。数据为理论计算值。
 
 ### 参考文献
 
 设 `bibliography = true`，在 [references.bib](references.bib) 维护条目。正文用 `\cite{autoware-pursuit,nav2-pursuit}` 引用。模板通过 `biblatex` 按首次引用顺序编号，在附录之后列出引用的文献，并生成目录项和书签。没有引用时，编译稳定后省略文献页。
 
-LaTeX Workshop 选择 `XeLaTeX → Biber → XeLaTeX × 2`。命令行从技术模板目录运行，在第一遍 XeLaTeX 后执行 `biber --output-directory=.build main`，再编译两遍 XeLaTeX。关闭文献功能时沿用默认的两遍 XeLaTeX。
+LaTeX Workshop 选择 `XeLaTeX → Biber → XeLaTeX × 2`。命令行从待编译的 `main.tex` 所在目录运行，在第一遍 XeLaTeX 后执行 `biber --output-directory=.build main`，再编译两遍 XeLaTeX。关闭文献功能时沿用默认的两遍 XeLaTeX。
 
 ## 附录
 
-设 `examples = true` 启用[采样核对示例](chapters/appendix-sampling.tex)与[状态计算示例](chapters/appendix-analysis.tex)。正式写作时可将 [main.tex](main.tex) 末尾的 `\ifReportExamples` 到 `\fi` 替换为自己的附录内容，保留后面的 `\ReportPrintReferences`。
+在[完整技术报告配置](examples/完整技术报告/metadata.tex)中设 `examples = true` 启用[采样核对示例](examples/完整技术报告/chapters/appendix-sampling.tex)与[状态计算示例](examples/完整技术报告/chapters/appendix-analysis.tex)。正式写作时，在 `\ReportPrintReferences` 之前添加附录。
 
 整份报告只写一次 `\appendix`。每个附录文件从 `\chapter{标题}\label{app:...}` 开始，在主文件中按顺序追加 `\input`。每份附录另起一页，沿用正文页码。附录按 A、B 排列，节编号为 A.1、A.2，各类图、表、公式和代码分别从 A-1 起编。主目录、PDF 书签和页眉沿用正文的导航设置。引用示例可写 `附录~\ref{app:sampling}`。
 

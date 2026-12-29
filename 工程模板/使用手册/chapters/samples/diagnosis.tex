@@ -1,0 +1,6 @@
+% !TEX root = ../../main.tex
+\begin{CaseDiagnosis}{使用数据前先检查什么？}{fig:checks}
+  \CaseCheck{有帧号吗？}{否}{先补录帧号}{是}
+  \CaseCheck{时钟一致吗？}{否}{核对时间基准}{是}
+  \CaseFinish{按原始采样时刻计算数据年龄}
+\end{CaseDiagnosis}

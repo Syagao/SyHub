@@ -2,6 +2,9 @@
 \ProvidesPackage{styles/guide}[2026/12/28 Usage guide examples]
 % 保留命令原文，避免复制 PDF 中的参数时 ASCII 短横线变成 U+2010。
 \XeTeXgenerateactualtext=1
+% 手册目录有十三章及两份附录，仅在本手册收紧章前距。
+\RequirePackage{etoolbox}
+\patchcmd{\report@tocchapter}{9pt}{4pt}{}{\PackageWarning{styles/guide}{Check chapter spacing}}
 % 仅为这本手册提供行内命令、操作小标题与无编号对照表。
 \newcommand{\K}[1]{\leavevmode{\ReportMono\CoverFang\fontsize{10.5bp}{13bp}\selectfont
   \color{ReportAuxiliary}#1}}

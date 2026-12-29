@@ -1,0 +1,32 @@
+% !TEX root = ../main.tex
+\chapter{高级科研与算法排版}\label{ch:science}
+在 \K{metadata.tex} 的 \K{\textbackslash ReportFeatures} 中设置 \K{science=true}，自动启用绘图。完整示例见 \K{examples/高级科研绘图/main.tex}。每个图题和标签只用一次。
+\Task{从二阶模型画控制框图和频响}
+\begin{lstlisting}[style=guide]
+\begin{ReportDiagram}{单环负反馈}{fig:control}
+  \ReportControlLoop{$C(s)$}{$G(s)$}{$H(s)$}
+\end{ReportDiagram}
+\ReportLowPass{1}{10}{0.4}{0.1}{1000}
+\begin{ReportDiagram}{幅频与相频}{fig:bode}
+  \ReportBode
+\end{ReportDiagram}
+\begin{ReportDiagram}{复平面频响}{fig:nyquist}
+  \begin{axis}[report nyquist]
+    \ReportNyquist
+    \ReportMirror
+  \end{axis}
+\end{ReportDiagram}
+\end{lstlisting}
+\K{\textbackslash ReportLowPass} 依次填增益、自然角频率、阻尼比和频段上下限，频率单位为 rad/s。\mbox{\K{\textbackslash ReportMirror}} 仅用于满足共轭对称性的响应。
+\Task{按用途查命令}
+\GuideTable{62mm}{命令或样式}{用法}{
+\K{report space, \textbackslash ReportFrameXYZ} & 指定原点名、轴长、偏航角、俯仰角、滚转角。\\
+\K{report matrix, \textbackslash ReportMatrixBlock} & 数学矩阵用 \K{\textbackslash\&} 分列，指定左上和右下单元格。\\
+\K{\textbackslash ReportGroupHead, \textbackslash ReportRowHead} & 按列数、行数合并标题，\K{\textbackslash ReportCell} 突出读数。\\
+\K{\textbackslash ReportRadar, \textbackslash ReportTrajectory} & 传入 CSV 表与角度、距离列，或三列空间坐标。\\
+\K{\textbackslash ReportCDF, \textbackslash ReportECDF} & 画理论函数，或传入文件、列名和横轴上下限。\\
+\K{\textbackslash ReportViolin} & 文件、列名、横坐标、带宽。各组按峰值归一。\\
+\K{groupplot, report panel} & 用 \K{\textbackslash nextgroupplot} 按行依次放置各子图。\\
+\K{\textbackslash ReportVectorField, \textbackslash ReportContour} & 输入场的两个分量，或等高线的两个参数式。\\
+\K{\textbackslash ReportErrors, \textbackslash ReportBand} & 误差棒用半宽列，阴影带用下界和上界两列。\\
+}

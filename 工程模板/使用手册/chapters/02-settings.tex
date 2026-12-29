@@ -1,0 +1,30 @@
+% !TEX root = ../main.tex
+\chapter{案例类型、首页与目录}\label{ch:config}
+在 \K{metadata.tex} 修改已有定义。案例类型控制默认标题，文档模式控制页面。手写标题不会被替换。
+\begin{lstlisting}[style=guide]
+\newcommand{\CaseType}{debug}
+\newcommand{\ReportMode}{report}
+\newcommand{\doctitle}{速度没变，反馈还在更新吗？}
+\newcommand{\docshorttitle}{夹臂反馈排查}
+\newcommand{\CaseLead}{连续读到相同的速度，先查帧号有没有变。}
+\end{lstlisting}
+\GuideTable{38mm}{案例类型}{两章的默认题目}{
+\K{evolution} & 最初想解决什么问题？／从最简单的办法开始\\
+\K{debug} & 故障在什么条件下出现？／沿着证据排查\\
+\K{optimization} & 性能瓶颈在哪里？／逐项改动，逐项复测\\
+\K{practice} & 这个做法适用于什么场景？／从第一次尝试到实际使用\\
+}
+默认 \K{evolution}。保留 \K{\textbackslash CaseBackgroundTitle} 和 \K{\textbackslash CaseProcessTitle} 时，切换类型会同步章名。文档类型和总结标题也可随之变化。
+\section{怎样把两页缩成一页？}\label{sec:nav}
+\GuideTable{34mm}{文档模式}{首页与正文}{
+\K{report} & 默认。首页放题名、署名、引言和目录，正文另起一页。\\
+\K{technical} & 独立封面和目录。本手册采用此模式。\\
+\K{note} & 轻量笔记。工程模板预设开启目录，短文可用下方配置关闭。\\
+}
+\begin{lstlisting}[style=guide]
+\newcommand{\ReportOverrides}{toc=false,header=none,margin=22mm}
+\newcommand{\ReportBody}{chapter-mode=continuous,section-lines=5}
+\end{lstlisting}
+关闭目录后，简洁首页可接正文。篇幅仍取决于内容。恢复时清空 \K{\textbackslash ReportOverrides}，将预留行数改回 11。
+\Task{保留目录，只列章名}
+在 \K{\textbackslash ReportNavigation} 把 \K{toc-depth} 改为 0，保留 \K{bookmarks-depth=1} 可在书签中查到各问题。默认两个深度均为 1。页眉链接由 \K{header-links} 控制。更多开关见\Go{app:settings}{配置索引}。

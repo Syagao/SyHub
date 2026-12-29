@@ -1,0 +1,37 @@
+% !TEX root = ../main.tex
+\chapter{新建案例与编译}\label{ch:start}
+\Task{在工程模板目录新建一篇}
+环境需 XeLaTeX、Python 3 和 LaTeX Workshop。用 VS Code 打开“工程模板”，选择“终端 → 运行任务 → LaTeX 新建工程案例”。也可在此目录执行下列命令，任选一条。
+\begin{lstlisting}[style=guide]
+python tools/new_case.py "反馈间断排查" --type debug
+python tools/new_case.py "夹臂同步" --type evolution --output "D:\项目"
+\end{lstlisting}
+第一条生成同级的 \K{文档/反馈间断排查/}，第二条生成 \K{D:\textbackslash 项目\textbackslash 夹臂同步}。同名目录不会覆盖。可选 \K{--title}、\K{--author}、\K{--project}、\K{--number}。创建日期写入后固定。
+\Task{打开新目录，先改三个文件}
+\GuideTable{61mm}{文件}{写什么}{
+\K{metadata.tex} & 题名、署名、案例类型和引言。见\Go{ch:config}{版式设置}。\\
+\K{chapters/01-background.tex} & 保留章标题，写现场现象、触发条件和判断标准。\\
+\K{chapters/02-evolution.tex} & 保留章标题，把示范问题换成下方内容。\\
+}
+\begin{lstlisting}[style=guide]
+\CaseQuestion{frame}{同一个速度值，读了几次？}
+20 ms 和 25 ms 两次读取的帧号都是 4。
+\CasePoint{先核对帧号，再判断样本是否更新。}
+\end{lstlisting}
+一章一个文件。在 \K{main.tex} 的 \K{\textbackslash CaseReviews} 前按顺序追加
+\K{\textbackslash input\{chapters/03-test\}}。新章节首行写 \K{\% !TEX root = ../main.tex}。
+
+\section{编译并打开 PDF}\label{sec:build}
+在新目录打开 \K{main.tex}，用 LaTeX Workshop 按 \K{Ctrl+Alt+B} 编译，按 \K{Ctrl+Alt+V} 预览。也可在新目录执行
+\begin{lstlisting}[style=guide]
+python tools/check_release.py --draft --pdf
+\end{lstlisting}
+通过后查看同级 \K{main.pdf}。手动构建时，在 PowerShell 依次执行以下命令。
+\begin{lstlisting}[style=guide]
+New-Item -ItemType Directory -Force .build
+1..3 | ForEach-Object {
+  xelatex '-output-directory=.build' -halt-on-error main.tex
+  if ($LASTEXITCODE) { throw 'XeLaTeX failed' }
+}
+Copy-Item .build/main.pdf main.pdf
+\end{lstlisting}

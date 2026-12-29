@@ -1,0 +1,96 @@
+% 用 XeLaTeX 编译两遍，生成目录、书签和引用。
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
+
+% 在本示例目录编译。章节和素材就地读取，样式来自本模板。
+\makeatletter
+\def\input@path{{../../}}
+\makeatother
+\input{metadata}
+\input{styles/packages}
+
+\begin{document}
+\ReportBodyStyle
+\ReportStart
+\chapter{角度差与端点偏差}
+\section{先看两侧开度}
+图中两侧夹臂同时起动，左臂转到 $40^\circ$ 时，右臂只转到 $25^\circ$。
+将两侧角度差引入控制后，再对照同一时刻的开度。
+\begin{ReportImageSwitch}[height=34mm]{同一时刻的夹臂开度。角度为示意值}{fig:arms}
+  \ReportImageState{改进前}{before}
+  \ReportImageState{改进后}{after}
+  \ReportImageState[marks={\ReportRegion{.54,.235,.96,.76}\ReportCallout{1}{.80,.90}{.73,.55}}]{标注位置}{before}
+  \ReportImageState[crop={.54,.235,.96,.76}]{局部放大}{before}
+\end{ReportImageSwitch}
+
+\section{差距从什么时候开始拉大？}
+实线为左臂开度，虚线和点划线分别为右臂调整前后的开度。
+\begin{ReportLayerDiagram}{同一指令下的开度变化，数据为模拟值}{fig:angles}
+  {\ReportToggle{ref-arm}{左臂参考}\ReportToggle{old-arm}{调整前}\ReportToggle{new-arm}{调整后}
+   \ReportShow{ref-arm old-arm new-arm}{全部显示}}
+  \begin{axis}[report chart,width=133mm,height=48mm,xmin=0,xmax=1,ymin=0,ymax=45,
+    xlabel={时间 / s},ylabel={开度 / $^\circ$},legend pos=north west]
+    \addplot[report main,report layer={ref-arm}{左臂参考}] coordinates
+      {(0,0)(.2,6)(.4,16)(.6,26)(.8,35)(1,40)};
+    \addlegendentry{左臂参考}
+    \addplot[report compare,report layer={old-arm}{调整前}] coordinates
+      {(0,0)(.2,4)(.4,10)(.6,16)(.8,21)(1,25)};
+    \addlegendentry{调整前}
+    \addplot[report auxiliary,report layer={new-arm}{调整后}] coordinates
+      {(0,0)(.2,5)(.4,14)(.6,24)(.8,31)(1,36)};
+    \addlegendentry{调整后}
+  \end{axis}
+\end{ReportLayerDiagram}
+1 秒时，角差从 $15^\circ$ 减至 $4^\circ$。臂长 0.6 m，原偏差约 132~mm。
+\ReportDerivation{tip}
+
+\clearpage
+\chapter{哪些信号进入了控制器？}
+\section{先区分传感器的覆盖范围}
+以车体纵轴为零度，雷达覆盖 $100^\circ$，相机覆盖 $48^\circ$。虚线标出车体外侧的检查范围。
+\begin{ReportLayerDiagram}{雷达、相机与车体边界的相对位置}{fig:view}
+  {\ReportToggle{scan}{雷达}\ReportToggle{camera}{相机}\ReportToggle{margin}{检查范围}
+   \ReportHide{scan camera margin}{只看车体}\ReportShow{scan camera margin}{全部显示}}
+  \begin{scope}[scale=1.06]
+    \begin{ReportLayer}{scan}{激光雷达}
+      \ReportLidar[10]{(2.5,0)}{0}{100}{.15}{3}
+      \node[ReportAuxiliary] at (5.44,1.8) {雷达};
+    \end{ReportLayer}
+    \begin{ReportLayer}{camera}{相机}
+      \ReportCamera{(2.5,0)}{0}{48}{.15}{4}
+      \node[ReportAccent] at (5.84,.26) {相机};
+    \end{ReportLayer}
+    \begin{ReportLayer}{margin}{检查范围}
+      \draw[report compare,rounded corners=4pt] (-.88,-1.22) rectangle (2.88,1.22);
+    \end{ReportLayer}
+    \ReportChassis{car}{(0,0)}{0}{3}{1.6}{2}{1.4}
+    \node[left] at (-.92,0) {车尾};
+  \end{scope}
+\end{ReportLayerDiagram}
+
+\section{区分指令与反馈}
+控制器从两侧编码器读取角度，通过差值修正左右速度。下图用实线表示指令，虚线表示反馈。
+\begin{ReportLayerDiagram}{夹臂同步控制的信号路径}{fig:flow}
+  {\ReportToggle{command}{指令通路}\ReportToggle{feedback}{反馈通路}}
+  \node[report module] (plan) at (0,0) {开合规划};
+  \node[report module] (ctrl) at (4.6,0) {同步控制};
+  \node[report module] (act) at (9.2,0) {电机驱动};
+  \begin{ReportLayer}{command}{指令通路}
+    \draw[report arrow] (plan) -- (ctrl);
+    \draw[report arrow] (ctrl) -- (act);
+  \end{ReportLayer}
+  \begin{ReportLayer}{feedback}{反馈通路}
+    \node[report module] (sense) at (9.2,-2) {双侧编码器};
+    \draw[report feedback] (act) -- (sense);
+    \draw[report feedback] (sense) -| (ctrl) node[pos=.24,below] {角度差};
+  \end{ReportLayer}
+\end{ReportLayerDiagram}
+
+\section{由开度计算端点偏差}
+\ReportReturn{tip}\quad 以夹臂收拢时为零度，沿车身前进方向的投影为 $y=L\sin\theta$。因此
+\[
+  \Delta y=L\left|\sin\theta_L-\sin\theta_R\right|
+           =0.6\left|\sin40^\circ-\sin25^\circ\right|\,\mathrm{m}
+           \approx 0.132\,\mathrm{m}.
+\]
+这里只比较同一时刻的投影，未考虑安装偏差和机构间隙。
+\end{document}

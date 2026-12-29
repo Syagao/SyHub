@@ -13,6 +13,10 @@
     math-font .initial:n = classic,
     plots .legacy_if_set:n = ReportPlots,
     plots .initial:n = false,
+    science .legacy_if_set:n = ReportScience,
+    science .initial:n = false,
+    robotics .legacy_if_set:n = ReportRobotics,
+    robotics .initial:n = false,
     diagram-examples .legacy_if_set:n = ReportDiagramExamples,
     diagram-examples .initial:n = false,
     bibliography .legacy_if_set:n = ReportBibliography,
@@ -22,6 +26,7 @@
   }
 \keys_set:nV { report/features } \ReportFeatures
 \ifReportDiagramExamples \ReportPlotstrue \fi
+\ifReportScience \ReportPlotstrue \fi
 \ExplSyntaxOff
 
 % 试排只切换数学字体，使用 TeX 发行版的字体文件。

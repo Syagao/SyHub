@@ -1,0 +1,9 @@
+% !TEX root = ../../main.tex
+\CaseReadMetric{data/trace.csv}{base}{max}{\VA}
+\CaseReadMetric{data/trace.csv}{v2}{max}{\VB}
+\CaseReadMetric{data/trace.csv}{v3}{max}{\VC}
+\begin{CaseVersions}[峰值（度）]{三版模拟回放}{tab:versions}
+  \CaseVersion{V1}{两侧独立控制}{\VA}{未补偿左右差异}
+  \CaseVersion{V2}{加入开度差反馈}{\VB}{需对齐两侧时刻}
+  \CaseVersion{V3}{限制修正量}{\VC}{限幅需另行验证}
+\end{CaseVersions}

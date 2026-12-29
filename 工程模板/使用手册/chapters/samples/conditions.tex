@@ -1,0 +1,6 @@
+% !TEX root = ../../main.tex
+\begin{CaseConditions}[第 4 帧回放条件]{tab:env}
+  \CaseCondition{环境}{单进程模拟时钟，清空接收缓存。}
+  \CaseCondition{输入}{15 ms 写入第 4 帧，20 和 25 ms 只读。}
+  \CaseCondition{判据}{两次读取的数据年龄应为 5 和 10 ms。}
+\end{CaseConditions}

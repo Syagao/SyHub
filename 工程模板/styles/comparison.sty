@@ -1,0 +1,264 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/comparison}[2026/12/29 Engineering comparisons]
+\RequirePackage{verbatim}
+\RequirePackage{etoolbox}
+
+% 普通 listings 和外部文件都按显示行号选行。换行后不推进源行号。
+\lst@Key{highlightlines}{}{\def\case@highlights{#1}}
+\ExplSyntaxOn
+\seq_new:N \l__case_range_seq
+\cs_new_protected:Npn \__case_mark_line:
+  {
+    \clist_map_inline:Nn \case@highlights
+      {
+        \seq_set_split:Nnn \l__case_range_seq {-}{##1}
+        \int_compare:nT
+          { \seq_item:Nn \l__case_range_seq {1} <= \value{lstnumber}
+            <= \seq_item:Nn \l__case_range_seq {-1} }
+          {
+            \rlap{\smash{\color{ReportPrimary!13}\rule[-\dp\strutbox]{\linewidth}{\baselineskip}}}
+            \llap{\smash{\color{ReportAccent}\rule[-\dp\strutbox]{1.3pt}{\baselineskip}\hspace{3pt}}}
+            \clist_map_break:
+          }
+      }
+  }
+\lst@AddToHook{EveryPar}{\__case_mark_line:}
+\ExplSyntaxOff
+
+% 上下对比允许分页，左右对比用两个顶端对齐的短栏。
+\newif\ifcase@side
+\newif\ifcase@after
+\newcommand{\case@panel}[2]{%
+  \ifcase@side
+    \begin{minipage}[t]{.482\linewidth}\vspace{0pt}%
+  \else
+    \par\Needspace{5\baselineskip}%
+  \fi
+  \noindent{\CoverKai\color{#1}#2}\par\nobreak}
+\newcommand{\case@endpanel}{\par\ifcase@side\end{minipage}\fi}
+\NewDocumentEnvironment{CaseCodePair}{O{stack} O{改进前} O{改进后}}{%
+  \par\addvspace{5pt}\case@afterfalse
+  \ifstrequal{#1}{side}{\case@sidetrue\noindent}{%
+    \ifstrequal{#1}{stack}{}{\PackageError{styles/comparison}{Expected stack or side}{}}}%
+  \lstset{aboveskip=4pt,belowskip=5pt,xleftmargin=2em,xrightmargin=3pt,nolol=true}%
+  \def\CaseAfter{%
+    \case@endpanel
+    \ifcase@after\PackageError{styles/comparison}{Duplicate CaseAfter}{}\fi
+    \case@aftertrue
+    \ifcase@side\hfill\fi
+    \case@panel{ReportAccent}{#3}}%
+  \case@panel{ReportAuxiliary}{#2}%
+}{%
+  \case@endpanel
+  \ifcase@after\else\PackageError{styles/comparison}{Missing CaseAfter}{}\fi
+  \par\addvspace{5pt}}
+\NewDocumentCommand{\CaseCompareCode}{O{stack} O{} m m}{%
+  \begin{CaseCodePair}[#1]
+    \lstinputlisting[#2]{#3}
+  \CaseAfter
+    \lstinputlisting[#2]{#4}
+  \end{CaseCodePair}}
+
+% 行式文本按原始字符处理，不执行日志或补丁内的 TeX 命令。
+\definecolor{CaseAdded}{HTML}{22634F}
+\definecolor{CaseRemoved}{HTML}{963D52}
+\ExplSyntaxOn
+\ior_new:N \l__case_stream_ior
+\int_new:N \l__case_row_int
+\tl_new:N \l__case_ink_tl
+\tl_new:N \l__case_paper_tl
+\tl_new:N \l__case_log_id_tl
+\clist_new:N \l__case_log_marks_clist
+\keys_define:nn {case/log}
+  {
+    id .tl_set:N = \l__case_log_id_tl,
+    mark .clist_set:N = \l__case_log_marks_clist
+  }
+\cs_new_protected:Npn \__case_anchor:
+  {
+    \tl_if_blank:VF \l__case_log_id_tl
+      {
+        \phantomsection
+        \edef\@currentlabel{\int_use:N \l__case_row_int}
+        \label{log-line:\tl_use:N \l__case_log_id_tl :\int_use:N \l__case_row_int}
+      }
+    \exp_args:NNx \clist_if_in:NnT \l__case_log_marks_clist {\int_use:N \l__case_row_int}
+      {
+        \llap{\color{ReportAccent}\rule[-.25em]{2pt}{1.05em}\hspace{2.85em}}
+        \tl_set:Nn \l__case_ink_tl {ReportAccent}
+        \bfseries
+      }
+  }
+\cs_new_protected:Npn \__case_paint:nn #1#2
+  { \tl_set:Nn \l__case_ink_tl {#1} \tl_set:Nn \l__case_paper_tl {#2} }
+\cs_new_protected:Npn \__case_text_begin:
+  {
+    \par\Needspace{4\baselineskip}\addvspace{5pt}
+    \int_zero:N \l__case_row_int
+    \ReportMono\CoverFang\linespread{1.03}\fontsize{9.5bp}{12bp}\selectfont
+    \parskip=0pt\parindent=0pt\fboxsep=1.8pt
+  }
+\cs_new_protected:Npn \__case_text_row:nn #1#2
+  {
+    \__case_paint:nn {ReportMuted}{ReportTint}
+    \str_if_eq:nnTF {#1}{diff}
+      {
+        \regex_match:nnTF {\A (diff\ |index\ |@@|\+\+\+\ |---\ )} {#2}
+          { \__case_paint:nn {ReportAuxiliary}{ReportAuxiliary!10} }
+          {
+            \str_case_e:nn {\str_head:n {#2}}
+              {
+                {+}{\__case_paint:nn {CaseAdded}{CaseAdded!9}}
+                {-}{\__case_paint:nn {CaseRemoved}{CaseRemoved!9}}
+              }
+          }
+      }
+      {
+        \regex_match:nnT {\b(INFO|DEBUG|TRACE)\b} {#2}
+          { \__case_paint:nn {ReportAuxiliary}{ReportAuxiliary!5} }
+        \regex_match:nnT {\b(WARN|WARNING)\b} {#2}
+          { \__case_paint:nn {ReportCautionColor}{ReportCompare!10} }
+        \regex_match:nnT {\b(ERROR|FATAL)\b} {#2}
+          { \__case_paint:nn {CaseRemoved}{CaseRemoved!10} }
+      }
+    \nointerlineskip\noindent
+    \colorbox{\l__case_paper_tl}{
+      \hspace*{3em}
+      \parbox[t]{\dimexpr\linewidth-3em-2\fboxsep\relax}{
+        \raggedright\noindent\strut
+        \__case_anchor:
+        \llap{\color{ReportBaseline}\scriptsize\int_use:N \l__case_row_int\quad}
+        \color{\l__case_ink_tl}
+        \str_map_inline:nn {#2}
+          {
+            \str_if_eq:nnTF {##1}{~}
+              {\hskip\fontdimen2\font\relax}
+              {\penalty500\relax ##1}
+          }
+        \strut
+      }
+    }\par
+  }
+\cs_generate_variant:Nn \__case_text_row:nn {ne}
+\cs_new_protected:Npn \case@verbatim #1
+  {
+    \__case_text_begin:
+    \cs_set_protected:Npn \verbatim@processline
+      {
+        \int_incr:N \l__case_row_int
+        \__case_text_row:ne {#1}{\exp_args:No \tl_to_str:n {\the\verbatim@line}}
+      }
+    \let\do\@makeother\dospecials
+    \@vobeyspaces
+    \catcode13=\active
+    \verbatim@start
+  }
+\cs_new_protected:Npn \__case_read:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \__case_text_begin:
+      \ior_open:Nn \l__case_stream_ior {#4}
+      \ior_str_map_inline:Nn \l__case_stream_ior
+        {
+          \int_incr:N \l__case_row_int
+          \int_compare:nNnT {\l__case_row_int} > {#3} {\ior_map_break:}
+          \int_compare:nT {\l__case_row_int >= #2}
+            {\__case_text_row:nn {#1}{##1}}
+        }
+      \ior_close:N \l__case_stream_ior
+    \group_end:\par\addvspace{6pt}
+  }
+\NewDocumentCommand{\CaseLogFile}{O{1} O{\c_max_int} m !O{}}
+  {
+    \group_begin:
+      \keys_set:nn {case/log}{#4}
+      \__case_read:nnnn {log}{#1}{#2}{#3}
+    \group_end:
+  }
+\NewDocumentCommand{\CaseLogRef}{m m}
+  {\hyperref[log-line:#1:#2]{\mbox{日志第~\ref*{log-line:#1:#2}~行}}}
+\newenvironment{CaseMarkedLog}[1]
+  {\keys_set:nn {case/log}{#1}\case@verbatim{log}}{\par\addvspace{6pt}}
+\NewDocumentCommand{\CaseDiffFile}{O{1} O{\c_max_int} m}
+  {\__case_read:nnnn {diff}{#1}{#2}{#3}}
+\ExplSyntaxOff
+\newenvironment{CaseDiff}{\case@verbatim{diff}}{\par\addvspace{6pt}}
+\newenvironment{CaseLog}{\case@verbatim{log}}{\par\addvspace{6pt}}
+
+% 图片和曲线沿用工程模板的题注、同比缩放和分页保护。
+\newcommand{\CaseBeforeName}{改进前}
+\newcommand{\CaseAfterName}{改进后}
+\NewDocumentCommand{\CaseCompareImages}{O{} m m m m}{%
+  \begin{ReportImagePair}[#1]{#4}{#5}
+    \ReportSubImage{#2}{\CaseBeforeName}{#5:before}
+    \ReportSubImage{#3}{\CaseAfterName}{#5:after}
+  \end{ReportImagePair}}
+\NewDocumentCommand{\CaseCompareCurves}{O{} m m m m m m}{%
+  \ifReportPlots
+    \ReportReadCSV{#2}{\case@dataset}%
+    \begin{ReportDiagram}{#6}{#7}
+      \begin{axis}[report chart,width=.91\linewidth,height=57mm,
+        legend columns=2,legend pos=north east,#1]
+        \addplot[report auxiliary,mark=square*,mark size=1.6pt]
+          table[x=#3,y=#4]{\case@dataset};
+        \addlegendentry{\CaseBeforeName}
+        \addplot[report main,mark=*,mark size=1.7pt]
+          table[x=#3,y=#5]{\case@dataset};
+        \addlegendentry{\CaseAfterName}
+      \end{axis}
+    \end{ReportDiagram}
+  \else
+    \PackageError{styles/comparison}{CaseCompareCurves requires plots=true}
+      {Set plots=true in ReportFeatures in metadata.tex.}%
+  \fi}
+
+% 每行都保留指标口径及判定依据。可跨页，长表自动重复表头。
+\NewDocumentEnvironment{CaseMetrics}{m m}{%
+  \begin{ReportLongTable}{#1}{#2}
+    {>{\raggedright\arraybackslash}p{.25\linewidth}
+     >{\raggedleft\arraybackslash}p{.15\linewidth}
+     >{\raggedleft\arraybackslash}p{.15\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.45\linewidth-6\tabcolsep\relax}}
+    {指标与单位 & \CaseBeforeName & \CaseAfterName & 判定依据或说明}
+}{\end{ReportLongTable}}
+\newcommand{\CaseMetric}[4]{#1 & #2 & #3 & #4\tabularnewline}
+
+% 以实际节点的高度逐行定位，允许标题、解释自行换行。
+\newcommand{\case@rows}[3]{%
+  \begin{ReportDiagram}{#1}{#2}
+    \let\case@last\@empty
+    #3
+  \end{ReportDiagram}}
+\newcommand{\case@step}[3]{%
+  \ifx\case@last\@empty
+    \node[report process,text width=41mm] (step) {#2};
+  \else
+    \node[report process,text width=41mm,below=7mm of prev] (step) {#2};
+    \draw[report arrow] (prev.south) -- (step.north);
+  \fi
+  \node[left=4mm of step,text=ReportAccent,font=\CoverKai] (tag) {#1};
+  \node[right=5mm of step,align=left,text width=72mm,text=ReportMuted] (why) {#3};
+  \node[fit=(step)(tag)(why),inner sep=0pt] (row) {};
+  \coordinate (prev) at (step.center |- row.south);
+  \def\case@last{step}}
+\NewDocumentEnvironment{CaseEvolution}{m m +b}
+  {\let\CaseStage\case@step\case@rows{#1}{#2}{#3}}{}
+
+% 从上往下继续检查，每步右侧给出一条明确的分支及下一步操作。
+\newcommand{\case@check}[4]{%
+  \ifx\case@last\@empty
+    \node[report process,report focus,text width=44mm] (step) {#1};
+  \else
+    \node[report process,report focus,text width=44mm,below=10mm of prev] (step) {#1};
+    \draw[report arrow] (prev) -- node[report event,right]{\case@last} (step.north);
+  \fi
+  \node[report module,right=20mm of step,text width=57mm] (action) {#3};
+  \draw[report arrow] (step) -- node[report event,above]{#2} (action);
+  \coordinate (prev) at (step.south);
+  \def\case@last{#4}}
+\newcommand{\case@finish}[1]{%
+  \node[report terminal,below=10mm of prev,text width=44mm] (finish) {#1};
+  \draw[report arrow] (prev) -- node[report event,right]{\case@last} (finish.north);}
+\NewDocumentEnvironment{CaseDiagnosis}{m m +b}{%
+  \let\CaseCheck\case@check\let\CaseFinish\case@finish
+  \case@rows{#1}{#2}{#3}}{}

@@ -1,0 +1,159 @@
+% !TEX root = ../main.tex
+\chapter{固定行程的重复测量}
+将目标行程设为 10 mm，比较三种采样方法的结果。本文的测量值、日志、时序和配置均为模拟示例，未在实机上测试。
+\begin{CaseConditions}{tab:conditions}
+  \CaseCondition{输入}{同一目标行程，A、B、C 各模拟 10 次独立测量。}
+  \CaseCondition{对照方法}{按行程编号配对，逐行减去参考列，再统计误差。}
+  \CaseCondition{数据文件}{\ReportInline{data/bench.csv}，单位为 mm。}
+\end{CaseConditions}
+\ReportStudy[ref]{data/bench.csv}{A}{A}
+\ReportStudy[ref]{data/bench.csv}{B}{B}
+\ReportStudy[ref]{data/bench.csv}{C}{C}
+\section{行程分布与绝对误差}
+\begin{ReportBenchmarks}{同一组输入的三种测量结果}{tab:bench}{A,B,C}
+  \ReportRank[none][0]{样本数}{n}
+  \ReportRank[none]{平均值（mm）}{mean}
+  \ReportRank[none]{中位数（mm）}{median}
+  \ReportRank[none]{均方根（mm）}{rms}
+  \ReportRank{样本方差（mm\textsuperscript{2}）}{var}
+  \ReportRank{标准差（mm）}{sd}
+  \ReportRank[none]{P90（mm）}{p90}
+  \ReportRank[none]{P95（mm）}{p95}
+  \ReportRank[none]{P99（mm）}{p99}
+  \ReportRank{MAE（mm）}{mae}
+  \ReportRank{RMSE（mm）}{rmse}
+\end{ReportBenchmarks}
+\ReportTableNote{分位数取最近秩。粗体标出该行最优值，测量值本身不排名。}
+\section{如何读这组数据}
+C 的均值为 \ReportValue{C}{mean} mm。假设各次误差独立且服从正态分布，取自由度 9 的双侧 \(t\) 临界值 2.262，均值的 95\% 置信区间为 \ReportMeanCI{C}{2.262} mm。
+
+\clearpage
+\chapter{控制周期与信号对齐}
+\begin{CaseTiming}{50}{0,5,...,50}{读取任务与新帧到达时刻}{fig:tasks}
+  \CaseTicks{新帧到达}{0,5,10,15,40,45,50}
+  \CasePulses{读取任务}{0/2,5/7,10/12,15/17,20/22,25/27,30/32,35/37,40/42,45/47}
+  \CaseInstant{25}{告警}
+\end{CaseTiming}
+\begin{CaseSignals}{data/trace.csv}{ms}{0}{80}{10}
+  {缓存速度和数据年龄，横轴为回放时间（ms）}{fig:signals}
+  \CaseSignal[ymin=0,ymax=20,ytick distance=5]{速度（度/s）}{
+    \CaseTrace[report main,mark=*,mark size=1.2pt]{speed}{}
+    \CaseEvent{25}{首次告警}\CaseEvent{40}{新帧到达}}
+  \CaseSignal[ymin=0,ymax=28,ytick distance=10]{年龄（ms）}{
+    \CaseTrace[report auxiliary,mark=square*,mark size=1.2pt]{age}{}
+    \ReportZone{0}{10}\ReportLimit{10}{告警阈值}
+    \ReportExtrema[above][above right]{data/trace.csv}{ms}{age}}
+\end{CaseSignals}
+\CaseFact{从 15 ms 到 35 ms，缓存读数不变，数据年龄从零增至 20 ms。}
+\CaseHypothesis{这段平线可能来自重复读帧。还需检查原始帧号。}
+\section{放在同一张图中观察}
+\ReportDualAxis[xlabel={时间（ms）},xmin=0,xmax=80]{data/trace.csv}{ms}
+  {speed}{速度（度/s）}{age}{数据年龄（ms）}
+  {双纵轴对照。实线读左轴，点划线读右轴}{fig:dual}
+
+\clearpage
+\chapter{局部峰值与整体表现}
+\begin{CaseZoom}[xlabel={时间（ms）},ylabel={开度差（度）},ymin=0,ymax=17,ytick distance=5]
+  {data/trace.csv}{ms}{20}{45}{开度差全程与局部放大}{fig:zoom}[xtick distance=5]
+  \CaseTrace[report auxiliary,mark=square*,mark size=1.5pt]{base}{V1}
+  \CaseTrace[report compare,mark=triangle*,mark size=2pt]{v2}{V2}
+  \CaseTrace[report main,mark=*,mark size=1.6pt]{v3}{V3}
+\end{CaseZoom}
+\renewcommand{\CaseBeforeName}{V1}
+\renewcommand{\CaseAfterName}{V3}
+\CaseCSVStats{data/trace.csv}{base}{v3}{度}{首末两个版本的开度差}{tab:delta}
+\CaseReadMetric{data/trace.csv}{base}{max}{\PeakA}
+\CaseReadMetric{data/trace.csv}{v2}{max}{\PeakB}
+\CaseReadMetric{data/trace.csv}{v3}{max}{\PeakC}
+\begin{CaseVersions}[峰值（度）]{不同版本的比较条件}{tab:versions}
+  \CaseVersion{V1}{两侧单独记录}{\PeakA}{缺少共同参考}
+  \CaseVersion{V2}{统一起始时刻}{\PeakB}{需同步时钟}
+  \CaseVersion{V3}{引入共同开度参考}{\PeakC}{需记录参考轨迹}
+\end{CaseVersions}
+
+\clearpage
+\chapter{误差分布与拟合}
+\section{有符号误差}
+对 12 个不同负载下的示例点，按实测值减参考值的方向定义误差。直方图保留误差正负号，便于观察测量偏向。
+\ReportHistogram[xlabel={误差（mm）},height=71mm]{data/response.csv}{error}{6}
+  {模拟误差的频数分布，按数据范围等宽分为六组}{fig:hist}
+\section{负载和计算耗时}
+\ReportFit[xlabel={负载（kg）},ylabel={耗时（ms）},height=75mm]
+  {data/response.csv}{load}{time}{最小二乘直线与原始样本}{fig:fit}
+\ReportSource{两图使用 \ReportInline{data/response.csv} 的同一批模拟样本。}
+\CasePending{拟合线只反映这批样本的趋势。预测其它工况前需另做验证。}
+
+\clearpage
+\chapter{参数扫描}
+固定输入轨迹，改变增益和采样周期。每组组合的模拟峰值误差用颜色表示，两个视图共用 \ReportInline{data/sweep.csv}。
+\ReportField[xlabel={增益},ylabel={周期（ms）},width=117mm,height=78mm,
+  xtick distance=1,ytick distance=5]{heat}{data/sweep.csv}{gain}{period}{peak}{6}
+  {参数网格中的峰值误差（mm）}{fig:heat}
+\ReportField[xlabel={增益},ylabel={周期（ms）},zlabel={峰值（mm）},width=116mm,height=87mm,
+  ytick={10,15,20,25},view={32}{34}]
+  {surface}{data/sweep.csv}{gain}{period}{peak}{6}
+  {同一网格的三维曲面}{fig:surface}
+\ReportFigureNote{网格节点代表给定的参数组合。相邻点之间的曲面用于观察变化趋势，不代表新增的试验结果。}
+
+\clearpage
+\chapter{参数、配置与验收}
+\begin{ReportParameters}{离线回放器的参数定义}{tab:params}
+  \ReportParameter{读取周期}{tick_ms}{5 ms}{1 至 50 ms}{定时回放}
+  \ReportParameter{告警年龄}{warn_age_ms}{10 ms}{非负}{记录原始时刻}
+  \ReportParameter{保留帧号}{record_frame_id}{true}{布尔值}{写日志时}
+\end{ReportParameters}
+\renewcommand{\CaseBeforeName}{调整前}
+\renewcommand{\CaseAfterName}{调整后}
+\begin{CaseParameters}{本轮参数调整}{tab:tune}
+  \CaseParameter{读取周期（ms）}{10}{5}{保留更多采样点}
+  \CaseParameter{告警年龄（ms）}{20}{10}{提前记录超龄读数}
+\end{CaseParameters}
+\CaseConfigFile[highlightlines={3-4}]{codes/replay.yaml}{回放配置，阈值仅用于示例}{cfg:run}
+\CodeLineRef{cfg:run}{4}定义的告警阈值等于两个读取周期。
+\section{区分模拟结果和实测证据}
+\begin{ReportTests}{固定帧号后连续读取的测试计划}{tab:tests}
+  \ReportTest{15 ms 写入}{数据年龄为零}{不告警}{模拟为零}{待测}
+  \ReportTest{25 ms 重读}{年龄为 10 ms}{触发告警}{模拟已触发}{待测}
+  \ReportTest{40 ms 新帧}{重置年龄}{不再告警}{模拟已重置}{待测}
+\end{ReportTests}
+\CaseOpenIssue{还需在实际设备上对齐采样时钟和读取时钟，并记录告警信号。}
+
+\clearpage
+\chapter{实现差异与日志证据}
+\begin{CaseCodePair}[side][读取时刻][原始采样时刻]
+\begin{lstlisting}[language=C++]
+auto stamp = now;
+auto age = now - stamp;
+\end{lstlisting}
+\CaseAfter
+\begin{lstlisting}[language=C++,highlightlines={1}]
+auto stamp = frame.time;
+auto age = now - stamp;
+\end{lstlisting}
+\end{CaseCodePair}
+\begin{CaseDiff}
+@@ -1,2 +1,2 @@
+-auto stamp = now;
++auto stamp = frame.time;
+ auto age = now - stamp;
+\end{CaseDiff}
+\begin{CaseCalls}{回放程序的调用关系，箭头指向被调用者}{fig:calls}
+  \CaseFunction[report focus]{tick}{replay_tick()}
+  \CaseFunction[right=22mm of tick]{read}{read_cache()}
+  \CaseFunction[right=22mm of read]{age}{sample_age()}
+  \CaseFunction[below=10mm of read]{warn}{log_warning()}
+  \CaseCall{tick}{read}\CaseCall{read}{age}\CaseCall{tick}{warn}
+\end{CaseCalls}
+\section{告警发生的顺序}
+\begin{CaseMarkedLog}{id=clock,mark={2}}
+20 ms  INFO  frame=4  source=15  age=5
+25 ms  WARN  frame=4  source=15  age=10
+40 ms  INFO  frame=5  source=40  age=0
+\end{CaseMarkedLog}
+\CaseLogRef{clock}{2}达到了告警阈值。这里仅列三个时刻，完整时序见\FigRef{fig:signals}。
+\begin{CaseTimeline}{重读与恢复，事件间距不表示实际时长}{fig:fault}
+  \CaseMoment{20 ms}{重读第 4 帧}{数据年龄为 5 ms。}
+  \CaseMoment{25 ms}{首次告警}{仍是第 4 帧，数据年龄为 10 ms。}
+  \CaseMoment{40 ms}{接收第 5 帧}{原始采样时刻更新，数据年龄归零。}
+\end{CaseTimeline}
+\CasePending{日志能确认缓存重读。缺少独立的编码器记录，无法判断电机当时的实际速度。}

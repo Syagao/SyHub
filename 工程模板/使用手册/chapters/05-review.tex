@@ -1,0 +1,14 @@
+% !TEX root = ../main.tex
+\chapter{自动汇总、结论与遗留问题}\label{ch:review}
+\Task{打开需要的表}
+在 \K{metadata.tex} 更改两个开关。默认都关闭。主文件已在所有章节后调用一次 \K{\textbackslash CaseReviews}。下表由\Go{ch:ask}{两条示例问题}自动生成，点击阶段或短题可回到对应问题。
+\begin{lstlisting}[style=guide]
+\newcommand{\CaseReviewOptions}{evolution=true,diagnosis=true}
+\end{lstlisting}
+\CaseReviews
+\Task{表里少了一行时怎么查？}
+每次 \K{\textbackslash CaseChange} 增加一行。检查要点和 \K{\textbackslash CaseResult} 至少填一项才进入排查表。记录归到最近的问题，结果只保留最后一次。空表不输出。
+
+手动定位可在最后一个问题之后用 \K{\textbackslash CaseEvolutionSummary[方案沿革]} 或 \K{\textbackslash CaseSummary[复验进度]}。每表只生成一次。引用标签分别是 \K{tab:case-evolution}、\K{tab:case-summary}。
+\Task{写清验证范围}
+\TryCase{final}

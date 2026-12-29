@@ -1,0 +1,21 @@
+% !TEX root = ../main.tex
+\chapter{控制时序、多信号与局部放大}\label{ch:signals}
+\begingroup
+\setlength{\intextsep}{4pt}
+\Task{画出离散事件和任务区间}
+起点为零。方括号写单位，后接终点与刻度。脉冲用起止时刻对，按先后排列。
+\TryCase{timing}
+\Task{多条信号共用横轴}
+开启 \K{plots=true}。依次写文件、时间列、起点、终点、刻度间隔。
+\TryCase{signals}
+\endgroup
+\clearpage
+\section{放大 20 至 45 ms 的开度差}
+\Task{准备同一时间基准的 CSV}
+下面是 \K{data/trace.csv} 的开头。第一列单位为 ms，后三列为三个版本的开度差绝对值，单位为度。完整文件含 17 个模拟样本。
+\lstinputlisting[style=guide,lastline=5]{data/trace.csv}
+\Task{上图选区，下图放大}
+\TryCase{zoom}
+第一组方括号控制两张图，最后一组只控制放大图。每条曲线依次写线型、列名和图例。用点标记实际样本，折线只连接相邻采样点。
+
+35 ms 处读数为 15、9、6 度。见\Go{ch:stats}{CSV 统计}。

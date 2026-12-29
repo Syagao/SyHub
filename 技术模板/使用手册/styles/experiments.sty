@@ -1,0 +1,138 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/experiments}[2026/12/29 Sample statistics and experimental reports]
+\RequirePackage{styles/statistics}
+
+% 原始列各自统计。参考列仅用于计算配对误差，务必在排序前按行相减。
+\ExplSyntaxOn
+
+\fp_new:N \l__study_abs_fp
+\fp_new:N \l__study_sq_fp
+\fp_new:N \l__study_var_fp
+\fp_new:N \l__study_mean_fp
+\int_new:N \l__study_n_int
+\cs_new_protected:Npn \__study_pair:nn #1#2
+  {
+    \fp_add:Nn \l__study_abs_fp {abs((#1)-(#2))}
+    \fp_add:Nn \l__study_sq_fp {((#1)-(#2))^2}
+  }
+\cs_new_protected:Npn \__study_put:nn #1#2
+  {\prop_put:Nne \l__casestats_base_prop {#1}{\fp_eval:n {#2}}}
+\cs_new:Npn \__study_rank:n #1
+  {\seq_item:Nn \l__casestats_base_seq
+    {\int_div_truncate:nn {#1*\l__study_n_int+99}{100}}}
+\NewDocumentCommand{\ReportStudy}{O{} m m m}
+  {
+    \__casestats_load:nnn {#2}{#3}{#1}
+    \int_set:Nn \l__study_n_int {\seq_count:N \l__casestats_base_seq}
+    \prop_clear:N \l__casestats_base_prop
+    \__study_put:nn {n}{\l__study_n_int}
+    \tl_if_blank:nF {#1}
+      {
+        \fp_zero:N \l__study_abs_fp
+        \fp_zero:N \l__study_sq_fp
+        \seq_map_pairwise_function:NNN \l__casestats_base_seq \l__casestats_test_seq \__study_pair:nn
+        \__study_put:nn {mae}{\l__study_abs_fp/\l__study_n_int}
+        \__study_put:nn {rmse}{sqrt(\l__study_sq_fp/\l__study_n_int)}
+      }
+    \__casestats_stats:NN \l__casestats_base_seq \l__casestats_base_prop
+    \__study_put:nn {p90}{\__study_rank:n {90}}
+    \__study_put:nn {p99}{\__study_rank:n {99}}
+    \__study_put:nn {median}
+      {(\seq_item:Nn \l__casestats_base_seq {\int_div_truncate:nn {\l__study_n_int+1}{2}}+
+        \seq_item:Nn \l__casestats_base_seq {\int_div_truncate:nn {\l__study_n_int+2}{2}})/2}
+    \int_compare:nNnT {\l__study_n_int}>{1}
+      {
+        \fp_set:Nn \l__study_mean_fp {\prop_item:Nn \l__casestats_base_prop {mean}}
+        \fp_zero:N \l__study_var_fp
+        \seq_map_inline:Nn \l__casestats_base_seq
+          {\fp_add:Nn \l__study_var_fp {((##1)-\l__study_mean_fp)^2}}
+        \fp_set:Nn \l__study_var_fp {\l__study_var_fp/(\l__study_n_int-1)}
+        \__study_put:nn {var}{\l__study_var_fp}
+        \__study_put:nn {sd}{sqrt(\l__study_var_fp)}
+        \__study_put:nn {se}{sqrt(\l__study_var_fp/\l__study_n_int)}
+      }
+    % 保留本次统计的副本，同一标识重新加载后不会沿用原来的误差或方差。
+    \prop_if_exist:cF {l__study_#4_prop} {\prop_new:c {l__study_#4_prop}}
+    \prop_set_eq:cN {l__study_#4_prop} \l__casestats_base_prop
+  }
+\msg_new:nnn {study}{missing}
+  {Unknown~series~or~metric~#1/#2.~Check~the~reference~column~and~sample~count.}
+\cs_new:Npn \__study_lookup:nn #1#2
+  {\prop_if_exist:cTF {l__study_#1_prop}
+    {\prop_if_in:cnTF {l__study_#1_prop}{#2}
+      {\prop_item:cn {l__study_#1_prop}{#2}}
+      {\msg_expandable_error:nnnn {study}{missing}{#1}{#2}}}
+    {\msg_expandable_error:nnnn {study}{missing}{#1}{#2}}}
+\NewExpandableDocumentCommand{\ReportStat}{m m}{\__study_lookup:nn {#1}{#2}}
+\NewDocumentCommand{\ReportValue}{O{2} m m}
+  {\__casestats_number:nn {#1}{\ReportStat{#2}{#3}}}
+% 用户给出临界值，例如 n=10、双侧 95% 的 t 临界值为 2.262。
+\NewDocumentCommand{\ReportMeanCI}{O{2} m m}
+  {
+    \mbox{[\__casestats_number:nn {#1}{\ReportStat{#2}{mean}-(#3)*\ReportStat{#2}{se}},
+      \,\__casestats_number:nn {#1}{\ReportStat{#2}{mean}+(#3)*\ReportStat{#2}{se}}]}
+  }
+
+% 以显示前的原值比较，保留并列最佳。仅在第一格构造这一行的其它单元格。
+\clist_new:N \l__study_names_clist
+\tl_new:N \l__study_cells_tl
+\fp_new:N \l__study_best_fp
+\NewDocumentEnvironment{ReportBenchmarks}{m m m}
+  {
+    \par\Needspace{7\baselineskip}
+    \clist_set:Nn \l__study_names_clist {#3}
+    \begin{ReportLongTable}{#1}{#2}
+      {>{\raggedright\arraybackslash}p{.36\linewidth}
+       *{\clist_count:N \l__study_names_clist}{>{\raggedleft\arraybackslash}
+        p{\dimexpr(.64\linewidth)/\clist_count:N \l__study_names_clist-2\tabcolsep\relax}}}
+      {指标与单位 & \clist_use:Nn \l__study_names_clist {&}}
+  }
+  {\end{ReportLongTable}}
+\cs_new_protected:Npn \__study_cell:nnn #1#2#3
+  {\group_begin: \fp_compare:nNnT {#1}={#2}{\bfseries\boldmath}
+    \__casestats_number:nn {#3}{#1}\group_end:}
+\NewDocumentCommand{\ReportRank}{O{lower} O{2} m m}
+  {
+    \str_case:nnF {#1}
+      {{lower}{\fp_set:Nn \l__study_best_fp {inf}}
+       {higher}{\fp_set:Nn \l__study_best_fp {-inf}}
+       {none}{\fp_set:Nn \l__study_best_fp {inf}}}
+      {\PackageError{styles/experiments}{Use~lower,~higher~or~none}{}}
+    \clist_map_inline:Nn \l__study_names_clist
+      {
+        \str_if_eq:nnT {#1}{lower}
+          {\fp_set:Nn \l__study_best_fp {min(\l__study_best_fp,\ReportStat{##1}{#4})}}
+        \str_if_eq:nnT {#1}{higher}
+          {\fp_set:Nn \l__study_best_fp {max(\l__study_best_fp,\ReportStat{##1}{#4})}}
+      }
+    \tl_clear:N \l__study_cells_tl
+    \clist_map_inline:Nn \l__study_names_clist
+      {\tl_put_right:Ne \l__study_cells_tl
+        {& \exp_not:N \__study_cell:nnn {\ReportStat{##1}{#4}}{\fp_to_tl:N \l__study_best_fp}{#2}}}
+    #3 \tl_use:N \l__study_cells_tl \tabularnewline
+  }
+\ExplSyntaxOff
+
+\NewDocumentEnvironment{ReportParameters}{m m}{%
+  \par\Needspace{7\baselineskip}
+  \begin{ReportLongTable}{#1}{#2}
+    {>{\raggedright\arraybackslash}p{.18\linewidth}
+     >{\raggedright\arraybackslash}p{.24\linewidth}
+     >{\raggedright\arraybackslash}p{.15\linewidth}
+     >{\raggedright\arraybackslash}p{.15\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.28\linewidth-8\tabcolsep\relax}}
+    {参数 & 代码变量 & 默认值与单位 & 取值范围 & 生效条件}
+}{\end{ReportLongTable}}
+\newcommand{\ReportParameter}[5]{#1 & \ReportInline{#2} & #3 & #4 & #5\tabularnewline}
+\NewDocumentEnvironment{ReportTests}{m m}{%
+  \par\Needspace{7\baselineskip}
+  \begin{ReportLongTable}{#1}{#2}
+    {>{\raggedright\arraybackslash}p{.18\linewidth}
+     >{\raggedright\arraybackslash}p{.20\linewidth}
+     >{\raggedright\arraybackslash}p{.21\linewidth}
+     >{\raggedright\arraybackslash}p{.22\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.19\linewidth-8\tabcolsep\relax}}
+    {用例与输入 & 理论值或预期 & 验收条件 & 实测与证据 & 结论}
+}{\end{ReportLongTable}}
+\newcommand{\ReportTest}[5]{#1 & #2 & #3 & #4 & #5\tabularnewline}
+\ifReportPlots\RequirePackage{styles/labplots}\fi

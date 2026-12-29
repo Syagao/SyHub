@@ -1,0 +1,147 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/engineering}[2026/12/29 Engineering traces and comparisons]
+
+% 时间轴用实际时刻定位。每增加一行，基准线向下移 10 mm。
+\newcount\case@lane
+\newcommand{\case@track}[1]{%
+  \advance\case@lane by 1
+  \node[anchor=east,text=ReportMuted] at (0,-\the\case@lane) {#1};
+  \draw[report grid] (0,-\the\case@lane) -- (\case@end,-\the\case@lane);}
+\NewDocumentCommand{\CaseTicks}{O{report auxiliary} m m}{%
+  \case@track{#2}%
+  \foreach \t in {#3}{
+    \draw[#1,solid] (\t,-\the\case@lane) -- ++(0,.38);
+    \fill[ReportAuxiliary] (\t,{.38-\the\case@lane}) circle[radius=1.25pt];}}
+\NewDocumentCommand{\CasePulses}{O{report main} m m}{%
+  \case@track{#2}%
+  \draw[#1] (0,-\the\case@lane)
+    \foreach \start/\finish in {#3}{
+      -- (\start,-\the\case@lane) -- ++(0,.38)
+      -- (\finish,{.38-\the\case@lane}) -- ++(0,-.38)}
+    -- (\case@end,-\the\case@lane);}
+\NewDocumentCommand{\CaseInstant}{O{above} m m}{%
+  \draw[report projection,draw=ReportAccent] (#2,-\the\case@lane) -- (#2,-.38)
+    node[report event,text=ReportAccent,#1]{#3};}
+\NewDocumentEnvironment{CaseTiming}{O{ms} m m m m +b}{%
+  \begin{ReportDiagram}{#4}{#5}
+    \case@lane=0 \def\case@end{#2}
+    \begin{scope}[x={\fpeval{115/(#2)}mm},y=10mm]
+      #6
+      \advance\case@lane by 1
+      \draw[report axis,->] (0,-\the\case@lane) -- (#2,-\the\case@lane) -- ++(6mm,0)
+        node[right,font=\ReportDiagramLabelFont]{#1};
+      \foreach \t in {#3}{
+        \draw[report axis] (\t,-\the\case@lane) -- ++(0,-.10)
+          node[below,font=\ReportDiagramLabelFont]{\t};}
+    \end{scope}
+  \end{ReportDiagram}}{}
+
+% 信号与放大图使用同一份已读取的表。X 轴范围和物理宽度由外层统一设置。
+\ifReportPlots
+  \NewDocumentCommand{\CaseTrace}{O{report main} m m}{%
+    \addplot[#1] table[x=\case@time,y=#2]{\case@traces};
+    \IfBlankF{#3}{\addlegendentry{#3}}}
+  \NewDocumentCommand{\CaseEvent}{O{above} m m}{%
+    \coordinate (eventx) at (axis cs:#2,0);
+    \draw[report projection,draw=ReportAccent]
+      (eventx |- current axis.south) -- (eventx |- current axis.north);
+    \IfBlankF{#3}{\node[report event,text=ReportAccent,#1] at (eventx |- current axis.north) {#3};}}
+  \NewDocumentCommand{\CaseSignal}{O{} m m}{%
+    \edef\case@shift{\the\dimexpr -36mm*\case@lane\relax}%
+    \begin{axis}[report chart,clip mode=individual,legend columns=3,legend pos=north east,
+      ylabel={#2},ylabel style={at={(axis description cs:-.1,.5)},rotate=-90,anchor=east},
+      #1,scale only axis,width=115mm,height=24mm,at={(0,\case@shift)},anchor=south west,
+      xmin=\case@xmin,xmax=\case@xmax,xtick distance=\case@tick]
+      #3
+    \end{axis}
+    \advance\case@lane by 1}
+  \NewDocumentEnvironment{CaseSignals}{m m m m m m m +b}{%
+    \ReportReadCSV{#1}{\case@traces}%
+    \def\case@time{#2}\def\case@xmin{#3}\def\case@xmax{#4}\def\case@tick{#5}%
+    \begin{ReportDiagram}{#6}{#7}
+      \case@lane=0 #8
+    \end{ReportDiagram}}{}
+  % 上图标出所选区间，下图沿原时间坐标重绘，局部范围外的点由坐标轴裁切。
+  \NewDocumentEnvironment{CaseZoom}{O{} m m m m m m O{} +b}{%
+    \ReportReadCSV{#2}{\case@traces}\def\case@time{#3}%
+    \begin{ReportDiagram}{#6}{#7}
+      \begin{axis}[report chart,legend columns=3,scale only axis,width=116mm,height=32mm,
+          name=overview,enlarge x limits=false,clip mode=individual,#1]
+        #9
+        \coordinate (zoomStart) at (axis cs:#4,0);
+        \coordinate (zoomEnd) at (axis cs:#5,0);
+        \path[fill=ReportPrimary,opacity=.10]
+          (zoomStart |- current axis.south) rectangle (zoomEnd |- current axis.north);
+        \draw[report projection] (zoomStart |- current axis.south) -- (zoomStart |- current axis.north)
+          (zoomEnd |- current axis.south) -- (zoomEnd |- current axis.north);
+      \end{axis}
+      \begin{axis}[report chart,scale only axis,width=116mm,height=29mm,
+          at={(overview.south west)},anchor=north west,yshift=-18mm,
+          #1,xmin=#4,xmax=#5,enlarge x limits=false,#8]
+        \let\addlegendentry\@gobble
+        #9
+      \end{axis}
+    \end{ReportDiagram}}{}
+\else
+  \newcommand{\case@ploterror}{\PackageError{styles/engineering}{Enable plots=true in ReportFeatures}{Edit metadata.tex and compile again.}}
+  \NewDocumentEnvironment{CaseSignals}{m m m m m m m +b}{\case@ploterror}{}
+  \NewDocumentEnvironment{CaseZoom}{O{} m m m m m m O{} +b}{\case@ploterror}{}
+\fi
+
+% 调用图可按需采用 TikZ 的定位、分支和弯曲连线。
+\NewDocumentEnvironment{CaseCalls}{O{} m m +b}{%
+  \begin{ReportDiagram}[#1]{#2}{#3}#4\end{ReportDiagram}}{}
+\NewDocumentCommand{\CaseFunction}{O{} m m}{%
+  \node[report module,font=\ReportMono\small,#1] (#2) {\detokenize{#3}};}
+\NewDocumentCommand{\CaseCall}{O{} m m O{}}{%
+  \IfBlankTF{#4}{\draw[report arrow] (#2) to[#1] (#3);}
+    {\draw[report arrow] (#2) to[#1] node[report event,above]{#4} (#3);}}
+
+% 故障时间线按出现顺序排布，行距随说明高度变化，不暗示事件间隔等长。
+\NewDocumentEnvironment{CaseTimeline}{m m +b}{%
+  \begin{ReportDiagram}{#1}{#2}
+    \let\case@prev\@empty #3
+  \end{ReportDiagram}}{}
+\NewDocumentCommand{\CaseMoment}{m m m}{%
+  \ifx\case@prev\@empty
+    \coordinate (now) at (0,0);
+  \else
+    \coordinate[below=5mm of last] (now);
+    \draw[report projection] (lastdot) -- (now);
+  \fi
+  \node[report point] (dot) at (now) {};
+  \node[left=3mm of dot,font=\ReportDiagramLabelFont,text=ReportAccent] (when) {#1};
+  \node[anchor=base west,text width=36mm,text=ReportSubsection,font=\CoverKai]
+    (what) at ([xshift=4mm]now |- when.base) {#2};
+  \node[anchor=base west,text width=72mm,text=ReportMuted]
+    (why) at ([xshift=45mm]now |- when.base) {#3};
+  \node[fit=(when)(what)(why),inner sep=0pt] (eventrow) {};
+  \coordinate (last) at (now |- eventrow.south);
+  \coordinate (lastdot) at (now);
+  \def\case@prev{yes}}
+
+% 两类表都复用跨页三线表。多版本按行追加，版本个数不限。
+\NewDocumentEnvironment{CaseParameters}{m m}{%
+  \par\Needspace{7\baselineskip}%
+  \begin{ReportLongTable}{#1}{#2}
+    {>{\raggedright\arraybackslash}p{.26\linewidth}
+     >{\raggedleft\arraybackslash}p{.14\linewidth}
+     >{\raggedleft\arraybackslash}p{.14\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.46\linewidth-6\tabcolsep\relax}}
+    {参数与单位 & \CaseBeforeName & \CaseAfterName & 生效条件与调整原因}
+}{\end{ReportLongTable}}
+\newcommand{\CaseParameter}[4]{#1 & #2 & #3 & #4\tabularnewline}
+\NewDocumentEnvironment{CaseVersions}{O{实测值} m m}{%
+  \par\Needspace{7\baselineskip}%
+  \begin{ReportLongTable}{#2}{#3}
+    {>{\raggedright\arraybackslash}p{.14\linewidth}
+     >{\raggedright\arraybackslash}p{.34\linewidth}
+     >{\raggedleft\arraybackslash}p{.22\linewidth}
+     >{\raggedright\arraybackslash}p{\dimexpr.30\linewidth-6\tabcolsep\relax}}
+    {版本 & 方案差异 & #1 & 代价或限制}
+}{\end{ReportLongTable}}
+\newcommand{\CaseVersion}[4]{#1 & #2 & #3 & #4\tabularnewline}
+\lstdefinestyle{case config}{style=report,language={},morestring=[b]",
+  morecomment=[l]{\#},morekeywords={true,false,null,yes,no,on,off}}
+\NewDocumentCommand{\CaseConfigFile}{O{} m m m}{%
+  \ReportCode[style=case config,#1]{#2}{#3}{#4}}

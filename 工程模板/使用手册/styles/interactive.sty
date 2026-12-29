@@ -1,0 +1,165 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{styles/interactive}[2026/12/29 PDF layers and printable figure states]
+\RequirePackage{styles/diagrams}
+\providecommand{\ReportInteraction}{standard}
+\newif\ifReportInteractive
+\newif\ifReportPrint
+\ExplSyntaxOn
+\str_case_e:nnF { \ReportInteraction }
+  {
+    {standard}{}
+    {interactive}{\ReportInteractivetrue}
+    {print}{\ReportPrinttrue}
+  }
+  { \PackageError{styles/interactive}{Unknown~mode:~\ReportInteraction}
+      {Use~standard,~interactive~or~print.} }
+\ExplSyntaxOff
+% 只有交互稿需要额外的宏包。OCG 动作不依赖 JavaScript。
+\ifReportInteractive
+  \RequirePackage{ocgx2}
+  % PDF 图层名称单独编码，否则中文在阅读器的图层面板会乱码。
+  \newcommand{\report@beginlayer}[3]{%
+    \pdfstringdef\report@layername{#2}%
+    \begin{ocg}{\report@layername}{#1}{#3}}
+\fi
+\newcommand{\report@button}[1]{%
+  \begingroup\CoverKai\fontsize{10bp}{12bp}\selectfont
+  \setlength{\fboxsep}{2.8pt}\setlength{\fboxrule}{.4pt}%
+  \fcolorbox{ReportHeadRule}{ReportPrimary!4}{\color{ReportAccent}\kern4pt\strut#1\kern4pt}%
+  \endgroup}
+\newcommand{\report@controls}[1]{%
+  \par\smallskip\begingroup\centering\lineskip=4pt\relax
+  \noindent#1\unskip\par\endgroup}
+\newcommand{\ReportToggle}[2]{%
+  \ifReportInteractive\switchocg{#1}{\report@button{#2}}\hskip5pt\relax\fi}
+\newcommand{\ReportShow}[2]{%
+  \ifReportInteractive\showocg{#1}{\report@button{#2}}\hskip5pt\relax\fi}
+\newcommand{\ReportHide}[2]{%
+  \ifReportInteractive\hideocg{#1}{\report@button{#2}}\hskip5pt\relax\fi}
+% 普通图层可叠加；静态与打印稿保留全部内容。
+\NewDocumentEnvironment{ReportLayer}{O{1} m m}
+  {\ifReportInteractive\report@beginlayer{#2}{#3}{#1}\fi}
+  {\ifReportInteractive\end{ocg}\fi}
+% PGFPlots 在 axis 结束时才画线，图层必须包住绘制阶段。
+\@ifpackageloaded{pgfplots}{%
+  \ifReportInteractive
+    \pgfplotsset{report layer/.style 2 args={
+      execute at begin plot visualization={\report@beginlayer{#1}{#2}{1}},
+      execute at end plot visualization={\end{ocg}}}}
+  \else
+    \pgfplotsset{report layer/.style 2 args={}}
+  \fi}{}
+% 每对推导与返回锚点使用同一个唯一标识，不依赖阅读器历史。
+\newcommand{\report@journey}[3]{%
+  \leavevmode\phantomsection\label{#1}%
+  \ifReportInteractive\hyperref[#2]{\report@button{#3}}%
+  \else\ifReportPrint \mbox{#3（第~\pageref*{#2}~页）}%
+  \else\hyperref[#2]{\mbox{#3（第~\pageref*{#2}~页）}}\fi\fi}
+\NewDocumentCommand{\ReportDerivation}{O{查看推导} m}
+  {\report@journey{ri-from:#2}{ri-proof:#2}{#1}}
+\NewDocumentCommand{\ReportReturn}{O{返回正文} m}
+  {\report@journey{ri-proof:#2}{ri-from:#2}{#1}}
+
+\ExplSyntaxOn
+\NewDocumentEnvironment{ReportLayerDiagram}{O{} m m m +b}
+  {
+    \ifReportInteractive
+      \tl_set:Nn \l__ri_controls_tl { \report@controls{#4} }
+    \fi
+    \begin{ReportDiagram}[#1]{#2}{#3}#5\end{ReportDiagram}
+  }{}
+% 每个视图复用 images 的搜索、限高、等比缩放、裁剪、缺图和标注。
+\int_new:N \g__rint_group_int
+\seq_new:N \l__rint_names_seq
+\seq_new:N \l__rint_ids_seq
+\seq_new:N \l__rint_others_seq
+\NewDocumentCommand \ReportImageState {O{} m m}
+  { \__ri_error:n {Use~ReportImageState~inside~ReportImageSwitch.} }
+\NewDocumentCommand \__rint_state: {O{} m m}
+  {
+    \seq_put_right:Nn \l__rint_names_seq {#2}
+    \tl_set:Ne \l_tmpa_tl
+      {ris-\int_use:N \g__rint_group_int -\seq_count:N \l__rint_names_seq}
+    \seq_put_right:NV \l__rint_ids_seq \l_tmpa_tl
+    \seq_put_right:Ne \l__ri_items_seq
+      { {\exp_not:n{#3}}{\exp_not:n{#2}}{\l_tmpa_tl}{\exp_not:n{#1}} }
+  }
+\cs_new_protected:Npn \__rint_image:nnn #1#2#3
+  {
+    \report@beginlayer{#1}{#2}{#3}
+      \vbox_to_ht:nn {\l__ri_row_dim}
+        {\vfil\hbox_to_wd:nn {\l__ri_cell_dim}
+          {\hfil\use:e { \__ri_item:nnnnn {\l__rint_idx_tl}
+            \seq_item:Nn \l__ri_items_seq {\l__rint_idx_tl} }\hfil}\vfil}
+    \end{ocg}
+  }
+\tl_new:N \l__rint_idx_tl
+\cs_new_protected:Npn \__rint_select:nnn #1#2#3
+  { \actionsocg{}{#1}{#2}{\report@button{#3}}\hskip5pt\relax }
+\cs_new_protected:Npn \__rint_buttons:
+  {
+    \seq_map_indexed_inline:Nn \l__rint_ids_seq
+      {
+        \seq_set_eq:NN \l__rint_others_seq \l__rint_ids_seq
+        \seq_remove_all:Nn \l__rint_others_seq {##2}
+        \exp_args:Nne \__rint_select:nnn {##2}
+          {\seq_use:Nn \l__rint_others_seq {~}}
+          {\seq_item:Nn \l__rint_names_seq {##1}}
+      }
+  }
+\cs_new_protected:Npn \__rint_stack:
+  {
+    \dim_zero:N \l__ri_row_dim
+    \int_step_inline:nn {\l__ri_count_int}
+      { \__ri_fit:cn {\__ri_name:n {##1}}{##1} }
+    \noindent\hbox_to_wd:nn {\l__ri_cell_dim}
+      {
+        \seq_map_indexed_inline:Nn \l__rint_ids_seq
+          {
+            \tl_set:Nn \l__rint_idx_tl {##1}
+            \hbox_overlap_right:n
+              { \use:e { \__rint_image:nnn {##2}
+                  {\seq_item:Nn \l__rint_names_seq {##1}}
+                  {\int_compare:nNnTF {##1}={1}{1}{0}} } }
+          }
+        \hfil
+      }\par
+  }
+\NewDocumentEnvironment{ReportImageSwitch}{O{} m m +b}
+  {
+    \int_gincr:N \g__rint_group_int
+    \seq_clear:N \l__rint_ids_seq
+    \seq_clear:N \l__rint_names_seq
+    \seq_clear:N \l__ri_items_seq
+    \cs_set_eq:NN \ReportImageState \__rint_state:
+    #4
+    \int_compare:nNnTF {\seq_count:N \l__ri_items_seq} < {2}
+      { \__ri_error:n {ReportImageSwitch~needs~two~or~more~states.} }
+      {
+        \int_zero:N \l__ri_part_int
+        \ifReportInteractive
+          \keys_set:nn {report/images}{allow-upscale=true,height=.27\textheight,#1}
+          \bool_set_true:N \l__ri_single_bool
+          \int_set:Nn \l__ri_cols_int {1}
+          \tl_set:Nn \l__ri_fit_tl {contain}
+          \tl_set:Nn \l__ri_controls_tl {\report@controls{\__rint_buttons:}}
+          \__ri_frame:nnnn {#2}{#3}{\__ri_prepare:}
+            { \__rint_stack: }
+        \else
+          \bool_set_false:N \l__ri_single_bool
+          \keys_set:nn {report/images}
+            {columns=2,rows-per-page=2,allow-upscale=true,height=.22\textheight,#1}
+          \int_compare:nNnTF {\seq_count:N \l__ri_items_seq}
+            > {\l__ri_perpage_int * \l__ri_cols_int}
+            {\__ri_series:nn {#2}{#3}}{\__ri_place:nn {#2}{#3}}
+        \fi
+      }
+  }{}
+\NewDocumentCommand \ReportBeforeAfter {O{} m m m m}
+  {
+    \begin{ReportImageSwitch}[#1]{#4}{#5}
+      \ReportImageState{改进前}{#2}
+      \ReportImageState{改进后}{#3}
+    \end{ReportImageSwitch}
+  }
+\ExplSyntaxOff

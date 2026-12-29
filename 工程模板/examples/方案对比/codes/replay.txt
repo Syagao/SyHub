@@ -1,0 +1,5 @@
+10:23:15.100 [DEBUG] replay started
+10:23:15.110 [INFO]  sample=11  age_ms=0
+10:23:15.120 [WARN]  sample=11  age_ms=10  repeated
+10:23:15.130 [ERROR] sample=12  time went backwards
+10:23:15.140 [INFO]  replay finished

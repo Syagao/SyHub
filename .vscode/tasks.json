@@ -2,6 +2,13 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "LaTeX 新建工程案例",
+      "type": "process",
+      "command": "python",
+      "args": ["${workspaceFolder}/工程模板/tools/new_case.py", "--type", "${input:caseType}", "--", "${input:name}"],
+      "problemMatcher": []
+    },
+    {
       "label": "LaTeX 新建文档",
       "type": "process",
       "command": "python",
@@ -10,6 +17,7 @@
     }
   ],
   "inputs": [
+    {"id": "caseType", "type": "pickString", "description": "方案演进 / 故障排查 / 性能优化 / 工程实践", "options": ["evolution", "debug", "optimization", "practice"], "default": "evolution"},
     {"id": "mode", "type": "pickString", "description": "技术文档 / 汇报 / 笔记", "options": ["technical", "report", "note"], "default": "technical"},
     {"id": "name", "type": "promptString", "description": "文档名称（同时用作文件夹名）"}
   ]

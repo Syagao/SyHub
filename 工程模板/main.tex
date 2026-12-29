@@ -1,25 +1,22 @@
-\documentclass[UTF8,a4paper,12pt]{ctexart}
-\usepackage{amsmath}
+% 初次生成首页目录时用 XeLaTeX 编译三遍，使目录页码与正文分页同步。
+\documentclass[UTF8,a4paper,12pt,oneside]{ctexrep}
 
-\title{中文排版与公式测试}
-\author{LaTeX Workshop}
-\date{}
+\input{metadata}
+\input{styles/packages}
 
 \begin{document}
-\maketitle
+\ifReportStandaloneCover
+  \pagenumbering{Roman}
+  \input{frontmatter/cover}
+\fi
+\input{frontmatter/contents}
 
-\section{中英文混排}
-你好，世界！Hello, world!
+\ReportBodyStyle
+\CaseStart
 
-试着修改这一行并保存，看看 PDF 预览中的文字是否随之变化。
+\input{chapters/01-background}
+\input{chapters/02-evolution}
 
-\section{公式与交叉引用}
-对于直角边长分别为 \(a\) 和 \(b\)、斜边长为 \(c\) 的直角三角形，
-勾股定理给出
-\begin{equation}
-    a^2 + b^2 = c^2 .
-    \label{eq:pythagoras}
-\end{equation}
-将 \(a=3\)、\(b=4\) 代入式~\eqref{eq:pythagoras}，可得 \(c=5\)。
-
+\CaseReviews
+\ReportPrintReferences
 \end{document}
